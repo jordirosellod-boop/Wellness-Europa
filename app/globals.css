@@ -2637,44 +2637,71 @@ html[data-vt="zoom"] .topbar, html[data-vt="zoom"] .bottom-nav { view-transition
 .poster-pick { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
 .poster-pick select { flex: 1; min-width: 0; }
 
-/* Onze inicial en PDF (es fa al dispositiu): full de vestidor, a l'estil dels clubs */
+/* Onze inicial en PDF (es fa al dispositiu): pòster A4 per penjar al vestidor, a sang i en blau marí */
 .print-foot { display: none; }
-.pdf-mode { width: 680px; max-width: none; padding: 0; background: #fff; border-radius: 0; }
-.pdf-mode .print-head { display: block; margin: 0; }
-.pdf-mode .ph-band {
-  position: relative; display: flex; align-items: center; gap: 16px; padding: 22px 26px 20px; color: #fff;
-  background: var(--escapulat-net) center top / 100% auto no-repeat, linear-gradient(135deg, #04103a, var(--navy) 45%, var(--blau));
-  border-bottom: 5px solid var(--or);
+.side-info, .ph-date { display: none; }
+.pdf-mode {
+  width: 680px; height: 962px; max-width: none; padding: 0; border-radius: 0; overflow: hidden; position: relative; color: #fff;
+  display: grid; grid-template-columns: 448px 1fr; grid-template-rows: auto 1fr auto; column-gap: 14px;
+  grid-template-areas: "head head" "pitch side" "foot foot";
+  background:
+    var(--escapulat-net) center 120px / 160% auto no-repeat,
+    linear-gradient(180deg, rgba(4,16,58,.55) 0, rgba(4,16,58,.92) 210px, #04103a 420px, #061a52 100%),
+    url(/fons-grada.webp) center top / 100% auto no-repeat, #04103a;
 }
-.pdf-mode .ph-band img { width: 64px; height: 64px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
+.pdf-mode .print-head { grid-area: head; display: block; margin: 0; }
+.pdf-mode .ph-band { display: flex; align-items: center; gap: 14px; padding: 22px 22px 6px; }
+.pdf-mode .ph-band img { width: 70px; height: 70px; }
 .pdf-mode .ph-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.pdf-mode .ph-k { color: var(--or); text-transform: uppercase; letter-spacing: 1.2px; font-size: .95rem; }
-.pdf-mode .ph-titles b { font-weight: 400; font-size: 3.4rem; line-height: .95; text-transform: uppercase; letter-spacing: .5px; }
+.pdf-mode .ph-k { color: var(--or); text-transform: uppercase; letter-spacing: 2px; font-size: .95rem; }
+.pdf-mode .ph-titles b { font-weight: 400; font-size: 4.3rem; line-height: .9; text-transform: uppercase; letter-spacing: .5px; color: #fff; }
 .pdf-mode .ph-sys {
-  display: flex; flex-direction: column; align-items: center; padding: 8px 14px; border-radius: 12px; background: var(--or); color: var(--navy);
-  font-size: 2rem; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; padding: 8px 14px 6px; border-radius: 12px;
+  background: linear-gradient(160deg, #f3d27a, var(--or)); color: var(--navy); font-size: 2.1rem; line-height: 1;
 }
-.pdf-mode .ph-sys small { font-size: .7rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
-.pdf-mode .ph-match { display: flex; align-items: center; gap: 16px; padding: 16px 26px; border-bottom: 1px solid #e3e8f4; }
+.pdf-mode .ph-sys small { font-size: .68rem; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 3px; }
+.pdf-mode .ph-match {
+  display: flex; align-items: center; gap: 14px; margin: 10px 22px 14px; padding: 10px 16px; border-radius: 14px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(219,179,77,.45);
+}
 .pdf-mode .ph-match > div { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 4px; }
-.pdf-mode .ph-match b { font-weight: 400; font-size: 1.9rem; color: var(--navy); line-height: 1; text-transform: uppercase; }
-.pdf-mode .ph-match span { color: #55608a; font-size: .85rem; }
-.pdf-mode .stadium { margin: 18px 26px 0; }
+.pdf-mode .ph-match b { font-weight: 400; font-size: 1.85rem; color: #fff; line-height: 1; text-transform: uppercase; letter-spacing: .5px; }
+.pdf-mode .ph-match .ph-full { display: none; }
+.pdf-mode .ph-match .ph-date { display: block; color: var(--or); font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; font-family: var(--font-escapulada), var(--display); }
+.pdf-mode .ph-match .crest, .pdf-mode .ph-match img { filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.pdf-mode .stadium { grid-area: pitch; margin: 0 0 0 22px; padding: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; align-self: start; }
 .pdf-mode .stadium-hint { display: none; }
-.pdf-mode .bench { margin: 16px 26px 0; }
-.pdf-mode .bench h3 { font-size: 1.5rem; }
-.pdf-mode .bench h3::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--or), transparent); }
-.pdf-mode .bench li { background: var(--navy); border-color: var(--navy); color: #fff; font-size: 1.15rem; }
-.pdf-mode .bench li b { color: var(--or); }
-.pdf-mode .print-foot {
-  display: flex; justify-content: space-between; margin-top: 22px; padding: 12px 26px; background: var(--navy); border-top: 4px solid var(--or);
-  color: var(--or); text-transform: uppercase; letter-spacing: 1.5px; font-size: 1.15rem;
+.pdf-mode .stadium .pitch {
+  width: 426px; box-shadow: none; outline: 3px solid #1d6b2c;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 50%, rgba(255,255,255,.12), transparent 70%),
+    repeating-linear-gradient(0deg, #2c9440 0 7.1428%, #25843a 7.1428% 14.2857%);
 }
-/* Al PDF, sense ombres: en alguns mòbils (Safari) la còpia les pinta com una taca negra */
-.pdf-mode .pl-label { box-shadow: none; }
+.pdf-mode .pl { --shirt: 54px; }
+.pdf-mode .pl-label { font-size: 3.35cqw; padding: .45cqw 1.3cqw .3cqw; border: 1.5px solid var(--or); border-radius: 5px; box-shadow: none; }
+.pdf-mode .pl-label b { margin-right: 3px; }
 .pdf-mode .pl-shirt { filter: none; }
-.pdf-mode .stadium .pitch, .pdf-mode .stadium, .pdf-mode .ph-band img, .pdf-mode .bench li { box-shadow: none; filter: none; }
-.pdf-mode .stadium .pitch { outline: 4px solid #1d6b2c; }
+.pdf-mode .sheet-side { grid-area: side; margin-right: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pdf-mode .side-info { display: flex; flex-direction: column; gap: 8px; }
+.pdf-mode .side-info > div { background: rgba(255,255,255,.07); border-left: 4px solid var(--or); border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; }
+.pdf-mode .side-info small { color: var(--or); text-transform: uppercase; letter-spacing: 1.5px; font-size: .7rem; }
+.pdf-mode .side-info b { font-weight: 400; font-size: 2rem; line-height: 1; }
+.pdf-mode .side-info .si-venue b { font-size: 1.05rem; line-height: 1.1; }
+.pdf-mode .side-info .si-kit { flex-direction: row; align-items: center; gap: 8px; }
+.pdf-mode .side-info .si-kit span { display: flex; flex-direction: column; }
+.pdf-mode .bench { margin: 0; }
+.pdf-mode .bench h3 { color: #fff; font-size: 1.35rem; margin-bottom: 8px; }
+.pdf-mode .bench h3 span { background: var(--or); color: var(--navy); }
+.pdf-mode .bench ul { flex-direction: column; flex-wrap: nowrap; gap: 5px; }
+.pdf-mode .bench li { background: #fff; border: 0; color: var(--navy); font-size: 1.02rem; padding: 5px 10px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; }
+.pdf-mode .bench li b { color: var(--blau); display: inline-block; min-width: 1.4em; }
+.pdf-mode .print-foot {
+  grid-area: foot; display: flex; align-items: center; gap: 14px; padding: 12px 22px; margin-top: 12px;
+  background: linear-gradient(90deg, #f3d27a, var(--or)); color: var(--navy);
+  text-transform: uppercase; letter-spacing: 2px; font-size: 1.5rem; line-height: 1;
+}
+.pdf-mode .print-foot i { flex: 1; height: 2px; background: var(--navy); opacity: .35; }
+.pdf-mode .print-foot span:last-child { font-size: 1rem; letter-spacing: 1.5px; }
 
 /* Pissarra: la meva idea de joc */
 .idea-card textarea { width: 100%; margin: 0 0 10px; font: inherit; line-height: 1.45; resize: vertical; }

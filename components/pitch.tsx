@@ -175,97 +175,8 @@ export function LineupBoard({ c, roster }: { c: Convocation; roster: RosterRow[]
       </div>
       {status && <p className={`small ${status.ok ? "muted" : "msg error"} no-print`} role="status" style={{ margin: "0 0 6px" }}><Ticked text={status.text} /></p>}
 
-      <div className="print-lineup" ref={sheet}>
-        <div className="print-head">
-          {/* Capçalera del full (només al PDF i en imprimir) */}
-          <div className="ph-band esc">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/escut.png" alt="" width={64} height={64} />
-            <div className="ph-titles">
-              <span className="ph-k">CE Europa · Juvenil C{c.competition ? ` · ${c.competition}` : ""}</span>
-              <b>Onze inicial</b>
-            </div>
-            <span className="ph-sys"><small>Sistema</small>{lineup.formation}</span>
-          </div>
-          <div className="ph-match">
-            <Crest name={c.is_home ? "CE Europa" : c.rival} size={58} />
-            <div>
-              <b className="esc">{c.is_home ? `CE Europa – ${c.rival}` : `${c.rival} – CE Europa`}</b>
-              <span>
-                {fmtDate(c.match_date)}{c.kickoff ? ` · ${hhmm(c.kickoff)} h` : ""}{c.meet_time ? ` · Quedada ${hhmm(c.meet_time)} h` : ""}
-                {c.venue ? ` · ${c.venue}` : ""} · {KIT_NUM[lineup.kit] ?? "1a"} equipació
-              </span>
-            </div>
-            <Crest name={c.is_home ? c.rival : "CE Europa"} size={58} />
-          </div>
-        </div>
-
-        <div className="stadium">
-          <div className="pitch">
-            <svg className="pitch-lines" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
-              <g fill="none" stroke="rgba(255,255,255,.9)" strokeWidth=".45">
-                <rect x="1" y="1" width="66" height="103" />
-                <line x1="1" y1="52.5" x2="67" y2="52.5" />
-                <circle cx="34" cy="52.5" r="9.15" />
-                <rect x="13.84" y="1" width="40.32" height="16.5" />
-                <rect x="24.84" y="1" width="18.32" height="5.5" />
-                <rect x="13.84" y="87.5" width="40.32" height="16.5" />
-                <rect x="24.84" y="98.5" width="18.32" height="5.5" />
-                <rect x="30.34" y="-.6" width="7.32" height="1.6" />
-                <rect x="30.34" y="104" width="7.32" height="1.6" />
-                <path d="M26.7 17.5 A9.15 9.15 0 0 0 41.3 17.5" />
-                <path d="M26.7 87.5 A9.15 9.15 0 0 1 41.3 87.5" />
-                <path d="M1 3 A2 2 0 0 0 3 1 M65 1 A2 2 0 0 0 67 3 M1 102 A2 2 0 0 1 3 104 M65 104 A2 2 0 0 1 67 102" />
-              </g>
-              <g fill="rgba(255,255,255,.9)">
-                <circle cx="34" cy="52.5" r=".6" /><circle cx="34" cy="12" r=".5" /><circle cx="34" cy="93" r=".5" />
-              </g>
-            </svg>
-
-            {spots.map((s, i) => {
-              const p = slots[String(i)] ? byId.get(slots[String(i)]) : undefined;
-              const img = i === 0 ? KIT_IMG.gk : KIT_IMG[lineup.kit];
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  className={`pl${p ? " filled" : ""}${picking === i ? " picking" : ""}`}
-                  style={{ left: `${px(s.x)}%`, top: `${py(s.y)}%` }}
-                  onClick={() => setPicking(i)}
-                  aria-label={p ? `${s.label}: ${p.display_name}. Canviar` : `${s.label}: posar jugadora`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="pl-shirt" src={img} alt="" draggable={false} />
-                  <span className="pl-label esc">
-                    {p ? (
-                      <>
-                        <b>{p.dorsal ?? "·"}</b> {fitName(p.display_name, p.dorsal, labelRoom(spots, i))}
-                      </>
-                    ) : (
-                      <>+ {s.label}</>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="stadium-hint no-print">Toca una samarreta o un cercle per posar-hi una jugadora</p>
-        </div>
-
-        <div className="bench">
-          <h3 className="esc">Suplents <span>{bench.length}</span></h3>
-          {bench.length === 0 ? (
-            <p className="muted small">{called.length === 0 ? "Primer convoca les jugadores." : "Totes les convocades són a l'onze."}</p>
-          ) : (
-            <ul>
-              {bench.map((r) => (
-                <li key={r.player_id} className="esc"><b>{r.dorsal ?? "·"}</b> {r.display_name}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="print-foot esc"><span>Força Europa</span><span>Juvenil C</span></div>
-      </div>
+      <LineupSheet ref={sheet} c={c} formation={lineup.formation} kit={lineup.kit} spots={spots} slots={slots} byId={byId}
+        bench={bench} noneCalled={called.length === 0} picking={picking} onPick={setPicking} />
 
       {picking != null && pickedSpot && (
         <div className="picker-backdrop no-print" onClick={() => setPicking(null)}>
@@ -295,5 +206,123 @@ export function LineupBoard({ c, roster }: { c: Convocation; roster: RosterRow[]
         </div>
       )}
     </section>
+  );
+}
+
+type SheetProps = {
+  ref?: React.Ref<HTMLDivElement>; c: Convocation; formation: string; kit: Kit; spots: { x: number; y: number; label: string }[];
+  slots: Record<string, string>; byId: Map<string, RosterRow>; bench: RosterRow[]; noneCalled: boolean;
+  picking: number | null; onPick: (i: number) => void;
+};
+
+/** El full de l'onze (el que es veu a la pissarra i el que surt al PDF per penjar al vestidor). */
+export function LineupSheet({ ref, c, formation, kit, spots, slots, byId, bench, noneCalled, picking, onPick }: SheetProps) {
+  const lineup = { formation, kit };
+  return (
+    <div className="print-lineup" ref={ref}>
+      <div className="print-head">
+        {/* Capçalera del full (només al PDF i en imprimir) */}
+        <div className="ph-band esc">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/escut.png" alt="" width={64} height={64} />
+          <div className="ph-titles">
+            <span className="ph-k">CE Europa · Juvenil C{c.competition ? ` · ${c.competition}` : ""}</span>
+            <b>Onze inicial</b>
+          </div>
+          <span className="ph-sys"><small>Sistema</small>{lineup.formation}</span>
+        </div>
+        <div className="ph-match">
+          <Crest name={c.is_home ? "CE Europa" : c.rival} size={58} />
+          <div>
+            <b className="esc">{c.is_home ? `CE Europa – ${c.rival}` : `${c.rival} – CE Europa`}</b>
+            <span className="ph-date">{fmtDate(c.match_date)}</span>
+            <span className="ph-full">
+              {fmtDate(c.match_date)}{c.kickoff ? ` · ${hhmm(c.kickoff)} h` : ""}{c.meet_time ? ` · Quedada ${hhmm(c.meet_time)} h` : ""}
+              {c.venue ? ` · ${c.venue}` : ""} · {KIT_NUM[lineup.kit] ?? "1a"} equipació
+            </span>
+          </div>
+          <Crest name={c.is_home ? c.rival : "CE Europa"} size={58} />
+        </div>
+      </div>
+
+      <div className="stadium">
+        <div className="pitch">
+          <svg className="pitch-lines" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="none" stroke="rgba(255,255,255,.9)" strokeWidth=".45">
+              <rect x="1" y="1" width="66" height="103" />
+              <line x1="1" y1="52.5" x2="67" y2="52.5" />
+              <circle cx="34" cy="52.5" r="9.15" />
+              <rect x="13.84" y="1" width="40.32" height="16.5" />
+              <rect x="24.84" y="1" width="18.32" height="5.5" />
+              <rect x="13.84" y="87.5" width="40.32" height="16.5" />
+              <rect x="24.84" y="98.5" width="18.32" height="5.5" />
+              <rect x="30.34" y="-.6" width="7.32" height="1.6" />
+              <rect x="30.34" y="104" width="7.32" height="1.6" />
+              <path d="M26.7 17.5 A9.15 9.15 0 0 0 41.3 17.5" />
+              <path d="M26.7 87.5 A9.15 9.15 0 0 1 41.3 87.5" />
+              <path d="M1 3 A2 2 0 0 0 3 1 M65 1 A2 2 0 0 0 67 3 M1 102 A2 2 0 0 1 3 104 M65 104 A2 2 0 0 1 67 102" />
+            </g>
+            <g fill="rgba(255,255,255,.9)">
+              <circle cx="34" cy="52.5" r=".6" /><circle cx="34" cy="12" r=".5" /><circle cx="34" cy="93" r=".5" />
+            </g>
+          </svg>
+
+          {spots.map((s, i) => {
+            const p = slots[String(i)] ? byId.get(slots[String(i)]) : undefined;
+            const img = i === 0 ? KIT_IMG.gk : KIT_IMG[lineup.kit];
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`pl${p ? " filled" : ""}${picking === i ? " picking" : ""}`}
+                style={{ left: `${px(s.x)}%`, top: `${py(s.y)}%` }}
+                onClick={() => onPick(i)}
+                aria-label={p ? `${s.label}: ${p.display_name}. Canviar` : `${s.label}: posar jugadora`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="pl-shirt" src={img} alt="" draggable={false} />
+                <span className="pl-label esc">
+                  {p ? (
+                    <>
+                      <b>{p.dorsal ?? "·"}</b> {fitName(p.display_name, p.dorsal, labelRoom(spots, i))}
+                    </>
+                  ) : (
+                    <>+ {s.label}</>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="stadium-hint no-print">Toca una samarreta o un cercle per posar-hi una jugadora</p>
+      </div>
+
+      <div className="sheet-side">
+        {/* Només al full imprès: el que han de saber d'un cop d'ull des del banc del vestidor */}
+        <div className="side-info esc">
+          {c.kickoff && <div><small>Partit</small><b>{hhmm(c.kickoff)}</b></div>}
+          {c.meet_time && <div><small>Quedada</small><b>{hhmm(c.meet_time)}</b></div>}
+          {c.venue && <div className="si-venue"><small>Camp</small><b>{c.venue}</b></div>}
+          <div className="si-kit">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={KIT_IMG[lineup.kit]} alt="" width={34} height={42} />
+            <span><small>Equipació</small><b>{KIT_NUM[lineup.kit] ?? "1a"}</b></span>
+          </div>
+        </div>
+        <div className="bench">
+          <h3 className="esc">Suplents <span>{bench.length}</span></h3>
+          {bench.length === 0 ? (
+            <p className="muted small">{noneCalled ? "Primer convoca les jugadores." : "Totes les convocades són a l'onze."}</p>
+          ) : (
+            <ul>
+              {bench.map((r) => (
+                <li key={r.player_id} className="esc"><b>{r.dorsal ?? "·"}</b> {r.display_name}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <div className="print-foot esc"><span>Força Europa</span><i aria-hidden="true" /><span>Juvenil C · {c.is_home ? "A casa" : "A fora"}</span></div>
+    </div>
   );
 }
