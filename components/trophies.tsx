@@ -80,7 +80,7 @@ export function Trophies({ meId, from, today, streak }: { meId: string; from: st
 
   if (!raw) return null;
   return (
-    <section className="card trophies" aria-label="Insígnies i àlbum d'escuts">
+    <section className="card trophies" aria-label="Insígnies i àlbum d’escuts">
       <div className="tr-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "ins"} className={tab === "ins" ? "on" : ""} onClick={() => setTab("ins")}>🏅 Insígnies <small>{got.length}/{badges.length}</small></button>
         <button type="button" role="tab" aria-selected={tab === "alb"} className={tab === "alb" ? "on" : ""} onClick={() => setTab("alb")}>🛡️ Àlbum <small>{played.size}/{album.length + extra.length}</small></button>
@@ -105,7 +105,7 @@ export function Trophies({ meId, from, today, streak }: { meId: string; from: st
               <img key={c} src={c} alt="" width={44} height={44} loading="lazy" className={played.has(c) ? "got" : ""} style={{ ["--d" as string]: `${i * 0.03}s` }} />
             ))}
           </div>
-          <p className="tr-why">{played.size ? `Has jugat contra ${played.size} equip${played.size === 1 ? "" : "s"}. Els altres s'acoloreixen quan hi jugues.` : "Quan juguis un partit, l'escut del rival s'acolorirà aquí."}</p>
+          <p className="tr-why">{played.size ? `Has jugat contra ${played.size} equip${played.size === 1 ? "" : "s"}. Els altres s’acoloreixen quan hi jugues.` : "Quan juguis un partit, l’escut del rival s’acolorirà aquí."}</p>
         </>
       )}
     </section>

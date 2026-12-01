@@ -25,9 +25,9 @@ export function LevelEditor() {
       .select("commitment_level")
       .maybeSingle();
     setBusy(false);
-    if (error || !data) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s'ha pogut desar.") });
+    if (error || !data) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s’ha pogut desar.") });
     setLevel(data.commitment_level as number | null);
-    setMsg({ ok: true, text: n ? `Desat: l'equip està al Nivell ${n}. Les jugadores ja ho veuen.` : "Nivell amagat." });
+    setMsg({ ok: true, text: n ? `Desat: l’equip està al Nivell ${n}. Les jugadores ja ho veuen.` : "Nivell amagat." });
   }
 
   if (level === undefined) return null;
@@ -76,7 +76,7 @@ export function LeagueEditor() {
     setMsg(null);
     const { data, error } = await supabase().rpc("league_change", { pid: r.profile_id, field, delta });
     setBusy(null);
-    if (error || data == null) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s'ha pogut desar.") });
+    if (error || data == null) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s’ha pogut desar.") });
     // Només es canvia a la pantalla quan el servidor ho ha confirmat.
     setRows((prev) => prev?.map((x) => (x.profile_id === r.profile_id ? { ...x, [field]: data as number } : x)) ?? prev);
   }

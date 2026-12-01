@@ -134,7 +134,7 @@ export default function PlayerPage() {
         {state.kind === "badlink" && (
           <div className="card">
             <h1 style={{ marginTop: 0 }}>Aquest enllaç ja no funciona</h1>
-            <p>Demana al teu entrenador que t&apos;enviï l&apos;enllaç nou.</p>
+            <p>Demana al teu entrenador que t’enviï l’enllaç nou.</p>
           </div>
         )}
         {state.kind === "error" && <p className="msg error">{state.text}</p>}
@@ -151,14 +151,14 @@ function PasteLink() {
   const [error, setError] = useState<string | null>(null);
   function go() {
     const key = text.trim().split("#")[1]?.trim();
-    if (!key || !decodeKey(key)) return setError("Això no sembla el teu enllaç. Copia'l sencer del missatge de l'entrenador.");
+    if (!key || !decodeKey(key)) return setError("Això no sembla el teu enllaç. Copia’l sencer del missatge de l’entrenador.");
     window.location.hash = key;
     window.location.reload();
   }
   return (
     <div className="card stack">
       <h1 style={{ marginTop: 0 }}>Obre el teu enllaç</h1>
-      <p style={{ margin: 0 }}>Obre l&apos;enllaç personal que t&apos;ha enviat el teu entrenador, o enganxa&apos;l aquí (només cal la primera vegada):</p>
+      <p style={{ margin: 0 }}>Obre l’enllaç personal que t’ha enviat el teu entrenador, o enganxa’l aquí (només cal la primera vegada):</p>
       <input type="text" inputMode="url" autoComplete="off" placeholder="https://wellness-europa.vercel.app/j#…" value={text} onChange={(e) => setText(e.target.value)} />
       <button className="btn block" onClick={go} disabled={!text.trim()}>Entrar</button>
       {error && <p className="msg error">{error}</p>}
@@ -441,7 +441,7 @@ function PlayerLeague({ meId }: { meId: string }) {
       <h1>{leagueTitle(today)}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Promig = punts ÷ entrenaments. Cal un mínim de {rows?.[0]?.min_trainings ?? 6} entrenaments per classificar-se; guanya el millor promig.{" "}
-        {left === 1 ? "Avui és l'últim dia del mes!" : `Queden ${left} dies.`} Les fletxes indiquen qui ha pujat o baixat des d&apos;ahir.
+        {left === 1 ? "Avui és l’últim dia del mes!" : `Queden ${left} dies.`} Les fletxes indiquen qui ha pujat o baixat des d’ahir.
       </p>
       {error && <p className="msg error">{error}</p>}
       {!rows && !error && <Loading />}
@@ -465,7 +465,7 @@ function MyMonthButton({ meId, name, today }: { meId: string; name: string; toda
     <>
       <button type="button" className="mw-banner" onClick={() => setOpen(true)} style={{ marginTop: 14 }}>
         <span className="mw-banner-k">🎬 El teu mes</span>
-        <b>Com t&apos;està anant aquest mes</b>
+        <b>Com t’està anant aquest mes</b>
         <span>Entrenaments, wellness, partits i lliga ›</span>
       </button>
       {open && <MonthStories meId={meId} name={name} day={today} today={today} onClose={() => setOpen(false)} />}
@@ -633,9 +633,9 @@ function Dashboard({
 
       {data?.trainingToday && (
         <button type="button" className="wk-banner train" onClick={(e) => go("entreno", e.currentTarget)}>
-          <span className="wk-banner-k"><ClubIcon name="entreno" size={16} /> Entreno d&apos;avui</span>
+          <span className="wk-banner-k"><ClubIcon name="entreno" size={16} /> Entreno d’avui</span>
           <b>Ja està penjat. Mira les tasques i els equips!</b>
-          <span className="wk-banner-more">Veure l&apos;entreno ›</span>
+          <span className="wk-banner-more">Veure l’entreno ›</span>
         </button>
       )}
 
@@ -683,7 +683,7 @@ function Dashboard({
 
       {lateRpe.length > 0 && (
         <section className="card today-card">
-          <h2>Pendent d&apos;ahir</h2>
+          <h2>Pendent d’ahir</h2>
           {lateRpe.map((s) => (
             <div key={s.id} className="today-item">
               <div className="row between">
@@ -694,7 +694,7 @@ function Dashboard({
               <div className="row" style={{ marginTop: 8 }}>
                 <span className="chip band-baix">RPE fora de termini · fins avui 23:59</span>
               </div>
-              <button className="btn block" style={{ marginTop: 10 }} onClick={() => onOpenSession(s.id)}>Fer l&apos;RPE ara</button>
+              <button className="btn block" style={{ marginTop: 10 }} onClick={() => onOpenSession(s.id)}>Fer l’RPE ara</button>
             </div>
           ))}
         </section>
@@ -717,7 +717,7 @@ function Dashboard({
         <button type="button" className={`tile${data && data.reminders !== "on" ? " tile-alert" : ""}`} onClick={(e) => go("avisos", e.currentTarget)}>
           {svg("M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0")}
           <b>Avisos</b>
-          <span>{data ? (data.reminders === "on" ? "Activats" : "Activa'ls aquí") : "…"}</span>
+          <span>{data ? (data.reminders === "on" ? "Activats" : "Activa’ls aquí") : "…"}</span>
         </button>
         <button type="button" className="tile" onClick={(e) => go("lliga", e.currentTarget)}>
           {ICONS.lliga}
@@ -733,7 +733,7 @@ function Dashboard({
         <button type="button" className="tile" onClick={(e) => go("convo", e.currentTarget)}>
           {svg("M9 3h6l1 3h4v15H4V6h4zM9 12l2 2 4-4")}
           <b>Convocatòria</b>
-          <span>{data?.convo ? (data.convo.called ? "Estàs convocada ✓" : "Ja està penjada") : "Encara no n'hi ha"}</span>
+          <span>{data?.convo ? (data.convo.called ? "Estàs convocada ✓" : "Ja està penjada") : "Encara no n’hi ha"}</span>
         </button>
         <button type="button" className="tile" onClick={(e) => go("assistencia", e.currentTarget)}>
           {svg("M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 11l2 2 4-4")}
@@ -749,7 +749,7 @@ function Dashboard({
         <button type="button" className="tile" onClick={(e) => go("entreno", e.currentTarget)}>
           {svg("M9 3h6v4H9zM5 5h4M15 5h4v16H5V5M8 12h8M8 16h5")}
           <b>Entreno</b>
-          <span>{data?.trainingToday ? "El d'avui ja està penjat" : "Els entrenos penjats"}</span>
+          <span>{data?.trainingToday ? "El d’avui ja està penjat" : "Els entrenos penjats"}</span>
         </button>
         <button type="button" className="tile" onClick={(e) => go("planning", e.currentTarget)}>
           {ICONS.calendari}
@@ -774,7 +774,7 @@ function Dashboard({
         <button type="button" className="tile" onClick={(e) => go("normes", e.currentTarget)}>
           {svg("M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM8 7h8M8 11h6")}
           <b>Normes</b>
-          <span>De l&apos;equip</span>
+          <span>De l’equip</span>
         </button>
       </div>
     </>
@@ -824,7 +824,7 @@ function SessionForms({ me, session, onSaved }: { me: Profile; session: Session;
           {w ? <span className="chip fet">Enviat {fmtTime(w.submitted_at)}</span> : <span className="chip pendent">Pendent</span>}
         </div>
         {!isToday ? (
-          <p className="msg info" style={{ marginTop: 0 }}>El wellness d&apos;ahir ja està tancat.</p>
+          <p className="msg info" style={{ marginTop: 0 }}>El wellness d’ahir ja està tancat.</p>
         ) : wLate && !w ? (
           <p className="msg warn" style={{ marginTop: 0 }}>
             Fora de termini (era fins a les {WELLNESS_DEADLINE}). Encara el pots fer fins a les 23:59, però es posarà la multa automàtica.
@@ -846,8 +846,8 @@ function SessionForms({ me, session, onSaved }: { me: Profile; session: Session;
       </section>
       <p className="muted small center">
         {training
-          ? `Terminis: wellness fins a les ${WELLNESS_DEADLINE} · RPE fins a les 00:00. Fora de termini encara es poden fer (wellness fins a les 23:59 i RPE fins a les 23:59 de l'endemà), però hi ha multa.`
-          : "Pots fer el wellness fins a les 23:59 d'avui i l'RPE fins a les 23:59 de demà."}
+          ? `Terminis: wellness fins a les ${WELLNESS_DEADLINE} · RPE fins a les 00:00. Fora de termini encara es poden fer (wellness fins a les 23:59 i RPE fins a les 23:59 de l’endemà), però hi ha multa.`
+          : "Pots fer el wellness fins a les 23:59 d’avui i l’RPE fins a les 23:59 de demà."}
       </p>
     </>
   );
@@ -927,7 +927,7 @@ function PlayerCalendar({ me, today, version, onOpenSession }: { me: Profile; to
               )}
               {s.session_date === dayBefore(today) && !s.cancelled && (
                 <button className="btn small" style={{ marginTop: 8 }} onClick={() => onOpenSession(s.id)}>
-                  {m.r ? "Veure o editar l'RPE" : "Fer l'RPE (fora de termini)"}
+                  {m.r ? "Veure o editar l’RPE" : "Fer l’RPE (fora de termini)"}
                 </button>
               )}
             </div>

@@ -125,7 +125,7 @@ function ElShape({ el, selected, arrowId, field }: { el: El; selected: boolean; 
 export function DrillView({ d }: { d: Diagram }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg className="drill" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Dibuix de l'exercici">
+    <svg className="drill" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Dibuix de l’exercici">
       <Markers id={id} els={d.els} />
       <FieldBg field={d.field} />
       {d.els.map((el) => <ElView key={el.id} el={el} selected={false} arrowId={id} field={d.field} />)}
@@ -411,7 +411,7 @@ export function DrillEditor({ value, onChange }: { value: Diagram; onChange: (d:
         </button>
       </div>
       <div className="drill-size">
-        <label htmlFor={`${id}-size`}>{selected ? "Mida de l'element" : "Mida dels nous"}</label>
+        <label htmlFor={`${id}-size`}>{selected ? "Mida de l’element" : "Mida dels nous"}</label>
         <button type="button" className="an-ic" aria-label="Més petit" onClick={() => resize(curSize - 0.1)}>−</button>
         <input
           id={`${id}-size`}
@@ -450,7 +450,7 @@ export function DrillEditor({ value, onChange }: { value: Diagram; onChange: (d:
         <label>Orientació</label>
         {selected && selected.t !== "ball" ? (
           <>
-            <button type="button" className="btn small secondary" onClick={() => rotate(-15)} aria-label="Girar a l'esquerra">↺ 15°</button>
+            <button type="button" className="btn small secondary" onClick={() => rotate(-15)} aria-label="Girar a l’esquerra">↺ 15°</button>
             <button type="button" className="btn small secondary" onClick={() => rotate(15)} aria-label="Girar a la dreta">↻ 15°</button>
             <button type="button" className="btn small secondary" onClick={() => rotate(90)}>↻ 90°</button>
             {selected.t === "player" && <b>{selected.r ?? defaultHeading(value.field)}°</b>}

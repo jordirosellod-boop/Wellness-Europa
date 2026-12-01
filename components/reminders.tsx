@@ -34,7 +34,7 @@ export async function detect(): Promise<Status> {
 const TEXT = {
   player: {
     title: "Avisos al mòbil",
-    off: "Rep un avís a les 7:30 els dies d'entrenament per omplir el wellness, la vigília si et toquen els petos, el dilluns si el teu grup porta el material o les porteries, i 2 hores abans de la quedada els dies de partit.",
+    off: "Rep un avís a les 7:30 els dies d’entrenament per omplir el wellness, la vigília si et toquen els petos, el dilluns si el teu grup porta el material o les porteries, i 2 hores abans de la quedada els dies de partit.",
     on: "Rebràs els avisos de wellness (7:30), petos, material i porteries, i de la quedada dels partits.",
     done: "Fet! Rebràs els avisos de wellness, petos, material i partits.",
   },
@@ -55,7 +55,7 @@ export async function enablePush(): Promise<"on" | "denied" | "off"> {
   await navigator.serviceWorker.ready;
   const res = await fetch("/api/push/key", { cache: "no-store" });
   const { publicKey, error } = await res.json();
-  if (!publicKey) throw new Error(error ?? "No s'ha pogut obtenir la clau.");
+  if (!publicKey) throw new Error(error ?? "No s’ha pogut obtenir la clau.");
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(publicKey) }));
   const json = sub.toJSON();
   // Esperem la confirmació del servidor abans de dir que està activat.
@@ -66,7 +66,7 @@ export async function enablePush(): Promise<"on" | "denied" | "off"> {
     .maybeSingle();
   if (dbErr || !data) {
     await sub.unsubscribe().catch(() => {});
-    throw new Error(dbErr?.message ?? "No s'ha confirmat.");
+    throw new Error(dbErr?.message ?? "No s’ha confirmat.");
   }
   return "on";
 }
@@ -137,11 +137,11 @@ export function Reminders({ staff = false }: { staff?: boolean } = {}) {
       )}
       {status === "ios-home" && (
         <div className="small">
-          <p style={{ marginTop: 8 }}>A l&apos;iPhone, els avisos només funcionen si afegeixes l&apos;app a la pantalla d&apos;inici:</p>
+          <p style={{ marginTop: 8 }}>A l’iPhone, els avisos només funcionen si afegeixes l’app a la pantalla d’inici:</p>
           <ol style={{ paddingLeft: 20, margin: 0 }}>
             <li>Toca el botó <b>Compartir</b> (el quadrat amb la fletxa) del Safari.</li>
-            <li>Tria <b>Afegir a la pantalla d&apos;inici</b>.</li>
-            <li>Obre l&apos;app des de la nova icona i toca <b>Activar avisos</b>.</li>
+            <li>Tria <b>Afegir a la pantalla d’inici</b>.</li>
+            <li>Obre l’app des de la nova icona i toca <b>Activar avisos</b>.</li>
           </ol>
         </div>
       )}
@@ -149,7 +149,7 @@ export function Reminders({ staff = false }: { staff?: boolean } = {}) {
         <p className="muted small">Has bloquejat els avisos per a aquesta app. Pots tornar-los a permetre als ajustos del mòbil (Notificacions).</p>
       )}
       {status === "unsupported" && (
-        <p className="muted small">Aquest navegador no permet avisos. Prova-ho amb Chrome (Android) o afegint l&apos;app a la pantalla d&apos;inici (iPhone).</p>
+        <p className="muted small">Aquest navegador no permet avisos. Prova-ho amb Chrome (Android) o afegint l’app a la pantalla d’inici (iPhone).</p>
       )}
       {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</p>}
     </section>

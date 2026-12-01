@@ -120,7 +120,7 @@ function PlanList({ onOpen }: { onOpen: (id: string) => void }) {
         .insert({ plan_date: date, ...pre, players, tasks: [newTask(), newTask(), newTask(), newTask()] })
         .select("id")
         .maybeSingle();
-      if (e || !data) throw new Error(e?.message ?? "No s'ha pogut crear.");
+      if (e || !data) throw new Error(e?.message ?? "No s’ha pogut crear.");
       onOpen(data.id as string);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -134,7 +134,7 @@ function PlanList({ onOpen }: { onOpen: (id: string) => void }) {
         <h1 style={{ margin: 0 }}>Plantilles</h1>
         <span className="chip">Només tu</span>
       </div>
-      <p className="muted" style={{ marginTop: 4 }}>Les teves sessions d&apos;entrenament. Ningú més les veu (ni la resta del staff).</p>
+      <p className="muted" style={{ marginTop: 4 }}>Les teves sessions d’entrenament. Ningú més les veu (ni la resta del staff).</p>
       <section className="card">
         <h2>Nova sessió</h2>
         <div className="row" style={{ flexWrap: "nowrap", gap: 8, alignItems: "flex-end" }}>
@@ -145,7 +145,7 @@ function PlanList({ onOpen }: { onOpen: (id: string) => void }) {
           <button className="btn" disabled={busy || !date} onClick={create}>{busy ? "Creant…" : "Crear"}</button>
         </div>
         <p className="muted small" style={{ marginBottom: 0 }}>
-          S&apos;omple sol: hora i durada del calendari, rival i jornada del proper partit, i les jugadores disponibles (les lesionades surten marcades).
+          S’omple sol: hora i durada del calendari, rival i jornada del proper partit, i les jugadores disponibles (les lesionades surten marcades).
         </p>
       </section>
       {error && <p className="msg error">{error}</p>}
@@ -199,7 +199,7 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
     ]).then(
       async ([p, r]) => {
         if (p.error) return setError(p.error.message);
-        if (!p.data) return setError("No s'ha trobat la plantilla (o no és teva).");
+        if (!p.data) return setError("No s’ha trobat la plantilla (o no és teva).");
         const loaded: Plan = { ...(p.data as Plan), guests: (p.data as Plan).guests ?? [], reasons: (p.data as Plan).reasons ?? {} };
         // Les lesions es miren al moment: qui ha rebut l'alta queda disponible i qui s'ha lesionat surt com a lesionada.
         const auto = await autoStatuses(loaded.plan_date, r.players);
@@ -218,7 +218,7 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
         if (changed) {
           setDirty(true);
           const names = freed.map((pid) => r.players.find((x) => x.id === pid)).filter((x) => !!x).map((x) => shortName(r, x));
-          setStatus({ ok: true, text: `${names.length ? `${names.join(", ")} ja ${names.length > 1 ? "tenen" : "té"} l'alta i ${names.length > 1 ? "són" : "és"} disponible${names.length > 1 ? "s" : ""}. ` : "Lesionades actualitzades. "}Recorda desar.` });
+          setStatus({ ok: true, text: `${names.length ? `${names.join(", ")} ja ${names.length > 1 ? "tenen" : "té"} l’alta i ${names.length > 1 ? "són" : "és"} disponible${names.length > 1 ? "s" : ""}. ` : "Lesionades actualitzades. "}Recorda desar.` });
         }
       },
       (e) => setError(e instanceof Error ? e.message : String(e)),
@@ -250,11 +250,11 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
     const { data, error: e } = await supabase().from("training_plans").update(row).eq("id", plan.id).select("updated_at").maybeSingle();
     setSaving(false);
     if (e || !data) {
-      setStatus({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? "torna-ho a provar"}` });
+      setStatus({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? "torna-ho a provar"}` });
       return false;
     }
     setDirty(false);
-    setStatus({ ok: true, text: published ? "Desat ✓ (a l'app encara surt la versió penjada: toca «Actualitzar a l'app»)" : "Desat ✓" });
+    setStatus({ ok: true, text: published ? "Desat ✓ (a l’app encara surt la versió penjada: toca «Actualitzar a l’app»)" : "Desat ✓" });
     return true;
   }
 
@@ -270,10 +270,10 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
       .select("published_at")
       .maybeSingle();
     setPubBusy(false);
-    if (e || !data) return setStatus({ ok: false, text: `No s'ha pogut penjar: ${e?.message ?? "torna-ho a provar"}` });
+    if (e || !data) return setStatus({ ok: false, text: `No s’ha pogut penjar: ${e?.message ?? "torna-ho a provar"}` });
     const wasPublished = published;
     setPublished(true);
-    setStatus({ ok: true, text: "Penjat a l'app ✓ Les jugadores ja el poden veure (sense lesionades, baixes ni motius)." });
+    setStatus({ ok: true, text: "Penjat a l’app ✓ Les jugadores ja el poden veure (sense lesionades, baixes ni motius)." });
     // Avís al mòbil de les jugadores (i de la resta del staff)
     try {
       const { data: s } = await supabase().auth.getSession();
@@ -284,19 +284,19 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error ?? `Error ${res.status}`);
-      setStatus({ ok: true, text: `Penjat a l'app ✓ Avís enviat a ${j.sent} ${j.sent === 1 ? "mòbil" : "mòbils"} de jugadores${j.staff ? ` i a ${j.staff} de l'staff` : ""}. (Sense lesionades, baixes ni motius.)` });
+      setStatus({ ok: true, text: `Penjat a l’app ✓ Avís enviat a ${j.sent} ${j.sent === 1 ? "mòbil" : "mòbils"} de jugadores${j.staff ? ` i a ${j.staff} de l’staff` : ""}. (Sense lesionades, baixes ni motius.)` });
     } catch (err) {
-      setStatus({ ok: true, text: `Penjat a l'app ✓ Però l'avís al mòbil no s'ha pogut enviar: ${err instanceof Error ? err.message : err}` });
+      setStatus({ ok: true, text: `Penjat a l’app ✓ Però l’avís al mòbil no s’ha pogut enviar: ${err instanceof Error ? err.message : err}` });
     }
   }
   async function unpublish() {
-    if (!plan || !window.confirm("Treure l'entreno de l'app? Les jugadores ja no el veuran.")) return;
+    if (!plan || !window.confirm("Treure l’entreno de l’app? Les jugadores ja no el veuran.")) return;
     setPubBusy(true);
     const { error: e } = await supabase().from("published_trainings").delete().eq("plan_id", plan.id);
     setPubBusy(false);
-    if (e) return setStatus({ ok: false, text: `No s'ha pogut treure: ${e.message}` });
+    if (e) return setStatus({ ok: false, text: `No s’ha pogut treure: ${e.message}` });
     setPublished(false);
-    setStatus({ ok: true, text: "Tret de l'app." });
+    setStatus({ ok: true, text: "Tret de l’app." });
   }
 
   /** PDF d'una sola pàgina fet al dispositiu (no depèn del navegador). */
@@ -311,7 +311,7 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
       if (navigator.canShare?.({ files: [file] })) setPdf(file);
       else await deliverPdf(file);
     } catch (e) {
-      setStatus({ ok: false, text: `No s'ha pogut fer el PDF: ${e instanceof Error ? e.message : String(e)}` });
+      setStatus({ ok: false, text: `No s’ha pogut fer el PDF: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
       setPdfBusy(false);
     }
@@ -332,7 +332,7 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
     const { error: e } = pos
       ? await sb.from("player_positions").upsert({ profile_id: pid, position: pos, updated_at: new Date().toISOString() }).select("profile_id").single()
       : await sb.from("player_positions").delete().eq("profile_id", pid);
-    if (e) return setStatus({ ok: false, text: `No s'ha pogut desar la posició: ${e.message}` });
+    if (e) return setStatus({ ok: false, text: `No s’ha pogut desar la posició: ${e.message}` });
     setRoster((r) => {
       if (!r) return r;
       const m = new Map(r.positions);
@@ -350,7 +350,7 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
     const { error: e } = nick
       ? await sb.from("player_nicknames").upsert({ profile_id: pid, nickname: nick, updated_at: new Date().toISOString() }).select("profile_id").single()
       : await sb.from("player_nicknames").delete().eq("profile_id", pid);
-    if (e) return setStatus({ ok: false, text: `No s'ha pogut desar el sobrenom: ${e.message}` });
+    if (e) return setStatus({ ok: false, text: `No s’ha pogut desar el sobrenom: ${e.message}` });
     setRoster((r) => {
       if (!r) return r;
       const m = new Map(r.nicks);
@@ -367,14 +367,14 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
     const { id: _i, updated_at: _u, ...row } = plan;
     void _i; void _u;
     const { data, error: e } = await supabase().from("training_plans").insert({ ...row, session_id: null }).select("id").maybeSingle();
-    if (e || !data) return setStatus({ ok: false, text: `No s'ha pogut duplicar: ${e?.message ?? ""}` });
+    if (e || !data) return setStatus({ ok: false, text: `No s’ha pogut duplicar: ${e?.message ?? ""}` });
     onOpen(data.id as string);
   }
 
   async function remove() {
     if (!plan || !window.confirm("Esborrar aquesta plantilla?")) return;
     const { data, error: e } = await supabase().from("training_plans").delete().eq("id", plan.id).select("id");
-    if (e || !data?.length) return setStatus({ ok: false, text: `No s'ha pogut esborrar: ${e?.message ?? ""}` });
+    if (e || !data?.length) return setStatus({ ok: false, text: `No s’ha pogut esborrar: ${e?.message ?? ""}` });
     setDirty(false);
     onBack();
   }
@@ -406,11 +406,11 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
         <span className={status && !status.ok ? "err" : ""}>{status ? <Ticked text={status.text} /> : dirty ? "Canvis sense desar" : "Tot desat"}</span>
         <span className="row" style={{ gap: 6 }}>
           <button className="btn small" disabled={saving || !dirty} onClick={save}>{saving ? "Desant…" : "Desar"}</button>
-          <button className="btn small secondary" disabled={pubBusy || saving} onClick={publish} title="Que les jugadores el vegin a l'app (sense lesions ni baixes)">
-            {pubBusy ? "Penjant…" : published ? "📲 Actualitzar a l'app" : "📲 Penjar a l'app"}
+          <button className="btn small secondary" disabled={pubBusy || saving} onClick={publish} title="Que les jugadores el vegin a l’app (sense lesions ni baixes)">
+            {pubBusy ? "Penjant…" : published ? "📲 Actualitzar a l’app" : "📲 Penjar a l’app"}
           </button>
-          {published && <button className="btn small secondary" disabled={pubBusy} onClick={unpublish} title="Treure de l'app">✕ App</button>}
-          <button className="btn small secondary" disabled={pdfBusy} onClick={makePdf} title="PDF d'una pàgina, per imprimir o enviar">
+          {published && <button className="btn small secondary" disabled={pubBusy} onClick={unpublish} title="Treure de l’app">✕ App</button>}
+          <button className="btn small secondary" disabled={pdfBusy} onClick={makePdf} title="PDF d’una pàgina, per imprimir o enviar">
             {pdfBusy ? "Fent el PDF…" : "📄 PDF"}
           </button>
           <button className="btn small secondary" disabled={pdfBusy} onClick={() => {
@@ -464,7 +464,7 @@ function PlanEditor({ id, onBack, onOpen }: { id: string; onBack: () => void; on
               <button className="btn small secondary" onClick={() => setEditPos((v) => !v)}>{editPos ? "Fet" : "Posicions i sobrenoms"}</button>
             </span>
           </div>
-          <p className="muted small">Toca una jugadora per canviar-ne l&apos;estat: disponible → a part → baixa. Les lesionades surten soles. Les que afegeixes a mà surten amb vora de punts (les treus a «Posicions i sobrenoms», on també pots posar el sobrenom que sortirà a l&apos;entreno).</p>
+          <p className="muted small">Toca una jugadora per canviar-ne l’estat: disponible → a part → baixa. Les lesionades surten soles. Les que afegeixes a mà surten amb vora de punts (les treus a «Posicions i sobrenoms», on també pots posar el sobrenom que sortirà a l’entreno).</p>
           {editPos ? (
             <ul className="pos-edit">
               {roster.players.map((p) => (
@@ -774,7 +774,7 @@ function TaskEditor({ pool, n, t, prev, slot, planContents, last, onChange, onMo
       {t.image ? (
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={t.image} alt="Imatge de l'exercici" className="drill-img" />
+          <img src={t.image} alt="Imatge de l’exercici" className="drill-img" />
           <button className="btn small secondary" style={{ marginTop: 6 }} onClick={() => onChange({ image: null })}>Treure la imatge i dibuixar</button>
         </div>
       ) : (
@@ -794,7 +794,7 @@ function TaskEditor({ pool, n, t, prev, slot, planContents, last, onChange, onMo
       <SquadPicker pool={pool} squads={t.squads ?? []} onChange={(squads) => onChange({ squads })} />
       {prevSquads.length > 0 && (
         <button type="button" className="btn small secondary" style={{ marginTop: 6 }}
-          onClick={() => ((t.squads ?? []).length === 0 || window.confirm("Substituir els equips d'aquesta tasca pels de l'anterior?")) && onChange({ squads: prevSquads })}>
+          onClick={() => ((t.squads ?? []).length === 0 || window.confirm("Substituir els equips d’aquesta tasca pels de l’anterior?")) && onChange({ squads: prevSquads })}>
           ⇩ Copiar els equips de la tasca anterior
         </button>
       )}

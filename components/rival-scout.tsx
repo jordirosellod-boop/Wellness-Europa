@@ -32,7 +32,7 @@ const EMPTY: Fields = {
 };
 const TEXTS: [keyof Fields, string, string][] = [
   ["strengths", "Punts forts", "Ex.: molt verticals, bona pilota llarga a la punta"],
-  ["weaknesses", "Punts febles", "Ex.: lentes en la recuperació defensiva, espai a l'esquena de les laterals"],
+  ["weaknesses", "Punts febles", "Ex.: lentes en la recuperació defensiva, espai a l’esquena de les laterals"],
   ["pressing", "Com pressionen", "Ex.: pressió alta els primers 15', bloc mig després"],
   ["buildup", "Com surten amb pilota", "Ex.: la portera juga en llarg; la 6 baixa entre centrals"],
   ["transitions", "Transicions", "Ex.: contraatac ràpid per banda dreta"],
@@ -123,7 +123,7 @@ export function RivalPanel({ onOpen }: { onOpen: (id: string) => void }) {
     const { data: d, error: e } = rowId
       ? await sb.from("rival_scouting").update(row).eq("id", rowId).select("id").maybeSingle()
       : await sb.from("rival_scouting").insert(row).select("id").maybeSingle();
-    if (e || !d) return setMsg({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? ""}` });
+    if (e || !d) return setMsg({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? ""}` });
     setRowId(d.id as string);
     setDirty(false);
     setMsg({ ok: true, text: "Informe del rival desat ✓" });
@@ -135,7 +135,7 @@ export function RivalPanel({ onOpen }: { onOpen: (id: string) => void }) {
       .insert({ kind: "rival", title: `Scouting · ${rival}`, match_date: todayMadrid(), rival })
       .select("id")
       .maybeSingle();
-    if (e || !d) return setMsg({ ok: false, text: `No s'ha pogut crear: ${e?.message ?? ""}` });
+    if (e || !d) return setMsg({ ok: false, text: `No s’ha pogut crear: ${e?.message ?? ""}` });
     onOpen(d.id as string);
   }
 
@@ -162,7 +162,7 @@ export function RivalPanel({ onOpen }: { onOpen: (id: string) => void }) {
       <section className="card rival-hero">
         <div className="rv-top">
           <div className="rv-top-text">
-            <span className="rv-k">Proper partit · J{n.jornada}{days != null && days >= 0 ? ` · ${days === 0 ? "avui" : days === 1 ? "demà" : `d'aquí ${days} dies`}` : ""}</span>
+            <span className="rv-k">Proper partit · J{n.jornada}{days != null && days >= 0 ? ` · ${days === 0 ? "avui" : days === 1 ? "demà" : `d’aquí ${days} dies`}` : ""}</span>
             <b className="rv-name">{rival}</b>
             <span>{n.is_home ? "A casa" : "A fora"} · {kickoff}</span>
           </div>
@@ -264,7 +264,7 @@ export function RivalPanel({ onOpen }: { onOpen: (id: string) => void }) {
         <div className="row between">
           <h3 className="esc" style={{ margin: 0 }}>Informe del rival</h3>
           {prev && !rowId && (
-            <button className="btn small secondary" onClick={() => { setFields(prev); setDirty(true); }}>Copiar l&apos;informe anterior</button>
+            <button className="btn small secondary" onClick={() => { setFields(prev); setDirty(true); }}>Copiar l’informe anterior</button>
           )}
         </div>
         <div className="row" style={{ flexWrap: "nowrap", gap: 8 }}>

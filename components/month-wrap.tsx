@@ -41,7 +41,7 @@ function slidesOf(w: MonthWrap, name: string, cutout: string | null): Slide[] {
           <img className="mw-crest small" src="/escut.png" alt="" width={56} height={56} />
           <span className="mw-k">Juvenil C · CE Europa</span>
           <h2 className="mw-big">El teu<br />{w.name}</h2>
-          <p className="mw-p">{first}, mira com t&apos;ha anat el mes 👀</p>
+          <p className="mw-p">{first}, mira com t’ha anat el mes 👀</p>
         </div>
       </>
     ) : (
@@ -50,7 +50,7 @@ function slidesOf(w: MonthWrap, name: string, cutout: string | null): Slide[] {
         <img className="mw-crest" src="/escut.png" alt="" width={96} height={96} />
         <span className="mw-k">Juvenil C · CE Europa</span>
         <h2 className="mw-big">El teu<br />{w.name}</h2>
-        <p className="mw-p">{first}, mira com t&apos;ha anat el mes 👀</p>
+        <p className="mw-p">{first}, mira com t’ha anat el mes 👀</p>
       </>
     ),
   });
@@ -132,7 +132,7 @@ function slidesOf(w: MonthWrap, name: string, cutout: string | null): Slide[] {
   out.push({
     key: "fi", cls: "s-fi", body: (
       <>
-        <span className="mw-k">Gràcies per l&apos;esforç</span>
+        <span className="mw-k">Gràcies per l’esforç</span>
         <h2 className="mw-big">A per<br />{w.next}! 💙</h2>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="mw-crest" src="/escut.png" alt="" width={72} height={72} />
@@ -207,7 +207,7 @@ export function Stories({ slides: given, label, loading, err, onClose, footer }:
       </div>
       <button ref={closeRef} type="button" className="mw-close" onClick={onClose} aria-label="Tancar">✕</button>
       {!given && !err && <div className="mw-slide"><span className="mw-k">{loading}</span></div>}
-      {err && <div className="mw-slide"><p className="mw-p">No s&apos;ha pogut carregar: {err}</p></div>}
+      {err && <div className="mw-slide"><p className="mw-p">No s’ha pogut carregar: {err}</p></div>}
       {s && (
         <div
           key={s.key}

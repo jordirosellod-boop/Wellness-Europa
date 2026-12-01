@@ -48,7 +48,7 @@ export function PhotosAdmin({ players }: { players: Profile[] }) {
       setAlsoPoster(!posters.has(pid)); // si encara no té foto del cartell, aquesta ho serà
       setDraft({ kind: "place", pid, cutout: await cutoutFromFile(file, crop, setStep), fresh: true });
     } catch (err) {
-      setMsg({ ok: false, text: `No s'ha pogut retallar: ${err instanceof Error ? err.message : String(err)}` });
+      setMsg({ ok: false, text: `No s’ha pogut retallar: ${err instanceof Error ? err.message : String(err)}` });
     } finally { setBusy(null); setStep(null); }
   }
 
@@ -97,10 +97,10 @@ export function PhotosAdmin({ players }: { players: Profile[] }) {
     <section className="card photos-admin">
       <h2>📷 Fotos de les jugadores</h2>
       <p className="muted small" style={{ marginTop: 0 }}>
-        Surten a la convocatòria, al seu perfil i a la story de convocada. El fons es retalla aquí mateix (la foto no surt d&apos;aquest dispositiu fins que la desis)
-        i només les veu l&apos;equip. <b>Puja-les només amb el permís de la jugadora i de la família</b>, i treu-les si algú ho demana.
-        Queden millor si són de cintura amunt o de cos sencer, amb la samarreta del club. Abans de desar-la la pots retallar i col·locar (a la convocatòria i a l&apos;avatar, per separat); amb ✥ la pots tornar a col·locar quan vulguis.
-        Cada jugadora té dues fotos: la de l&apos;app (quadradets i avatar; millor de cara) i la <b>foto en acció</b> 🏃‍♀️ (cartell, cromo, fitxa gran i stories; millor jugant).
+        Surten a la convocatòria, al seu perfil i a la story de convocada. El fons es retalla aquí mateix (la foto no surt d’aquest dispositiu fins que la desis)
+        i només les veu l’equip. <b>Puja-les només amb el permís de la jugadora i de la família</b>, i treu-les si algú ho demana.
+        Queden millor si són de cintura amunt o de cos sencer, amb la samarreta del club. Abans de desar-la la pots retallar i col·locar (a la convocatòria i a l’avatar, per separat); amb ✥ la pots tornar a col·locar quan vulguis.
+        Cada jugadora té dues fotos: la de l’app (quadradets i avatar; millor de cara) i la <b>foto en acció</b> 🏃‍♀️ (cartell, cromo, fitxa gran i stories; millor jugant).
         En pujar-ne una de nova pots triar si també ha de ser la foto en acció.
       </p>
       {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`}><Ticked text={msg.text} /></p>}
@@ -109,7 +109,7 @@ export function PhotosAdmin({ players }: { players: Profile[] }) {
         <label className="poster-also">
           <input type="checkbox" checked={alsoPoster} onChange={(e) => setAlsoPoster(e.target.checked)} />
           <span>Fer servir aquesta foto també com a <b>foto en acció</b> (cartell, cromo, fitxa gran i stories)
-            {posters.has(draft.pid) ? ". Si no ho marques, es queda la d'abans." : ""}</span>
+            {posters.has(draft.pid) ? ". Si no ho marques, es queda la d’abans." : ""}</span>
         </label>
       )}
       {draft?.kind === "place" && (

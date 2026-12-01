@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://wellness-europa.vercel.app"),
   openGraph: {
     title: "Juvenil C · CE Europa",
-    description: "L'app de l'equip: wellness, entrenaments, convocatòries i partits.",
+    description: "L’app de l’equip: wellness, entrenaments, convocatòries i partits.",
     siteName: "Juvenil C · CE Europa",
     locale: "ca_ES",
     type: "website",

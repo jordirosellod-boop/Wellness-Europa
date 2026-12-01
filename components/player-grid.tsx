@@ -82,7 +82,7 @@ export function PlayerGrid({ rows, meId }: { rows: GridRow[]; meId?: string }) {
             </div>
             <div className="cv-foot">
               <span className="sr-only">{r.dorsal == null ? "Sense dorsal" : `Dorsal ${r.dorsal}`}</span>
-              <span className="kit-name">{mvp.has(r.player_id) && <span className="mvp-crown" title="MVP de l'últim partit">👑</span>}{r.display_name}</span>
+              <span className="kit-name">{mvp.has(r.player_id) && <span className="mvp-crown" title="MVP de l’últim partit">👑</span>}{r.display_name}</span>
             </div>
             {r.origin && <span className="kit-origin">{r.origin}</span>}
           </li>

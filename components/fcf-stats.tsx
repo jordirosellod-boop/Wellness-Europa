@@ -92,7 +92,7 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
   async function link(fcfId: string, profileId: string) {
     setMsg(null);
     const { data: d, error: e } = await supabase().from("fcf_players").update({ profile_id: profileId || null }).eq("fcf_id", fcfId).select("fcf_id");
-    if (e || !d?.length) return setMsg({ ok: false, text: e?.message.includes("duplicate") ? "Aquesta jugadora ja està relacionada amb una altra fitxa." : friendlyError(e?.message ?? "No s'ha pogut desar.") });
+    if (e || !d?.length) return setMsg({ ok: false, text: e?.message.includes("duplicate") ? "Aquesta jugadora ja està relacionada amb una altra fitxa." : friendlyError(e?.message ?? "No s’ha pogut desar.") });
     await load();
   }
 
@@ -138,7 +138,7 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
       ) : (
         <>
           <section className="card">
-            <h2>L&apos;equip</h2>
+            <h2>L’equip</h2>
             <div className="stats three">
               <div className="stat">Partits<b><CountUp value={played.length} /></b><span className="small">{tally.G}V · {tally.E}E · {tally.P}D</span></div>
               <div className="stat">Gols a favor<b><CountUp value={gf} /></b></div>
@@ -159,7 +159,7 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
                 <thead>
                   <tr>
                     <th>Jugadora</th>
-                    <th title="Partits (convocatòries a l'acta)">PJ</th>
+                    <th title="Partits (convocatòries a l’acta)">PJ</th>
                     <th title="Titularitats">Tit</th>
                     <th title="Gols">Gols</th>
                     <th title="Sancions (targetes)">Sanc</th>
@@ -175,7 +175,7 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
                           {mode === "coach" && (
                             <select
                               className="link-select"
-                              aria-label={`Jugadora de l'app per a ${prettyFcfName(p.full_name)}`}
+                              aria-label={`Jugadora de l’app per a ${prettyFcfName(p.full_name)}`}
                               value={p.profile_id ?? ""}
                               onChange={(e) => link(p.fcf_id, e.target.value)}
                             >
@@ -200,9 +200,9 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
             {mode === "coach" && (
               <p className="muted small" style={{ marginBottom: 0 }}>
                 {unlinked === 0
-                  ? "Totes les jugadores de la FCF estan relacionades amb l'app."
-                  : `${unlinked} fitxes de la FCF sense relacionar: tria la jugadora de l'app al desplegable.`}
-                {" "}Les jugadores de l&apos;app sense fitxa: {data.profiles.filter((x) => !linkedIds.has(x.id)).map((x) => x.display_name).join(", ") || "cap"}.
+                  ? "Totes les jugadores de la FCF estan relacionades amb l’app."
+                  : `${unlinked} fitxes de la FCF sense relacionar: tria la jugadora de l’app al desplegable.`}
+                {" "}Les jugadores de l’app sense fitxa: {data.profiles.filter((x) => !linkedIds.has(x.id)).map((x) => x.display_name).join(", ") || "cap"}.
               </p>
             )}
           </section>
@@ -230,7 +230,7 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
               })}
             </ul>
             <p className="muted small" style={{ marginBottom: 0 }}>
-              S&apos;actualitza sola cada 6 hores quan l&apos;àrbitre tanca l&apos;acta. Font: fcf.cat.
+              S’actualitza sola cada 6 hores quan l’àrbitre tanca l’acta. Font: fcf.cat.
             </p>
           </section>
         </>
@@ -278,14 +278,14 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
       <div className="row between"><h2 style={{ margin: 0 }}>📋 Enganxar de la FCF</h2><button className="btn small secondary" onClick={() => setOpen(false)}>Tancar</button></div>
       <p className="muted small" style={{ margin: 0 }}>
         A la web de la FCF, selecciona tota la pàgina, copia-la i enganxa-la aquí. Serveix:
-        la pestanya <b>Resultats</b> d&apos;una jornada (data, hora i resultat de tots els partits del grup) o
-        l&apos;<b>acta</b> d&apos;un partit (a més, gols i alineacions).
+        la pestanya <b>Resultats</b> d’una jornada (data, hora i resultat de tots els partits del grup) o
+        l&apos;<b>acta</b> d’un partit (a més, gols i alineacions).
       </p>
       <textarea value={text} onChange={(e) => { setText(e.target.value); setPrev(null); }} rows={7} placeholder="TEMPORADA : 2026 / 27&#10;DATA: …" disabled={busy} />
       {prev?.kind === "acta" && (
         <div className="fcf-paste-prev">
           <b>Acta · J{prev.jornada} · {prev.home} {prev.home_goals ?? "–"} – {prev.away_goals ?? "–"} {prev.away}</b>
-          <span className="muted small">{prev.date ? prev.date.split("-").reverse().join("/") : "sense data"}{prev.time ? ` · ${prev.time} h` : ""} · {prev.finished ? "acabat" : "pendent"} · {prev.goals} gols · {prev.players} jugadores a l&apos;alineació</span>
+          <span className="muted small">{prev.date ? prev.date.split("-").reverse().join("/") : "sense data"}{prev.time ? ` · ${prev.time} h` : ""} · {prev.finished ? "acabat" : "pendent"} · {prev.goals} gols · {prev.players} jugadores a l’alineació</span>
         </div>
       )}
       {prev?.kind === "results" && (

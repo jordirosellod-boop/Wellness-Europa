@@ -158,10 +158,10 @@ function ConvoForm({ c, friendly = false, onSaved }: { c?: Convocation; friendly
         const v = j.venue;
         // Si el camp canvia i la FCF no en dona l'adreça, es treu la d'abans (seria d'un altre camp)
         setF((x) => ({ ...x, venue: v.venue ?? x.venue, address: v.address ?? (v.venue && v.venue !== x.venue ? "" : x.address) }));
-        setMsg(j.stale ? "La FCF ara no respon: he posat el camp que tenia guardat. Comprova'l." : null);
+        setMsg(j.stale ? "La FCF ara no respon: he posat el camp que tenia guardat. Comprova’l." : null);
         return;
       }
-      fcfError = res.ok ? "La FCF no té el camp d'aquest partit." : (j.error ?? `Error ${res.status}`);
+      fcfError = res.ok ? "La FCF no té el camp d’aquest partit." : (j.error ?? `Error ${res.status}`);
     } catch (e) {
       fcfError = e instanceof Error ? e.message : String(e);
     } finally {
@@ -171,12 +171,12 @@ function ConvoForm({ c, friendly = false, onSaved }: { c?: Convocation; friendly
     const past = ctx.rival.trim() ? await venueFromPast(ctx.rival, ctx.is_home).catch(() => null) : null;
     if (past) {
       setF((x) => ({ ...x, venue: past.venue, address: past.address ?? x.address }));
-      setMsg(ctx.is_home ? "La FCF ara no respon: he posat el nostre camp de l'últim partit a casa. Comprova'l." : `La FCF ara no respon: he posat el camp de l'última vegada contra ${ctx.rival}. Comprova'l.`);
+      setMsg(ctx.is_home ? "La FCF ara no respon: he posat el nostre camp de l’últim partit a casa. Comprova’l." : `La FCF ara no respon: he posat el camp de l’última vegada contra ${ctx.rival}. Comprova’l.`);
       return;
     }
     if (quiet) return;
     setMapQ(ctx.is_home ? "camp de futbol CE Europa Barcelona" : `camp de futbol ${shortTeam(ctx.rival)}`);
-    setMsg(`${fcfError === "La FCF no té el camp d'aquest partit." ? fcfError : "La FCF ara no deixa consultar el camp."} Encara no l'he vist mai contra aquest rival: busca'l al mapa i escriu-lo, la propera vegada ja el recordaré.`);
+    setMsg(`${fcfError === "La FCF no té el camp d'aquest partit." ? fcfError : "La FCF ara no deixa consultar el camp."} Encara no l’he vist mai contra aquest rival: busca’l al mapa i escriu-lo, la propera vegada ja el recordaré.`);
   }
 
   function fromFcf(id: string) {
@@ -216,7 +216,7 @@ function ConvoForm({ c, friendly = false, onSaved }: { c?: Convocation; friendly
       ? await sb.from("convocations").update(row).eq("id", c.id).select("id").maybeSingle()
       : await sb.from("convocations").insert(row).select("id").maybeSingle();
     setBusy(false);
-    if (error || !data) return setMsg(`No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}`);
+    if (error || !data) return setMsg(`No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}`);
     onSaved(data.id as string);
   }
 
@@ -340,7 +340,7 @@ function GuestEditor({ convoId, guests, onChanged, onMsg }: {
       .select("id")
       .maybeSingle();
     setBusy(false);
-    if (error || !data) return onMsg({ ok: false, text: `No s'ha pogut afegir: ${error?.message ?? "torna-ho a provar"}` });
+    if (error || !data) return onMsg({ ok: false, text: `No s’ha pogut afegir: ${error?.message ?? "torna-ho a provar"}` });
     setName("");
     setDorsal("");
     await onChanged();
@@ -349,20 +349,20 @@ function GuestEditor({ convoId, guests, onChanged, onMsg }: {
 
   async function update(id: string, patch: { dorsal?: number | null }) {
     const { data, error } = await supabase().from("convocation_guests").update(patch).eq("id", id).select("id");
-    if (error || !data?.length) return onMsg({ ok: false, text: `No s'ha pogut desar: ${error?.message ?? ""}` });
+    if (error || !data?.length) return onMsg({ ok: false, text: `No s’ha pogut desar: ${error?.message ?? ""}` });
     await onChanged();
   }
 
   async function remove(g: RosterRow) {
     if (!window.confirm(`Treure ${g.display_name} de la convocatòria?`)) return;
     const { data, error } = await supabase().from("convocation_guests").delete().eq("id", g.player_id).select("id");
-    if (error || !data?.length) return onMsg({ ok: false, text: `No s'ha pogut treure: ${error?.message ?? ""}` });
+    if (error || !data?.length) return onMsg({ ok: false, text: `No s’ha pogut treure: ${error?.message ?? ""}` });
     await onChanged();
   }
 
   return (
     <div className="guest-editor">
-      <h3>Pujades d&apos;altres equips {guests.length > 0 && <span className="muted small">{guests.length}</span>}</h3>
+      <h3>Pujades d’altres equips {guests.length > 0 && <span className="muted small">{guests.length}</span>}</h3>
       {guests.length > 0 && (
         <ul className="guest-list">
           {guests.map((g) => (
@@ -384,11 +384,11 @@ function GuestEditor({ convoId, guests, onChanged, onMsg }: {
         <input type="text" maxLength={40} placeholder="Nom (p. ex. Marta R.)" value={name} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()} aria-label="Nom de la jugadora" />
         <input type="text" inputMode="numeric" maxLength={2} placeholder="Nº" value={dorsal} onChange={(e) => setDorsal(e.target.value)} aria-label="Dorsal" />
-        <input type="text" list="guest-origins" maxLength={30} placeholder="Equip" value={origin} onChange={(e) => setOrigin(e.target.value)} aria-label="Equip d'on ve" />
+        <input type="text" list="guest-origins" maxLength={30} placeholder="Equip" value={origin} onChange={(e) => setOrigin(e.target.value)} aria-label="Equip d’on ve" />
         <datalist id="guest-origins">{GUEST_ORIGINS.map((o) => <option key={o} value={o} />)}</datalist>
         <button type="button" className="btn small" disabled={busy || !name.trim()} onClick={add}>+ Afegir</button>
       </div>
-      <p className="muted small" style={{ margin: "4px 0 0" }}>Surten a la convocatòria (amb l&apos;equip d&apos;on vénen) i les pots posar a l&apos;onze. No tenen compte a l&apos;app.</p>
+      <p className="muted small" style={{ margin: "4px 0 0" }}>Surten a la convocatòria (amb l’equip d’on vénen) i les pots posar a l’onze. No tenen compte a l’app.</p>
     </div>
   );
 }
@@ -428,7 +428,7 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
       .upsert(ids.map((player_id) => ({ convocation_id: c.id, player_id, called, updated_at: new Date().toISOString() })), { onConflict: "convocation_id,player_id" })
       .select("player_id, called");
     setSaving((s) => new Set([...s].filter((x) => !ids.includes(x))));
-    if (e || !data || data.length !== ids.length) return setMsg({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? "torna-ho a provar"}` });
+    if (e || !data || data.length !== ids.length) return setMsg({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? "torna-ho a provar"}` });
     const done = new Map((data as { player_id: string; called: boolean }[]).map((x) => [x.player_id, x.called]));
     setRoster((r) => r && r.map((x) => (done.has(x.player_id) ? { ...x, called: done.get(x.player_id)! } : x)));
   }
@@ -440,7 +440,7 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
     const { error: e } = v == null
       ? await sb.from("player_numbers").delete().eq("profile_id", pid)
       : await sb.from("player_numbers").upsert({ profile_id: pid, dorsal: v, updated_at: new Date().toISOString() }).select("profile_id").single();
-    if (e) return setMsg({ ok: false, text: `No s'ha pogut desar el dorsal: ${e.message}` });
+    if (e) return setMsg({ ok: false, text: `No s’ha pogut desar el dorsal: ${e.message}` });
     await load();
   }
 
@@ -450,7 +450,7 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
     const { data, error: e } = await supabase().from("convocations").update({ published: on }).eq("id", c.id).select(CONVO_COLS).maybeSingle();
     if (e || !data) {
       setBusy(false);
-      return setMsg({ ok: false, text: `No s'ha pogut ${on ? "publicar" : "despublicar"}: ${e?.message ?? "torna-ho a provar"}` });
+      return setMsg({ ok: false, text: `No s’ha pogut ${on ? "publicar" : "despublicar"}: ${e?.message ?? "torna-ho a provar"}` });
     }
     if (on) await notify(true);
     setBusy(false);
@@ -473,16 +473,16 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
         text: `${afterPublish ? "Publicada! " : ""}Avís enviat a ${json.sent} ${json.sent === 1 ? "mòbil" : "mòbils"}. (Només el reben les jugadores que tenen els avisos activats.)`,
       });
     } catch (e) {
-      setMsg({ ok: false, text: `${afterPublish ? "Publicada, però l'avís no s'ha pogut enviar" : "No s'ha pogut enviar l'avís"}: ${e instanceof Error ? e.message : e}` });
+      setMsg({ ok: false, text: `${afterPublish ? "Publicada, però l’avís no s’ha pogut enviar" : "No s’ha pogut enviar l’avís"}: ${e instanceof Error ? e.message : e}` });
     } finally {
       setBusy(false);
     }
   }
 
   async function remove() {
-    if (!window.confirm(`Esborrar la convocatòria contra ${c.rival}? També s'esborra l'onze.`)) return;
+    if (!window.confirm(`Esborrar la convocatòria contra ${c.rival}? També s’esborra l’onze.`)) return;
     const { data, error: e } = await supabase().from("convocations").delete().eq("id", c.id).select("id");
-    if (e || !data?.length) return setMsg({ ok: false, text: `No s'ha pogut esborrar: ${e?.message ?? "torna-ho a provar"}` });
+    if (e || !data?.length) return setMsg({ ok: false, text: `No s’ha pogut esborrar: ${e?.message ?? "torna-ho a provar"}` });
     onDeleted();
   }
 
@@ -517,12 +517,12 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
           <button className="btn small secondary" onClick={() => setEditInfo((v) => !v)}>{editInfo ? "Tancar" : "Editar info"}</button>
           <button className="btn small secondary" onClick={remove}>Esborrar</button>
         </div>
-        {c.published && <p className="muted small" style={{ marginBottom: 0 }}>Els canvis de la llista es veuen a l&apos;instant a l&apos;app de les jugadores.</p>}
+        {c.published && <p className="muted small" style={{ marginBottom: 0 }}>Els canvis de la llista es veuen a l’instant a l’app de les jugadores.</p>}
         {c.published && calledN > 0 && (() => {
           const called = roster.filter((r) => r.called && !r.guest);
           const n = called.filter((r) => seen.has(r.player_id)).length;
           return (
-            <div className="seen-bar" title="Convocades que ja l'han oberta a l'app">
+            <div className="seen-bar" title="Convocades que ja l’han oberta a l’app">
               <span>👁 Vista per <b>{n}</b> de {called.length} convocades</span>
               <i><i style={{ width: `${called.length ? (n / called.length) * 100 : 0}%` }} /></i>
             </div>
@@ -576,7 +576,7 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
                 >
                   <b>{r.dorsal ?? "·"}</b>
                   <span>{r.display_name}</span>
-                  {r.called && c.published && <em className={`seen${seen.has(r.player_id) ? " on" : ""}`} title={seen.has(r.player_id) ? "L'ha vista" : "Encara no l'ha oberta"} aria-label={seen.has(r.player_id) ? "L'ha vista" : "Encara no l'ha vista"}>👁</em>}
+                  {r.called && c.published && <em className={`seen${seen.has(r.player_id) ? " on" : ""}`} title={seen.has(r.player_id) ? "L’ha vista" : "Encara no l’ha oberta"} aria-label={seen.has(r.player_id) ? "L’ha vista" : "Encara no l’ha vista"}>👁</em>}
                   <i aria-hidden="true">{saving.has(r.player_id) ? "…" : r.called ? "✓" : ""}</i>
                 </button>
               )}

@@ -76,7 +76,7 @@ export function PlayerTraining({ staff = false }: { staff?: boolean } = {}) {
       if (navigator.canShare?.({ files: [file] })) setPdf(file);
       else await deliverPdf(file);
     } catch (e) {
-      setError(`No s'ha pogut fer el PDF: ${e instanceof Error ? e.message : e}`);
+      setError(`No s’ha pogut fer el PDF: ${e instanceof Error ? e.message : e}`);
     } finally {
       setBusy(false);
     }
@@ -88,7 +88,7 @@ export function PlayerTraining({ staff = false }: { staff?: boolean } = {}) {
       <h1>Entreno</h1>
       {error && <p className="msg error">{error}</p>}
       {!list && !error && <Loading />}
-      {list?.length === 0 && <Empty art="board" title="Encara no hi ha cap entreno penjat" hint={staff ? "Quan el responsable el pengi des de Plantilles («Penjar a l'app»), el veureu aquí tot el staff." : "Quan el cos tècnic el pengi, el veuràs aquí amb les tasques i els equips."} />}
+      {list?.length === 0 && <Empty art="board" title="Encara no hi ha cap entreno penjat" hint={staff ? "Quan el responsable el pengi des de Plantilles («Penjar a l’app»), el veureu aquí tot el staff." : "Quan el cos tècnic el pengi, el veuràs aquí amb les tasques i els equips."} />}
       {list && list.length > 1 && (
         <div className="tabs convo-tabs" style={{ marginBottom: 10 }}>
           {list.map((x) => (

@@ -8,9 +8,9 @@ import { ClubIcon } from "@/components/club-icons";
 const KEY = "benvinguda-vista";
 
 const SLIDES = [
-  { icon: null, k: "Benvinguda a", t: "JUVENIL C", d: "L'app del teu equip: entrenos, partits, convocatòries i tot el que passa al vestidor." },
-  { icon: "avui" as const, k: "Cada dia", t: "WELLNESS I RPE", d: "Abans d'entrenar, com has dormit i com estàs (20 segons). Després, com de dur ha estat. Així el staff et cuida millor." },
-  { icon: "reunio" as const, k: "Sempre al dia", t: "AVISOS AL MÒBIL", d: "Convocatòria, petos, canvis d'entreno i gols en directe. Activa'ls perquè no se t'escapi res." },
+  { icon: null, k: "Benvinguda a", t: "JUVENIL C", d: "L’app del teu equip: entrenos, partits, convocatòries i tot el que passa al vestidor." },
+  { icon: "avui" as const, k: "Cada dia", t: "WELLNESS I RPE", d: "Abans d’entrenar, com has dormit i com estàs (20 segons). Després, com de dur ha estat. Així el staff et cuida millor." },
+  { icon: "reunio" as const, k: "Sempre al dia", t: "AVISOS AL MÒBIL", d: "Convocatòria, petos, canvis d’entreno i gols en directe. Activa’ls perquè no se t’escapi res." },
 ];
 
 /** La primera vegada que una jugadora obre l'app: tres pantalles amb l'escut i, al final, activar els avisos. */
@@ -31,13 +31,13 @@ export function Welcome() {
   async function activate() {
     try {
       const st = await detect();
-      if (st === "ios-home") return setPush("A l'iPhone, primer afegeix l'app a la pantalla d'inici (Compartir › Afegir a la pantalla d'inici) i obre-la des d'allà.");
-      if (st === "unsupported") return setPush("Aquest mòbil no permet avisos des de l'app.");
+      if (st === "ios-home") return setPush("A l’iPhone, primer afegeix l’app a la pantalla d’inici (Compartir › Afegir a la pantalla d’inici) i obre-la des d’allà.");
+      if (st === "unsupported") return setPush("Aquest mòbil no permet avisos des de l’app.");
       const r = await enablePush();
       if (r === "on") { setPush("Avisos activats ✓"); setTimeout(close, 900); }
-      else setPush(r === "denied" ? "Has dit que no. Ho pots canviar més endavant a Avisos." : "No s'han activat. Ho pots fer més endavant a Avisos.");
+      else setPush(r === "denied" ? "Has dit que no. Ho pots canviar més endavant a Avisos." : "No s’han activat. Ho pots fer més endavant a Avisos.");
     } catch (e) {
-      setPush(`No s'han pogut activar: ${e instanceof Error ? e.message : String(e)}`);
+      setPush(`No s’han pogut activar: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   const s = SLIDES[i];

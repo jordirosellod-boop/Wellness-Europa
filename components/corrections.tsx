@@ -32,14 +32,14 @@ export function AddToCorrection({ ev, onDone }: { ev: AEvent; onDone: (text: str
     const { data, error } = await supabase().from("corrections")
       .update({ event_ids: [...new Set([...c.event_ids, ev.id])], player_ids: ev.player_id ? [...new Set([...c.player_ids, ev.player_id])] : c.player_ids })
       .eq("id", c.id).select("id").maybeSingle();
-    onDone(error || !data ? `No s'ha pogut afegir: ${error?.message ?? ""}` : `Clip afegit a «${c.title}» ✓`);
+    onDone(error || !data ? `No s’ha pogut afegir: ${error?.message ?? ""}` : `Clip afegit a «${c.title}» ✓`);
   }
   async function create() {
     if (!title.trim()) return;
     const { data, error } = await supabase().from("corrections")
       .insert({ title: title.trim(), category: cat, event_ids: [ev.id], player_ids: ev.player_id ? [ev.player_id] : [] })
       .select("id").maybeSingle();
-    onDone(error || !data ? `No s'ha pogut crear: ${error?.message ?? ""}` : `Correcció «${title.trim()}» creada amb aquest clip ✓`);
+    onDone(error || !data ? `No s’ha pogut crear: ${error?.message ?? ""}` : `Correcció «${title.trim()}» creada amb aquest clip ✓`);
   }
   return (
     <div className="corr-add">
@@ -109,13 +109,13 @@ export function CorrectionsPanel() {
 
   async function upd(c: Correction, patch: Partial<Correction>) {
     const { data, error: e } = await supabase().from("corrections").update(patch).eq("id", c.id).select(COLS).maybeSingle();
-    if (e || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? ""}` });
+    if (e || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? ""}` });
     setList((l) => l && l.map((x) => (x.id === c.id ? (data as Correction) : x)));
   }
   async function del(c: Correction) {
     if (!window.confirm(`Esborrar «${c.title}»?`)) return;
     const { data, error: e } = await supabase().from("corrections").delete().eq("id", c.id).select("id");
-    if (e || !data?.length) return setMsg({ ok: false, text: `No s'ha pogut esborrar: ${e?.message ?? ""}` });
+    if (e || !data?.length) return setMsg({ ok: false, text: `No s’ha pogut esborrar: ${e?.message ?? ""}` });
     setList((l) => l && l.filter((x) => x.id !== c.id));
   }
   async function create() {
@@ -123,7 +123,7 @@ export function CorrectionsPanel() {
     const { data, error: e } = await supabase().from("corrections")
       .insert({ title: form.title.trim(), category: form.category, description: form.description.trim() || null, player_ids: form.player_ids })
       .select(COLS).maybeSingle();
-    if (e || !data) return setMsg({ ok: false, text: `No s'ha pogut crear: ${e?.message ?? ""}` });
+    if (e || !data) return setMsg({ ok: false, text: `No s’ha pogut crear: ${e?.message ?? ""}` });
     setList((l) => [data as Correction, ...(l ?? [])]);
     setForm({ title: "", category: "Equip", description: "", player_ids: [] });
     setMsg({ ok: true, text: "Correcció creada ✓" });
@@ -154,7 +154,7 @@ export function CorrectionsPanel() {
           ))}
         </div>
         <button className="btn" onClick={create}>Crear correcció</button>
-        <p className="muted small" style={{ margin: 0 }}>També en pots crear des d&apos;una acció del vídeo (botó ✎ → «Afegir a correccions»), i així hi queda el clip.</p>
+        <p className="muted small" style={{ margin: 0 }}>També en pots crear des d’una acció del vídeo (botó ✎ → «Afegir a correccions»), i així hi queda el clip.</p>
         {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`}><Ticked text={msg.text} /></p>}
       </section>
 

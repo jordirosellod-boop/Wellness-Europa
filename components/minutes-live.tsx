@@ -92,7 +92,7 @@ export function MinutesLive({ c, roster }: { c: Convocation; roster: RosterRow[]
       .map((r) => ({ convocation_id: c.id, player_id: r.player_id, minutes: mins(playedMs(s, r.player_id)), started: s.starters.includes(r.player_id) }));
     if (!rows.length) return;
     const { error } = await supabase().from("match_minutes").upsert(rows, { onConflict: "convocation_id,player_id" }).select("player_id");
-    setMsg(error ? { ok: false, text: `No s'han pogut desar els minuts: ${error.message}` } : { ok: true, text: "Minuts desats ✓" });
+    setMsg(error ? { ok: false, text: `No s’han pogut desar els minuts: ${error.message}` } : { ok: true, text: "Minuts desats ✓" });
     if (!error && s.phase === "end") loadSeason();
   }
 
@@ -114,10 +114,10 @@ export function MinutesLive({ c, roster }: { c: Convocation; roster: RosterRow[]
     setScore(next);
     if (delta > 0) haptic();
     const { error } = await supabase().from("convocations").update({ live_us: next.us, live_them: next.them }).eq("id", c.id).select("id").single();
-    if (error) { setScore(score); return setMsg({ ok: false, text: `No s'ha pogut desar el marcador: ${error.message}` }); }
+    if (error) { setScore(score); return setMsg({ ok: false, text: `No s’ha pogut desar el marcador: ${error.message}` }); }
     if (delta < 0) return setMsg({ ok: true, text: "Marcador corregit ✓" });
-    try { await notify(side); setMsg({ ok: true, text: side === "us" ? "⚽ Gol! Avís enviat a l'equip ✓" : "Gol del rival apuntat ✓" }); }
-    catch (e) { setMsg({ ok: false, text: `Gol apuntat, però l'avís no s'ha pogut enviar: ${e instanceof Error ? e.message : String(e)}` }); }
+    try { await notify(side); setMsg({ ok: true, text: side === "us" ? "⚽ Gol! Avís enviat a l’equip ✓" : "Gol del rival apuntat ✓" }); }
+    catch (e) { setMsg({ ok: false, text: `Gol apuntat, però l’avís no s’ha pogut enviar: ${e instanceof Error ? e.message : String(e)}` }); }
   }
 
   function setPhase(p: Phase) {
@@ -153,7 +153,7 @@ export function MinutesLive({ c, roster }: { c: Convocation; roster: RosterRow[]
   }
 
   function reset() {
-    if (!window.confirm("Tornar a començar el comptador d'aquest partit?")) return;
+    if (!window.confirm("Tornar a començar el comptador d’aquest partit?")) return;
     try { localStorage.removeItem(key(c.id)); } catch { /* res */ }
     setSt({ phase: "pre", clock: 0, runningSince: null, on: st!.starters, starters: st!.starters, acc: {}, since: {} });
     setMsg(null);
@@ -197,7 +197,7 @@ export function MinutesLive({ c, roster }: { c: Convocation; roster: RosterRow[]
           <div><small>{c.rival}</small><b>{score.them}</b><span><button type="button" onClick={() => void goal("them", -1)} aria-label="Treure un gol del rival">−</button><button type="button" className="add them" onClick={() => void goal("them", 1)} disabled={st.phase === "end"}>Gol</button></span></div>
         </div>
       )}
-      {st.phase === "pre" && <p className="muted small" style={{ textAlign: "center", margin: "6px 0 0" }}>Revisa qui comença al camp (l&apos;onze inicial ja hi és) i toca «Comença el partit».</p>}
+      {st.phase === "pre" && <p className="muted small" style={{ textAlign: "center", margin: "6px 0 0" }}>Revisa qui comença al camp (l’onze inicial ja hi és) i toca «Comença el partit».</p>}
       {msg && <p className={`small ${msg.ok ? "muted" : "msg error"}`} style={{ textAlign: "center" }}><Ticked text={msg.text} /></p>}
 
       <h3 className="ml-h">Al camp <span>{onField.length}</span></h3>

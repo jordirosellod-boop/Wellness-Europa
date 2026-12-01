@@ -396,7 +396,7 @@ export function TacticBoard({ scene, onChange, showNames, vertical }: {
           </div>
         )}
         <p className="muted small" style={{ margin: "4px 0 0" }}>
-          Mou les fitxes a cada fotograma i toca ▶: es mouran d&apos;un lloc a l&apos;altre. Les fletxes que comencen sobre una jugadora surten del seu centre.
+          Mou les fitxes a cada fotograma i toca ▶: es mouran d’un lloc a l’altre. Les fletxes que comencen sobre una jugadora surten del seu centre.
         </p>
       </div>
     </div>

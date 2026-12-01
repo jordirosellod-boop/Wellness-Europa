@@ -75,7 +75,7 @@ export function PlayerPlanning({ meId, staff = false }: { meId?: string; staff?:
         </div>
       )}
       {!loaded && !error && <Loading />}
-      {loaded && !plan && <Empty art="calendar" title="El planning d&apos;aquesta setmana encara no està penjat" hint={staff ? "Quan es publiqui, t'arribarà un avís al mòbil (si els tens activats). Per fer-lo o canviar-lo, ves a Planning." : "Quan es publiqui, t'arribarà un avís al mòbil (si els tens activats)."} />}
+      {loaded && !plan && <Empty art="calendar" title="El planning d’aquesta setmana encara no està penjat" hint={staff ? "Quan es publiqui, t’arribarà un avís al mòbil (si els tens activats). Per fer-lo o canviar-lo, ves a Planning." : "Quan es publiqui, t’arribarà un avís al mòbil (si els tens activats)."} />}
       {loaded && <DutiesCard key={week} week={week} meId={meId} title={week === thisWeek ? "Material i porteria · aquesta setmana" : "Material i porteria · la setmana que ve"} />}
       {plan && <WeekDays weekStart={plan.week_start} days={plan.days} footer={plan.footer} bibs={bibs} />}
     </>

@@ -38,7 +38,7 @@ export function MatchReport({ match, events, players }: { match: AMatch; events:
         {match.rival && <Crest name={match.rival} size={54} />}
         <div className="rp-title">
           <b>{match.title}</b>
-          <span>{fmtDate(match.match_date)} · Informe d&apos;anàlisi · Juvenil C</span>
+          <span>{fmtDate(match.match_date)} · Informe d’anàlisi · Juvenil C</span>
         </div>
         {match.goals_for != null && match.goals_against != null && <div className="rp-score">{match.goals_for}–{match.goals_against}</div>}
       </header>

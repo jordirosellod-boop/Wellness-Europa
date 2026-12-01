@@ -52,9 +52,9 @@ export function ImportedClips({ match, buttons }: { match: AMatch; buttons: ABut
       const b = buttons.find((x) => x.label === into) ?? null;
       const added = await addClips(match.id, files, (clips?.length ?? 0), b ? { label: b.label, color: b.color } : null);
       setClips((l) => [...(l ?? []), ...added]);
-      setMsg({ ok: true, text: `${added.length} ${added.length === 1 ? "tall afegit" : "talls afegits"} ✓${b ? ` a «${b.label}»` : ". Ara posa'ls al seu botó."}` });
+      setMsg({ ok: true, text: `${added.length} ${added.length === 1 ? "tall afegit" : "talls afegits"} ✓${b ? ` a «${b.label}»` : ". Ara posa’ls al seu botó."}` });
     } catch (err) {
-      setMsg({ ok: false, text: `No s'han pogut guardar: ${err instanceof Error ? err.message : String(err)}. Potser el dispositiu no té prou espai.` });
+      setMsg({ ok: false, text: `No s’han pogut guardar: ${err instanceof Error ? err.message : String(err)}. Potser el dispositiu no té prou espai.` });
     } finally { setBusy(false); }
   }
 
@@ -115,7 +115,7 @@ export function ImportedClips({ match, buttons }: { match: AMatch; buttons: ABut
     } catch (e) {
       writer?.abort();
       if (e instanceof DOMException && e.name === "AbortError") setMsg({ ok: true, text: "Cancel·lat." });
-      else setMsg({ ok: false, text: e instanceof ExportError ? e.message : `No s'ha pogut fer el vídeo: ${e instanceof Error ? e.message : String(e)}` });
+      else setMsg({ ok: false, text: e instanceof ExportError ? e.message : `No s’ha pogut fer el vídeo: ${e instanceof Error ? e.message : String(e)}` });
     } finally { release(); setJob(null); }
   }
 
@@ -126,7 +126,7 @@ export function ImportedClips({ match, buttons }: { match: AMatch; buttons: ABut
         <h3 className="esc" style={{ margin: 0 }}>📥 Talls fets fora</h3>
         {clips && clips.length > 0 && <span className="muted small">{clips.length} talls · {fmtClock(total)}</span>}
       </div>
-      <p className="muted small" style={{ margin: "4px 0 10px" }}>Puja talls que ja tens fets (del mòbil, de Veo, d&apos;un altre programa…), posa&apos;ls al seu botó, retalla&apos;ls i fes-ne un vídeo. Es queden en aquest dispositiu.</p>
+      <p className="muted small" style={{ margin: "4px 0 10px" }}>Puja talls que ja tens fets (del mòbil, de Veo, d’un altre programa…), posa’ls al seu botó, retalla’ls i fes-ne un vídeo. Es queden en aquest dispositiu.</p>
       <div className="row imp-add">
         <select aria-label="On van els talls nous" value={into} onChange={(e) => setInto(e.target.value)}>
           <option value="">Sense classificar</option>

@@ -62,15 +62,15 @@ function TeamLoad() {
         </p>
         <p>
           <span className="chip band-moderat">Baixa</span> menys de 0,8 · <span className="chip band-bo">Òptima</span> 0,8 – 1,3 ·{" "}
-          <span className="chip band-alerta">Alerta</span> 1,3 – 1,5 · <span className="chip band-baix">Risc</span> més d&apos;1,5
+          <span className="chip band-alerta">Alerta</span> 1,3 – 1,5 · <span className="chip band-baix">Risc</span> més d’1,5
         </p>
         <p>
-          Amb EWMA el valor <b>puja els dies d&apos;entrenament i baixa els de descans</b>, encara que la setmana sigui normal. Compara&apos;l
+          Amb EWMA el valor <b>puja els dies d’entrenament i baixa els de descans</b>, encara que la setmana sigui normal. Compara’l
           sempre el mateix dia de la setmana (per exemple, el dia del primer entrenament).
         </p>
         <p style={{ marginBottom: 0 }}>
           Calen uns {MIN_DAYS} dies de dades perquè sigui fiable. Els RPE que falten compten com a càrrega 0, i per tant fan baixar
-          l&apos;ACWR: per això s&apos;indiquen.
+          l’ACWR: per això s’indiquen.
         </p>
       </section>
     </>

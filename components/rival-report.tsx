@@ -38,7 +38,7 @@ export function RivalReportView() {
   const teamId = sel ?? nr?.id ?? null;
   const rep = useMemo(() => (L && raw && teamId ? buildReport(L, raw, teamId) : null), [L, raw, teamId]);
 
-  if (error) return <p className="msg error">No s&apos;ha pogut fer l&apos;informe: {error}</p>;
+  if (error) return <p className="msg error">No s’ha pogut fer l’informe: {error}</p>;
   if (!L || !raw) return <Loading lines={6} />;
 
   async function pdf() {
@@ -61,7 +61,7 @@ export function RivalReportView() {
         </select>
         <button className="btn small" disabled={!rep || busy} onClick={pdf}>{busy ? "Fent el PDF…" : "⬇ PDF"}</button>
       </div>
-      {raw.pending > 0 && <p className="muted small no-print">Encara falten {raw.pending} actes per llegir de la FCF: torna a obrir l&apos;informe d&apos;aquí a una estona i serà més complet.</p>}
+      {raw.pending > 0 && <p className="muted small no-print">Encara falten {raw.pending} actes per llegir de la FCF: torna a obrir l’informe d’aquí a una estona i serà més complet.</p>}
       {!rep ? <p className="muted">Tria un equip.</p> : <Sheet r={rep} raw={raw} sheetRef={sheet} refs={refs} setRefs={setRefs} />}
     </div>
   );
@@ -127,13 +127,13 @@ function Sheet({ r, raw, sheetRef, refs, setRefs }: {
 
       <section className="rr-block rr-two">
         <div><h3>Onze tipus</h3><Xi list={r.xi} /></div>
-        <div><h3>Últim onze</h3>{r.lastXi.length ? <Xi list={r.lastXi} /> : <p className="muted small">Sense acta de l&apos;últim partit.</p>}</div>
+        <div><h3>Últim onze</h3>{r.lastXi.length ? <Xi list={r.lastXi} /> : <p className="muted small">Sense acta de l’últim partit.</p>}</div>
       </section>
 
       <section className="rr-block">
         <h3>Plantilla ({r.players.length} jugadores)</h3>
         <Squad list={r.players} />
-        <p className="muted small rr-legend">🔥 en ratxa (gols a les 3 últimes jornades) · 🆕 cara nova · ❓ habitual que no va jugar l&apos;últim partit · ⛔ sanció · C capitana</p>
+        <p className="muted small rr-legend">🔥 en ratxa (gols a les 3 últimes jornades) · 🆕 cara nova · ❓ habitual que no va jugar l’últim partit · ⛔ sanció · C capitana</p>
       </section>
 
       <OriginsBlock r={r} refs={refs} setRefs={setRefs} />
@@ -172,7 +172,7 @@ function Sheet({ r, raw, sheetRef, refs, setRefs }: {
         </section>
       )}
 
-      <p className="muted small rr-foot">Fet automàticament amb les dades públiques de la FCF d&apos;aquesta temporada ({r.league.playedRounds} jornades jugades) · {fmtDate(raw.updated_at.slice(0, 10))}</p>
+      <p className="muted small rr-foot">Fet automàticament amb les dades públiques de la FCF d’aquesta temporada ({r.league.playedRounds} jornades jugades) · {fmtDate(raw.updated_at.slice(0, 10))}</p>
     </article>
   );
 }
@@ -288,7 +288,7 @@ function OriginsBlock({ r, refs, setRefs }: { r: RivalReport; refs: RefActa[]; s
       {o ? (
         <>
           <p className="rr-orig-big">
-            De les <b>{r.players.length}</b> jugadores d&apos;aquest any, <b>{o.stayed.length}</b> ja eren al club l&apos;any passat i <b>{o.fresh.length}</b> són noves
+            De les <b>{r.players.length}</b> jugadores d’aquest any, <b>{o.stayed.length}</b> ja eren al club l’any passat i <b>{o.fresh.length}</b> són noves
             {r.players.length ? ` (${Math.round((o.fresh.length / r.players.length) * 100)}% de plantilla nova)` : ""}.
           </p>
           <ul className="rr-orig-teams">{o.teams.map((t) => <li key={t.team}><b>{t.n}</b> venen de {t.team}</li>)}</ul>
@@ -297,13 +297,13 @@ function OriginsBlock({ r, refs, setRefs }: { r: RivalReport; refs: RefActa[]; s
             <div><h4>Noves</h4>{o.fresh.length ? <ul className="rr-list">{o.fresh.map((p) => <li key={p.id}>{p.dorsal ? `${p.dorsal} · ` : ""}{p.name}{p.starts ? <span className="muted small"> ({p.starts} {p.starts === 1 ? "titularitat" : "titularitats"})</span> : null}</li>)}</ul> : <p className="muted small">Cap.</p>}</div>
           </div>
           {o.left.length > 0 && <p className="small"><b>Ja no hi són</b> ({o.left.length}): {o.left.map((x) => x.name).join(", ")}.</p>}
-          <p className="muted small">Comparat amb {o.refs.length} {o.refs.length === 1 ? "acta" : "actes"} de l&apos;any passat. Com més actes (del juvenil i del cadet), més exacte.</p>
+          <p className="muted small">Comparat amb {o.refs.length} {o.refs.length === 1 ? "acta" : "actes"} de l’any passat. Com més actes (del juvenil i del cadet), més exacte.</p>
         </>
       ) : (
-        <p className="muted small">Enganxa aquí enllaços d&apos;actes de l&apos;any passat del {r.team.name} (del seu juvenil i, si en té, del cadet) i et diré quines jugadores ja hi eren i quines són noves. Amb 3 o 4 actes de cada equip n&apos;hi ha prou.</p>
+        <p className="muted small">Enganxa aquí enllaços d’actes de l’any passat del {r.team.name} (del seu juvenil i, si en té, del cadet) i et diré quines jugadores ja hi eren i quines són noves. Amb 3 o 4 actes de cada equip n’hi ha prou.</p>
       )}
       <div className="rr-orig-add no-print">
-        <input type="url" inputMode="url" placeholder="https://www.fcf.cat/ca/competicio/acta/…" value={link} onChange={(e) => setLink(e.target.value)} aria-label="Enllaç de l'acta" />
+        <input type="url" inputMode="url" placeholder="https://www.fcf.cat/ca/competicio/acta/…" value={link} onChange={(e) => setLink(e.target.value)} aria-label="Enllaç de l’acta" />
         <input type="text" maxLength={60} placeholder="Etiqueta (opcional): Cadet A 25/26" value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Etiqueta" />
         <button className="btn small" disabled={busy || !link.trim()} onClick={add}>{busy ? "Llegint…" : "Afegir acta"}</button>
       </div>

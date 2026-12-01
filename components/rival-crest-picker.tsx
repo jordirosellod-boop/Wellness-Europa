@@ -30,7 +30,7 @@ async function shrink(file: File): Promise<string> {
   c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
   const url = c.toDataURL("image/png");
-  if (url.length > 190_000) throw new Error("La imatge és massa gran. Prova amb una retallada només amb l'escut.");
+  if (url.length > 190_000) throw new Error("La imatge és massa gran. Prova amb una retallada només amb l’escut.");
   return url;
 }
 
@@ -66,10 +66,10 @@ export function RivalCrestPicker({ rival }: { rival: string }) {
       .upsert({ name, ...row, updated_at: new Date().toISOString() }, { onConflict: "name_key" })
       .select("id, fcf_file, image").single();
     setBusy(false);
-    if (error || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
+    if (error || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
     setSaved({ id: data.id as string, fcf_file: data.fcf_file as string | null, has_image: !!data.image });
     setOpen(false); setLink("");
-    setMsg({ ok: true, text: "Desat ✓ L'escut ja surt a la convocatòria i al cartell." });
+    setMsg({ ok: true, text: "Desat ✓ L’escut ja surt a la convocatòria i al cartell." });
     await reloadCrests();
   }
   async function remove() {
@@ -77,14 +77,14 @@ export function RivalCrestPicker({ rival }: { rival: string }) {
     setBusy(true); setMsg(null);
     const { error } = await supabase().from("team_crests").delete().eq("id", mine.id);
     setBusy(false);
-    if (error) return setMsg({ ok: false, text: `No s'ha pogut treure: ${error.message}` });
+    if (error) return setMsg({ ok: false, text: `No s’ha pogut treure: ${error.message}` });
     setSaved(null);
     setMsg({ ok: true, text: "Escut tret." });
     await reloadCrests();
   }
   function fromLink() {
     const f = crestFileFromUrl(link);
-    if (!f) return setMsg({ ok: false, text: "Aquest enllaç no és d'un escut de la FCF (ha de començar per https://files.fcf.cat/escudos/…)." });
+    if (!f) return setMsg({ ok: false, text: "Aquest enllaç no és d’un escut de la FCF (ha de començar per https://files.fcf.cat/escudos/…)." });
     void save({ fcf_file: f, image: null });
   }
   async function fromFile(file: File | undefined) {
@@ -113,7 +113,7 @@ export function RivalCrestPicker({ rival }: { rival: string }) {
           <span className="rcp-crest rcp-empty" aria-hidden="true">?</span>
         )}
         <span className="rcp-text">
-          {!name ? "Escriu el rival i en buscarem l'escut." : src ? <><b>Escut del rival</b>{mine ? " · posat a mà" : " · trobat"}</> : <><b>Sense escut</b> · posa-l&apos;hi perquè quedi millor</>}
+          {!name ? "Escriu el rival i en buscarem l’escut." : src ? <><b>Escut del rival</b>{mine ? " · posat a mà" : " · trobat"}</> : <><b>Sense escut</b> · posa-l’hi perquè quedi millor</>}
         </span>
         {name && (
           <button type="button" className="btn small secondary" disabled={busy} onClick={() => { setOpen((o) => !o); setMsg(null); }}>
@@ -124,10 +124,10 @@ export function RivalCrestPicker({ rival }: { rival: string }) {
       {open && name && (
         <div className="rcp-panel">
           <p className="small" style={{ margin: 0 }}>
-            <b>Des de la FCF:</b> a <a href="https://www.fcf.cat/ca/clubs" target="_blank" rel="noopener noreferrer">fcf.cat › Clubs</a> busca el club, mantén premut l&apos;escut i tria <b>Copia l&apos;adreça de la imatge</b>. Enganxa-la aquí:
+            <b>Des de la FCF:</b> a <a href="https://www.fcf.cat/ca/clubs" target="_blank" rel="noopener noreferrer">fcf.cat › Clubs</a> busca el club, mantén premut l’escut i tria <b>Copia l’adreça de la imatge</b>. Enganxa-la aquí:
           </p>
           <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-            <input type="url" inputMode="url" placeholder="https://files.fcf.cat/escudos/…" value={link} disabled={busy} onChange={(e) => setLink(e.target.value)} aria-label="Enllaç de l'escut" />
+            <input type="url" inputMode="url" placeholder="https://files.fcf.cat/escudos/…" value={link} disabled={busy} onChange={(e) => setLink(e.target.value)} aria-label="Enllaç de l’escut" />
             {linkFile && (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="rcp-crest" src={`/api/fcf/crest?f=${encodeURIComponent(linkFile)}`} alt="" width={40} height={40} />
@@ -135,12 +135,12 @@ export function RivalCrestPicker({ rival }: { rival: string }) {
             <button type="button" className="btn small" disabled={busy || !link.trim()} onClick={fromLink}>Desar</button>
           </div>
           <label className="btn small secondary rcp-upload">
-            📷 O puja una imatge de l&apos;escut
+            📷 O puja una imatge de l’escut
             <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={busy} onChange={(e) => { void fromFile(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
           {known.length > 0 && (
             <>
-              <p className="small muted" style={{ margin: "4px 0 0" }}>O tria&apos;l d&apos;un equip de la lliga:</p>
+              <p className="small muted" style={{ margin: "4px 0 0" }}>O tria’l d’un equip de la lliga:</p>
               <div className="rcp-known">
                 {known.map((t) => {
                   const f = new URLSearchParams(t.crest.split("?")[1] ?? "").get("f");
@@ -154,7 +154,7 @@ export function RivalCrestPicker({ rival }: { rival: string }) {
               </div>
             </>
           )}
-          {mine && <button type="button" className="btn small secondary" disabled={busy} onClick={remove}>Treure l&apos;escut posat a mà</button>}
+          {mine && <button type="button" className="btn small secondary" disabled={busy} onClick={remove}>Treure l’escut posat a mà</button>}
         </div>
       )}
       {msg && <p className={`msg${msg.ok ? " ok" : " error"}`} style={{ marginTop: 6 }}>{msg.text}</p>}

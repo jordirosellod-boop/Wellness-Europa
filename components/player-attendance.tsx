@@ -66,7 +66,7 @@ export function PlayerAttendance({ meId }: { meId: string }) {
         <section className="card">
           <h2>Sessions</h2>
           {list.length === 0 ? (
-            <Empty compact art="list" title="Encara no s&apos;ha passat llista aquest mes" />
+            <Empty compact art="list" title="Encara no s’ha passat llista aquest mes" />
           ) : (
             <ul className="list">
               {list.map((s) => (

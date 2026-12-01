@@ -40,13 +40,13 @@ function Meetings() {
         <h1 style={{ margin: 0 }}>Reunions</h1>
         {!creating && !current && <button type="button" className="btn small" onClick={() => setCreating(true)}>+ Nova ronda</button>}
       </div>
-      <p className="muted small" style={{ marginTop: 4 }}>Reunions individuals amb cada jugadora. Cadascuna només veu la seva (dia i hora) i li arriba l&apos;avís al mòbil.</p>
+      <p className="muted small" style={{ marginTop: 4 }}>Reunions individuals amb cada jugadora. Cadascuna només veu la seva (dia i hora) i li arriba l’avís al mòbil.</p>
       {err && <p className="msg error">{err}</p>}
       {creating && <NewRound onCancel={() => setCreating(false)} onDone={(id) => { setCreating(false); setOpen(id); void load(); }} />}
       {current && <RoundView round={current} onBack={() => setOpen(null)} onChanged={load} />}
       {!creating && !current && (
         rounds == null ? <Loading /> : rounds.length === 0 ? (
-          <Empty art="list" title="Encara no hi ha cap ronda de reunions" hint="Toca «+ Nova ronda»: l'app reparteix les jugadores a les franges." />
+          <Empty art="list" title="Encara no hi ha cap ronda de reunions" hint="Toca «+ Nova ronda»: l’app reparteix les jugadores a les franges." />
         ) : (
           <div className="stack" style={{ marginTop: 12 }}>
             {rounds.map((r) => (
@@ -99,15 +99,15 @@ function NewRound({ onCancel, onDone }: { onCancel: () => void; onDone: (id: str
     const plan = planSlots(order, start, wins, minutes, skip);
     if (plan.filter((p) => p.player_id).length < order.length) {
       setBusy(false);
-      return setMsg(onlyTraining ? "No hi ha prou dies d'entreno amb aquestes franges. Afegeix-ne o treu «Només dies d'entreno»." : "Les franges no donen per a totes les jugadores.");
+      return setMsg(onlyTraining ? "No hi ha prou dies d’entreno amb aquestes franges. Afegeix-ne o treu «Només dies d’entreno»." : "Les franges no donen per a totes les jugadores.");
     }
     const { data: round, error } = await sb.from("meeting_rounds").insert({ title: title.trim(), duration_min: minutes }).select("id").single();
-    if (error || !round) { setBusy(false); return setMsg(`No s'ha pogut crear: ${error?.message ?? "torna-ho a provar"}`); }
+    if (error || !round) { setBusy(false); return setMsg(`No s’ha pogut crear: ${error?.message ?? "torna-ho a provar"}`); }
     const { error: e2 } = await sb.from("meeting_slots").insert(plan.map((p) => ({ ...p, round_id: round.id }))).select("id");
     if (e2) {
       await sb.from("meeting_rounds").delete().eq("id", round.id);
       setBusy(false);
-      return setMsg(`No s'han pogut desar les franges: ${e2.message}`);
+      return setMsg(`No s’han pogut desar les franges: ${e2.message}`);
     }
     setBusy(false);
     onDone(round.id as string);
@@ -218,12 +218,12 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
     const a = pick;
     setPick(null); setBusy(true); setMsg(null);
     const { error } = await supabase().rpc("swap_meeting_slots", { p_a: a, p_b: id });
-    if (error) { setBusy(false); return setMsg({ ok: false, text: `No s'ha pogut canviar: ${error.message}` }); }
+    if (error) { setBusy(false); return setMsg({ ok: false, text: `No s’ha pogut canviar: ${error.message}` }); }
     await load();
     let note = "Canviat ✓";
     if (round.published) {
       try { const j = await authed("/api/push/meetings", { round_id: round.id, slot_ids: [a, id] }); note = `Canviat ✓ Avís enviat (${j.sent ?? 0}).`; }
-      catch { note = "Canviat ✓ (no s'ha pogut enviar l'avís)"; }
+      catch { note = "Canviat ✓ (no s’ha pogut enviar l’avís)"; }
     }
     setBusy(false);
     setMsg({ ok: true, text: note });
@@ -267,7 +267,7 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
     let text = on ? "Publicada ✓" : "Ja no la veuen les jugadores.";
     if (on) {
       try { const j = await authed("/api/push/meetings", { round_id: round.id }); text = `Publicada ✓ Avís enviat a ${j.sent ?? 0} mòbils.`; }
-      catch (e) { text = `Publicada ✓ (l'avís no s'ha pogut enviar: ${e instanceof Error ? e.message : String(e)})`; }
+      catch (e) { text = `Publicada ✓ (l’avís no s’ha pogut enviar: ${e instanceof Error ? e.message : String(e)})`; }
     }
     setBusy(false);
     setMsg({ ok: true, text });
@@ -298,7 +298,7 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
     const sb = supabase();
     const old = slots.filter((s) => preview.remove.includes(s.id));
     const { error: e1 } = await sb.from("meeting_slots").delete().in("id", preview.remove);
-    if (e1) { setBusy(false); return setMsg({ ok: false, text: `No s'han pogut moure: ${e1.message}` }); }
+    if (e1) { setBusy(false); return setMsg({ ok: false, text: `No s’han pogut moure: ${e1.message}` }); }
     const { data: ins, error: e2 } = preview.insert.length
       ? await sb.from("meeting_slots").insert(preview.insert.map((p) => ({ ...p, round_id: round.id }))).select("id, player_id")
       : { data: [], error: null };
@@ -306,16 +306,16 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
       // Si no s'ha pogut, es torna a deixar tot com estava
       await sb.from("meeting_slots").insert(old.map((o) => ({ id: o.id, round_id: o.round_id, day: o.day, start_time: o.start_time, player_id: o.player_id, done: o.done })));
       setBusy(false); await load();
-      return setMsg({ ok: false, text: `No s'han pogut moure (tot queda com estava): ${e2.message}` });
+      return setMsg({ ok: false, text: `No s’han pogut moure (tot queda com estava): ${e2.message}` });
     }
     await load();
-    let text = `Fet ✓ ${preview.moved} reunions mogudes${preview.last ? `; l'última, el ${fmtShort(preview.last)}` : ""}.`;
+    let text = `Fet ✓ ${preview.moved} reunions mogudes${preview.last ? `; l’última, el ${fmtShort(preview.last)}` : ""}.`;
     if (round.published && preview.moved) {
       try {
         const ids = (ins ?? []).filter((x) => x.player_id).map((x) => x.id as string);
         const j = await authed("/api/push/meetings", ids.length <= 10 ? { round_id: round.id, slot_ids: ids } : { round_id: round.id });
         text += ` Avís enviat a ${j.sent ?? 0} mòbils.`;
-      } catch { text += " (no s'ha pogut enviar l'avís)"; }
+      } catch { text += " (no s’ha pogut enviar l’avís)"; }
     }
     setBusy(false); setPostpone(null);
     setMsg({ ok: true, text });
@@ -356,7 +356,7 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
       {slots && slots.some((s) => !s.done && s.day >= today) && (postpone ? (
         <section className="card stack mt-postpone">
           <b>🗓 Dies que no hi haurà reunions</b>
-          <p className="muted small" style={{ margin: 0 }}>Tria els dies. Totes les reunions pendents d&apos;aquell dia en endavant es mouen, en el mateix ordre, a les franges habituals següents.</p>
+          <p className="muted small" style={{ margin: 0 }}>Tria els dies. Totes les reunions pendents d’aquell dia en endavant es mouen, en el mateix ordre, a les franges habituals següents.</p>
           <div className="mt-pp-days">
             {[...new Set(slots.filter((s) => !s.done && s.day >= today).map((s) => s.day))].concat(postpone.days).filter((d, i, a) => a.indexOf(d) === i).sort().map((d) => (
               <button key={d} type="button" className={`chip-btn${postpone.days.includes(d) ? " on" : ""}`} aria-pressed={postpone.days.includes(d)}
@@ -371,7 +371,7 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
           </div>
           {slots.some((s) => !s.done && s.player_id && s.day < today) && (
             <div className="stack" style={{ gap: 6 }}>
-              <b className="small">Reunions d&apos;abans que no es van fer (toca-les per tornar-les a posar)</b>
+              <b className="small">Reunions d’abans que no es van fer (toca-les per tornar-les a posar)</b>
               <div className="mt-pp-days">
                 {slots.filter((s) => !s.done && s.player_id && s.day < today).map((s) => (
                   <button key={s.id} type="button" className={`chip-btn add${postpone.missed.includes(s.id) ? " on" : ""}`} aria-pressed={postpone.missed.includes(s.id)}
@@ -382,10 +382,10 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
               </div>
             </div>
           )}
-          <label className="check"><input type="checkbox" checked={postpone.onlyTraining} onChange={(e) => setPostpone((p) => p && { ...p, onlyTraining: e.target.checked })} /> Només dies que hi ha entreno a l&apos;app</label>
+          <label className="check"><input type="checkbox" checked={postpone.onlyTraining} onChange={(e) => setPostpone((p) => p && { ...p, onlyTraining: e.target.checked })} /> Només dies que hi ha entreno a l’app</label>
           {preview === null && postpone.days.length > 0 && <p className="msg error" style={{ margin: 0 }}>No hi ha prou franges en els propers mesos.</p>}
           {preview && preview.moved > 0 && (
-            <p className="msg ok" style={{ margin: 0 }}>Es mouran {preview.moved} reunions. Començaran el {fmtShort(preview.insert[0].day)} i l&apos;última serà el {fmtShort(preview.last!)}.{round.published ? " Les jugadores rebran un avís amb el dia nou." : ""}</p>
+            <p className="msg ok" style={{ margin: 0 }}>Es mouran {preview.moved} reunions. Començaran el {fmtShort(preview.insert[0].day)} i l’última serà el {fmtShort(preview.last!)}.{round.published ? " Les jugadores rebran un avís amb el dia nou." : ""}</p>
           )}
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className="btn" disabled={busy || !preview || !preview.moved} onClick={() => void applyPostpone()}>{busy ? "Movent…" : "Moure-les"}</button>
@@ -406,7 +406,7 @@ function RoundView({ round, onBack, onChanged }: { round: MeetingRound; onBack: 
 
       {slots == null ? <Loading /> : (
         <>
-          <p className="muted small" style={{ margin: 0 }}>{pick ? "Ara toca la franja amb qui la vols intercanviar." : "Per canviar l'ordre, toca una jugadora i després una altra (o una franja lliure)."}</p>
+          <p className="muted small" style={{ margin: 0 }}>{pick ? "Ara toca la franja amb qui la vols intercanviar." : "Per canviar l’ordre, toca una jugadora i després una altra (o una franja lliure)."}</p>
           {days.map(([day, list]) => (
             <section key={day} className={`card mt-day${day < today ? " past" : ""}`}>
               <header>

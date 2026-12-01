@@ -105,7 +105,7 @@ function Planning() {
       start(await draftFromCalendar(week), draft?.footer || DEFAULT_FOOTER);
       setStatus({ ok: true, text: "Proposta feta amb el calendari i les convocatòries. Revisa-la i desa." });
     } catch (e) {
-      setStatus({ ok: false, text: `No s'ha pogut llegir el calendari: ${e instanceof Error ? e.message : e}` });
+      setStatus({ ok: false, text: `No s’ha pogut llegir el calendari: ${e instanceof Error ? e.message : e}` });
     } finally {
       setBusy(false);
     }
@@ -149,11 +149,11 @@ function Planning() {
     const row = { week_start: week, days, footer: draft.footer.trim().slice(0, 300) || null, published };
     const { data, error } = await supabase().from("weekly_plans").upsert(row).select("week_start, published, published_at, updated_at").maybeSingle();
     setBusy(false);
-    if (error || !data) return setStatus({ ok: false, text: `No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
+    if (error || !data) return setStatus({ ok: false, text: `No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
     setDraft({ ...draft, days, published: data.published as boolean, published_at: data.published_at as string | null });
     setSaved({ week_start: week, days, footer: row.footer, published: data.published as boolean, published_at: data.published_at as string | null, updated_at: data.updated_at as string });
     setDirty(false);
-    if (published && !draft.published) return notify(false, "Publicat ✓ Les jugadores i l'staff ja el veuen a l'app.");
+    if (published && !draft.published) return notify(false, "Publicat ✓ Les jugadores i l’staff ja el veuen a l’app.");
     setStatus({ ok: true, text: published ? "Desat ✓ Les jugadores ja veuen els canvis. Si vols que els mirin, toca «🔔 Avisar dels canvis»." : draft.published ? "Desat ✓ Ja no és visible per a les jugadores." : "Desat ✓ (encara no publicat)" });
   }
 
@@ -169,9 +169,9 @@ function Planning() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error ?? `Error ${res.status}`);
-      setStatus({ ok: true, text: `${prefix ? `${prefix} ` : ""}Avís enviat a ${json.sent} ${json.sent === 1 ? "mòbil" : "mòbils"} de jugadores${json.staff ? ` i a ${json.staff} de l'staff` : ""}. (Només el reben qui té els avisos activats.)` });
+      setStatus({ ok: true, text: `${prefix ? `${prefix} ` : ""}Avís enviat a ${json.sent} ${json.sent === 1 ? "mòbil" : "mòbils"} de jugadores${json.staff ? ` i a ${json.staff} de l’staff` : ""}. (Només el reben qui té els avisos activats.)` });
     } catch (e) {
-      setStatus({ ok: false, text: `${prefix ? `${prefix} Però l'avís` : "L'avís"} no s'ha pogut enviar: ${e instanceof Error ? e.message : e}` });
+      setStatus({ ok: false, text: `${prefix ? `${prefix} Però l’avís` : "L’avís"} no s’ha pogut enviar: ${e instanceof Error ? e.message : e}` });
     } finally {
       setBusy(false);
     }
@@ -185,7 +185,7 @@ function Planning() {
       setStatus({ ok: true, text: "Text copiat. Ja el pots enganxar al WhatsApp." });
     } catch {
       setPreview(true);
-      setStatus({ ok: false, text: "No s'ha pogut copiar sol: selecciona el text de sota i copia'l." });
+      setStatus({ ok: false, text: "No s’ha pogut copiar sol: selecciona el text de sota i copia’l." });
     }
   }
 
@@ -221,7 +221,7 @@ function Planning() {
       {draft && (
         <>
           <div className="row" style={{ gap: 6, margin: "8px 0" }}>
-            <button type="button" className="btn small secondary" disabled={busy} onClick={() => window.confirm("Tornar a fer la proposta amb el calendari? Es perdran els canvis d'aquesta setmana.") && fromCalendar()}>📅 Refer amb el calendari</button>
+            <button type="button" className="btn small secondary" disabled={busy} onClick={() => window.confirm("Tornar a fer la proposta amb el calendari? Es perdran els canvis d’aquesta setmana.") && fromCalendar()}>📅 Refer amb el calendari</button>
             <button type="button" className="btn small secondary" disabled={busy} onClick={() => window.confirm("Substituir-ho per la setmana anterior?") && copyPrevious()}>⧉ Copiar setmana anterior</button>
             <button type="button" className="btn small secondary" onClick={() => setPreview((v) => !v)}>{preview ? "Editar" : "👁 Com ho veuen"}</button>
           </div>

@@ -92,9 +92,9 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
   const [driveMsg, setDriveMsg] = useState<{ ok: boolean; text: string } | null>(() => {
     if (typeof window === "undefined") return null;
     const r = new URLSearchParams(window.location.search).get("drive");
-    return r === "ok" ? { ok: true, text: "Google Drive connectat ✓ Els vídeos de talls s'hi pujaran sols." }
-      : r === "error" ? { ok: false, text: "No s'ha pogut connectar el Google Drive. Torna-ho a provar." }
-      : r === "no" ? { ok: false, text: "No s'ha donat permís al Google Drive." } : null;
+    return r === "ok" ? { ok: true, text: "Google Drive connectat ✓ Els vídeos de talls s’hi pujaran sols." }
+      : r === "error" ? { ok: false, text: "No s’ha pogut connectar el Google Drive. Torna-ho a provar." }
+      : r === "no" ? { ok: false, text: "No s’ha donat permís al Google Drive." } : null;
   });
   useEffect(() => {
     let alive = true;
@@ -111,7 +111,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
       setSaved((l) => l.map((x) => (x.v.id === v.id ? { ...x, v: { ...x.v, drive: link } } : x)));
       setDriveMsg({ ok: true, text: `Pujat al Drive: ${v.name}` });
     } catch (e) {
-      setDriveMsg({ ok: false, text: `No s'ha pogut pujar al Drive: ${e instanceof Error ? e.message : String(e)} Ho pots tornar a provar amb «☁️ Pujar».` });
+      setDriveMsg({ ok: false, text: `No s’ha pogut pujar al Drive: ${e instanceof Error ? e.message : String(e)} Ho pots tornar a provar amb «☁️ Pujar».` });
       if (/connecta|caducat/i.test(String(e))) driveStatus().then(setDrive, () => {});
     } finally {
       release();
@@ -238,10 +238,10 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
         // La web del vídeo no deixa llegir-lo des d'una altra (passa amb Veo i molts enllaços): llavors es fa gravant
         setLinkBlocked(true);
         setMsg({ ok: false, text: onRecord && canRecordTab()
-          ? "Aquesta web no deixa retallar el vídeo des de l'enllaç. Fes-ho gravant: toca «Descarregar tots els talls (gravant)» a sota."
-          : "Aquesta web no deixa retallar el vídeo des de l'enllaç. Descarrega'n el fitxer (MP4) i obre'l a dalt per fer els talls." });
+          ? "Aquesta web no deixa retallar el vídeo des de l’enllaç. Fes-ho gravant: toca «Descarregar tots els talls (gravant)» a sota."
+          : "Aquesta web no deixa retallar el vídeo des de l’enllaç. Descarrega’n el fitxer (MP4) i obre’l a dalt per fer els talls." });
       }
-      else setMsg({ ok: false, text: e instanceof ExportError ? e.message : `No s'ha pogut fer el vídeo: ${e instanceof Error ? e.message : String(e)}` });
+      else setMsg({ ok: false, text: e instanceof ExportError ? e.message : `No s’ha pogut fer el vídeo: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
       release();
       setJob(null);
@@ -277,9 +277,9 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
     <section className="card">
       <h3 className="esc" style={{ marginTop: 0 }}>Descarregar tots els talls</h3>
       {canRecordTab() ? (
-        <p className="muted">Aquest vídeo no es pot descarregar directament, però sí <b>gravant</b>: l&apos;app el posa a pantalla completa, reprodueix sola tots els talls en ordre (sortida, pressió, transicions, a destacar i gols, amb un títol a cada apartat) i ho grava. Al final tens el vídeo a «Vídeos fets» per desar-lo o pujar-lo al Drive.</p>
+        <p className="muted">Aquest vídeo no es pot descarregar directament, però sí <b>gravant</b>: l’app el posa a pantalla completa, reprodueix sola tots els talls en ordre (sortida, pressió, transicions, a destacar i gols, amb un títol a cada apartat) i ho grava. Al final tens el vídeo a «Vídeos fets» per desar-lo o pujar-lo al Drive.</p>
       ) : (
-        <p className="muted">Aquest vídeo no es pot descarregar directament, però sí gravar: amb el <b>mode gravació</b> el vídeo es posa a pantalla completa i reprodueix sol tots els talls en ordre, amb un títol a cada apartat. A l&apos;iPad, grava la pantalla amb el control de l&apos;iPad mentre es reprodueix.</p>
+        <p className="muted">Aquest vídeo no es pot descarregar directament, però sí gravar: amb el <b>mode gravació</b> el vídeo es posa a pantalla completa i reprodueix sol tots els talls en ordre, amb un títol a cada apartat. A l’iPad, grava la pantalla amb el control de l’iPad mentre es reprodueix.</p>
       )}
       {onRecord && canRecordTab() && <button className="btn block" onClick={onRecord}>⬇️ Descarregar tots els talls (gravant)</button>}
       {onRecord && <button className={`btn block${canRecordTab() ? " secondary" : ""}`} style={{ marginTop: 8 }} onClick={onRecord}>🎬 Mode gravació</button>}
@@ -290,9 +290,9 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
       <><section className="card">
         <h3 className="esc" style={{ marginTop: 0 }}>Descarregar tots els talls</h3>
         {canRecordTab() ? (
-          <p className="muted">Aquesta web no deixa que l&apos;app faci els talls directament. Primer <b>grava la finestra del partit</b> (on l&apos;estàs mirant): quan l&apos;aturis, el vídeo s&apos;obre aquí i podràs descarregar tots els talls d&apos;un cop.</p>
+          <p className="muted">Aquesta web no deixa que l’app faci els talls directament. Primer <b>grava la finestra del partit</b> (on l’estàs mirant): quan l’aturis, el vídeo s’obre aquí i podràs descarregar tots els talls d’un cop.</p>
         ) : (
-          <p className="muted">Aquesta web no deixa que l&apos;app faci els talls directament. A l&apos;iPad: grava la pantalla mentre mires el partit i obre aquell vídeo a dalt («Obrir el vídeo del dispositiu»); llavors podràs descarregar tots els talls.</p>
+          <p className="muted">Aquesta web no deixa que l’app faci els talls directament. A l’iPad: grava la pantalla mentre mires el partit i obre aquell vídeo a dalt («Obrir el vídeo del dispositiu»); llavors podràs descarregar tots els talls.</p>
         )}
         {onRecordWindow && canRecordTab() && <button className="btn block" onClick={onRecordWindow}>🔴 Gravar la finestra del partit</button>}
       </section>
@@ -321,7 +321,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
       {!linkBlocked && onRecord && (
         <section className="card">
           <h3 className="esc" style={{ marginTop: 0 }}>Mode gravació</h3>
-          <p className="muted" style={{ marginTop: 0 }}>El vídeo es posa a pantalla completa i reprodueix sol tots els talls en ordre, amb un títol a cada apartat{canRecordTab() ? " (i, si vols, l'app ho grava)" : " (grava la pantalla de l'iPad)"}.</p>
+          <p className="muted" style={{ marginTop: 0 }}>El vídeo es posa a pantalla completa i reprodueix sol tots els talls en ordre, amb un títol a cada apartat{canRecordTab() ? " (i, si vols, l’app ho grava)" : " (grava la pantalla de l’iPad)"}.</p>
           <button className="btn block secondary" onClick={onRecord}>🎬 Mode gravació</button>
         </section>
       )}
@@ -340,7 +340,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
           <label><input type="checkbox" checked={cards} onChange={(e) => setCards(e.target.checked)} disabled={busy} /> Títol a cada apartat</label>
           <label><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} disabled={busy} /> Acció i minut a sobre</label>
           <label><input type="checkbox" checked={drawings} onChange={(e) => setDrawings(e.target.checked)} disabled={busy} /> Pausa amb els dibuixos</label>
-          {rivalInfo.card && <label><input type="checkbox" checked={withRival} onChange={(e) => setWithRival(e.target.checked)} disabled={busy} /> Fitxa del rival a l&apos;inici</label>}
+          {rivalInfo.card && <label><input type="checkbox" checked={withRival} onChange={(e) => setWithRival(e.target.checked)} disabled={busy} /> Fitxa del rival a l’inici</label>}
         </div>
         <RivalPreview info={rivalInfo} on={withRival} />
         <button className="btn block" disabled={busy || all === 0}
@@ -359,7 +359,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
           </button>
         )}
         <p className="muted small" style={{ margin: "6px 0 0" }}>
-          Es fa al teu dispositiu. Mentre es fa, deixa l&apos;app oberta (la pantalla no s&apos;apagarà). Quan acaba, queda guardat a «Vídeos fets» encara que surtis{drive?.connected ? " i es puja sol al teu Google Drive" : ""}.
+          Es fa al teu dispositiu. Mentre es fa, deixa l’app oberta (la pantalla no s’apagarà). Quan acaba, queda guardat a «Vídeos fets» encara que surtis{drive?.connected ? " i es puja sol al teu Google Drive" : ""}.
         </p>
         {drive?.configured && (
           <div className="drive-row">
@@ -367,7 +367,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
               <>
                 <span>☁️ Google Drive connectat · carpeta «CE Europa · Talls»</span>
                 <button className="btn small secondary" disabled={busy}
-                  onClick={() => window.confirm("Desconnectar el Google Drive? Els vídeos ja pujats no s'esborren.") && disconnectDrive().then(() => setDrive({ configured: true, connected: false }), (e) => setDriveMsg({ ok: false, text: String(e instanceof Error ? e.message : e) }))}>
+                  onClick={() => window.confirm("Desconnectar el Google Drive? Els vídeos ja pujats no s’esborren.") && disconnectDrive().then(() => setDrive({ configured: true, connected: false }), (e) => setDriveMsg({ ok: false, text: String(e instanceof Error ? e.message : e) }))}>
                   Desconnectar
                 </button>
               </>
@@ -399,7 +399,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
 
       {savedList}
 
-      {sections.length === 0 && <p className="card muted">No hi ha accions marcades{team !== "all" ? " d'aquest equip" : ""}.</p>}
+      {sections.length === 0 && <p className="card muted">No hi ha accions marcades{team !== "all" ? " d’aquest equip" : ""}.</p>}
 
       {sections.map((s) => {
         const dur = totalSeconds([s], { ...opts, intro: null });
@@ -439,7 +439,7 @@ export function ClipExport({ match, events, buttons, file, playerName, onRecord,
 /** Resum del rival que sortirà al vídeo (per veure-ho abans de fer-lo). */
 function RivalPreview({ info, on }: { info: { card: RivalCard | null; loading: boolean; error: string | null }; on: boolean }) {
   if (info.loading) return <p className="muted small">Carregant la fitxa del rival…</p>;
-  if (info.error) return <p className="muted small">No s&apos;ha pogut fer la fitxa del rival: {info.error}</p>;
+  if (info.error) return <p className="muted small">No s’ha pogut fer la fitxa del rival: {info.error}</p>;
   const c = info.card;
   if (!c || !on) return null;
   const s = c.s;
@@ -449,7 +449,7 @@ function RivalPreview({ info, on }: { info: { card: RivalCard | null; loading: b
       <span>{s.pos ? `${s.pos}a de ${s.teams}` : "Sense classificar"} · {s.pts} punts · {s.pj} PJ · {s.g}-{s.e}-{s.p} · gols {s.gf}:{s.gc}</span>
       {c.last.length > 0 && <span>Últims: {c.last.slice(0, 3).map((g) => `${g.score} (${g.label.replace(/^J\d+ · /, "")})`).join(" · ")}</span>}
       {c.scorers.length > 0 && <span>Golejadores: {c.scorers.map((p) => `${p.name} ${p.goals}`).join(" · ")}</span>}
-      {c.scout && <span>+ claus de l&apos;informe del rival</span>}
+      {c.scout && <span>+ claus de l’informe del rival</span>}
       <span className="muted small">{rivalPages(c)} pantalles al principi del vídeo amb tots els talls.{s.stale_at ? " (Dades de la FCF guardades i completades amb les actes.)" : ""}</span>
     </div>
   );

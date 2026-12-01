@@ -197,9 +197,9 @@ export const VideoPlayer = forwardRef<VideoHandle, { kind: PlayerKind; src: stri
         <div ref={ytBox} className="yt-box" />
         {ytError != null && (
           <p className="msg error">
-            {ytError === 100 ? "Aquest vídeo de YouTube és privat o s'ha esborrat."
+            {ytError === 100 ? "Aquest vídeo de YouTube és privat o s’ha esborrat."
               : ytError === 101 || ytError === 150 ? "Qui ha penjat aquest vídeo no deixa que es miri fora de YouTube. Demana-li que ho permeti (YouTube Studio → vídeo → «Permet la inserció») o que et passi el fitxer."
-              : `YouTube no deixa reproduir aquest vídeo aquí (error ${ytError}). Torna-ho a provar; si continua, obre'l a YouTube.`}
+              : `YouTube no deixa reproduir aquest vídeo aquí (error ${ytError}). Torna-ho a provar; si continua, obre’l a YouTube.`}
           </p>
         )}
       </div>

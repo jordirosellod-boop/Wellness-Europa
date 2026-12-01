@@ -70,9 +70,9 @@ export function LivePill() {
     if (now >= st - 3 * 3600_000 && now < en && !(m && now > madridEpoch(m.d, m.m || m.t) - 3 * 3600_000)) {
       const left = Math.ceil((st - now) / 60_000);
       return (
-        <a href="/j" className="live-pill lp-meet" aria-label="La teva reunió: anar a l'inici" onClick={toHome}>
+        <a href="/j" className="live-pill lp-meet" aria-label="La teva reunió: anar a l’inici" onClick={toHome}>
           <span aria-hidden="true">🗣️</span><b>Reunió</b>
-          <span className="lp-clock">{now >= st ? "ara" : left >= 60 ? `d'aquí ${Math.floor(left / 60)} h ${left % 60} min` : `d'aquí ${left} min`}</span>
+          <span className="lp-clock">{now >= st ? "ara" : left >= 60 ? `d’aquí ${Math.floor(left / 60)} h ${left % 60} min` : `d’aquí ${left} min`}</span>
           <span className="lp-vs">{meeting.t} h</span>
         </a>
       );
@@ -87,7 +87,7 @@ export function LivePill() {
   const phase = now < (meet ?? ko) ? "abans" : now < ko ? "quedada" : now < end ? "joc" : "final";
   const home = path.startsWith("/entrenador") ? "/entrenador" : "/j";
   return (
-    <a href={home} className={`live-pill lp-${phase}`} aria-label="Dia de partit: anar a l'inici" onClick={toHome}>
+    <a href={home} className={`live-pill lp-${phase}`} aria-label="Dia de partit: anar a l’inici" onClick={toHome}>
       {phase === "joc" ? <span className="lp-dot" aria-hidden="true" /> : <span aria-hidden="true">⚽</span>}
       <b>{phase === "abans" ? (meet ? "Quedada" : "Partit") : phase === "quedada" ? "Comença" : phase === "joc" ? "EN JOC" : "FINAL"}</b>
       {(phase === "abans" || phase === "quedada") && <span className="lp-clock">{clock((phase === "abans" ? meet ?? ko : ko) - now)}</span>}

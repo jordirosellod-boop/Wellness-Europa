@@ -226,6 +226,6 @@ export function useIsOwner(): boolean | null {
 export function OwnerOnly({ children }: { children: ReactNode }) {
   const owner = useIsOwner();
   if (owner === null) return <Loading />;
-  if (!owner) return <p className="card">Aquesta secció és privada de l&apos;entrenador responsable.</p>;
+  if (!owner) return <p className="card">Aquesta secció és privada de l’entrenador responsable.</p>;
   return <>{children}</>;
 }

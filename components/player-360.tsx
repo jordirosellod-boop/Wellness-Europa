@@ -39,7 +39,7 @@ function WellChart({ p, today }: { p: Player360; today: string }) {
           <button key={x2.k} type="button" className={on.has(x2.k) ? "on" : ""} style={{ "--c": x2.color } as CSSProperties} aria-pressed={on.has(x2.k)}
             onClick={() => setOn((o) => { const n = new Set(o); if (n.has(x2.k)) { if (n.size > 1) n.delete(x2.k); } else n.add(x2.k); return n; })}>{x2.label}</button>
         ))}
-        <span className="p3-team"><i /> Mitjana de l&apos;equip</span>
+        <span className="p3-team"><i /> Mitjana de l’equip</span>
       </div>
       <svg className="p3-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Wellness dels últims 30 dies">
         <defs>

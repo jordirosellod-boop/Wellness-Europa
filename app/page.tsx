@@ -56,7 +56,7 @@ export default function Home() {
             <div className="card">
               <h1 style={{ marginTop: 0 }}>Ets jugadora?</h1>
               <p style={{ marginBottom: 0 }}>
-                Obre l&apos;<b>enllaç personal</b> que t&apos;ha enviat el teu entrenador. No cal cap contrasenya.
+                Obre l&apos;<b>enllaç personal</b> que t’ha enviat el teu entrenador. No cal cap contrasenya.
               </p>
             </div>
             <form className="card stack" onSubmit={login}>

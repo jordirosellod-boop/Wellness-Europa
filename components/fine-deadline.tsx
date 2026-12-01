@@ -17,7 +17,7 @@ export function FineDeadline({ f, today, who = "tu" }: { f: Fine; today: string;
   const pct = Math.max(4, Math.min(100, Math.round((d / 14) * 100)));
   const tone = d <= 2 ? "hot" : d <= 6 ? "warm" : "ok";
   const text = d === 0
-    ? `Avui és l'últim dia per pagar-la`
+    ? `Avui és l’últim dia per pagar-la`
     : `${who === "tu" ? "Et queden" : "Queden"} ${d} ${d === 1 ? "dia" : "dies"} per pagar-la (fins al ${fmtShort(f.due_date)})`;
   return (
     <div className={`fine-due ${tone}`}>

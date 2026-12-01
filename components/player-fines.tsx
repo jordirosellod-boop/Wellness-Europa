@@ -74,7 +74,7 @@ export function PlayerFines({ playerId, rulesOpen = false }: { playerId: string;
       </section>
       {data.pot && (
         <section className="card">
-          <h3>Pot de l&apos;equip</h3>
+          <h3>Pot de l’equip</h3>
           <p style={{ margin: 0 }}>
             Total <b>{fmtEuros(Number(data.pot.total_cents))}</b> · al pot <b>{fmtEuros(Number(data.pot.paid_cents))}</b> · pendent{" "}
             <b>{fmtEuros(Number(data.pot.pending_cents))}</b>
@@ -83,7 +83,7 @@ export function PlayerFines({ playerId, rulesOpen = false }: { playerId: string;
       )}
       {data.rules.length > 0 && (
         <details className="card" open={rulesOpen}>
-          <summary><b>Normes de l&apos;equip</b> ({data.rules.length})</summary>
+          <summary><b>Normes de l’equip</b> ({data.rules.length})</summary>
           <ul className="list" style={{ marginTop: 10 }}>
             {data.rules.map((r) => (
               <li key={r.id} className="row between">

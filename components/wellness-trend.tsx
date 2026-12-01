@@ -33,7 +33,7 @@ export function TrendChart({ points }: { points: Pt[] }) {
   const area = `${d} L${xs(last)},${H - 4} L${xs(0)},${H - 4} Z`;
   const show = sel ?? last;
   return (
-    <svg className="wt-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Wellness dels últims ${points.length} dies: l'últim, ${points[last].score}`}>
+    <svg className="wt-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Wellness dels últims ${points.length} dies: l’últim, ${points[last].score}`}>
       <defs>
         <linearGradient id="wt-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dbb34d" stopOpacity=".45" /><stop offset="1" stopColor="#dbb34d" stopOpacity="0" /></linearGradient>
         <filter id="wt-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" /></filter>

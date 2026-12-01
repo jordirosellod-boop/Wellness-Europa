@@ -71,13 +71,13 @@ export function seasonSlides(w: SeasonWrap, name: string, cutout: string | null)
         <div className={w.matches.goals ? "gold" : ""}><b><CountUp to={w.matches.goals} /></b><small>{w.matches.goals === 1 ? "gol" : "gols"}</small></div>
         <div className={w.mvps ? "gold" : ""}><b><CountUp to={w.mvps} /></b><small>{w.mvps === 1 ? "cop MVP" : "cops MVP"}</small></div>
       </div>
-      <p className="mw-s">{w.mvps > 0 ? "Les companyes t'han triat 👑" : w.matches.goals > 0 ? "Golejadora! 🎯" : "Cada partit compta 💙"}</p>
+      <p className="mw-s">{w.mvps > 0 ? "Les companyes t’han triat 👑" : w.matches.goals > 0 ? "Golejadora! 🎯" : "Cada partit compta 💙"}</p>
     </>
   ) });
   out.push({ key: "fi", cls: "s-fi", body: (
     <>
       <span className="mw-k">Gràcies per aquesta temporada</span>
-      <h2 className="mw-big">Orgull<br />d&apos;Europa 💙</h2>
+      <h2 className="mw-big">Orgull<br />d’Europa 💙</h2>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="mw-crest" src="/escut.png" alt="" width={72} height={72} />
     </>

@@ -124,21 +124,21 @@ function MatchList({ onOpen }: { onOpen: (id: string) => void }) {
       .select("id")
       .maybeSingle();
     setBusy(false);
-    if (e || !data) return setError(`No s'ha pogut crear: ${e?.message ?? ""}`);
+    if (e || !data) return setError(`No s’ha pogut crear: ${e?.message ?? ""}`);
     onOpen(data.id as string);
   }
 
   return (
     <>
       <p className="muted" style={{ marginTop: 4 }}>
-        Analitza els partits amb el vídeo de Veo o de qualsevol càmera. El vídeo no es puja enlloc: s&apos;obre des del teu dispositiu i aquí només es
+        Analitza els partits amb el vídeo de Veo o de qualsevol càmera. El vídeo no es puja enlloc: s’obre des del teu dispositiu i aquí només es
         guarden les marques. Ningú més ho veu.
       </p>
       <section className="card stack">
         <h2 className="esc" style={{ margin: 0 }}>Nou partit</h2>
         {convos.length > 0 && (
           <div>
-            <label className="field" htmlFor="acv">Des d&apos;una convocatòria (porta les jugadores i els dorsals)</label>
+            <label className="field" htmlFor="acv">Des d’una convocatòria (porta les jugadores i els dorsals)</label>
             <select id="acv" value={f.convocation_id} onChange={(e) => pickConvo(e.target.value)}>
               <option value="">— Cap —</option>
               {[...convos].reverse().map((c) => (
@@ -308,7 +308,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       const sb = supabase();
       const { data: m, error: e } = await sb.from("analysis_matches").select(AMATCH_COLS).eq("id", id).maybeSingle();
       if (e) return setError(e.message);
-      if (!m) return setError("No s'ha trobat el partit (o no és teu).");
+      if (!m) return setError("No s’ha trobat el partit (o no és teu).");
       const mm = m as AMatch;
       setMatch(mm);
       const [ev, bt, pl] = await Promise.all([fetchAEvents(id), fetchButtons(), fetchPlayers(mm.convocation_id)]);
@@ -346,7 +346,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       if (mm.video_source === "veo" && mm.video_ref) {
         resolveVeo(mm.video_ref).then(
           (v) => setSrc({ kind: "file", url: v.video_url, veo: true }),
-          (e) => setMsg({ ok: false, text: `No s'ha pogut obrir el vídeo de Veo: ${e instanceof Error ? e.message : e}` }),
+          (e) => setMsg({ ok: false, text: `No s’ha pogut obrir el vídeo de Veo: ${e instanceof Error ? e.message : e}` }),
         );
       }
     })().catch((e) => setError(e instanceof Error ? e.message : String(e)));
@@ -428,7 +428,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
     }
     if (src.kind === "embed") {
       window.scrollTo({ top: 0, behavior: "smooth" });
-      return setMsg({ ok: false, text: "Aquesta web no deixa que l'app reprodueixi els talls sola. Grava primer la finestra del partit (botó vermell de dalt) i després ja podràs fer servir el mode gravació." });
+      return setMsg({ ok: false, text: "Aquesta web no deixa que l’app reprodueixi els talls sola. Grava primer la finestra del partit (botó vermell de dalt) i després ja podràs fer servir el mode gravació." });
     }
     if (mode !== "video") setMode("video");
     recOpen();
@@ -458,7 +458,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
         recorder.current = await startTabRecording(match.id, safeName(`Talls - ${match.title} - ${match.match_date}`));
         recorder.current.onEnded(() => { if (recPlan.current) recClose(); });
       } catch {
-        setRec((r) => r && { ...r, note: "No s'ha començat a gravar (cal donar permís i triar aquesta pestanya)." });
+        setRec((r) => r && { ...r, note: "No s’ha començat a gravar (cal donar permís i triar aquesta pestanya)." });
         return;
       }
       setRec((r) => r && { ...r, auto: true });
@@ -485,7 +485,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
           setRec((r) => r && { ...r, note: "Desant el vídeo…" });
           r0.stop().then(
             () => setRec((r) => r && { ...r, note: "Fet! El vídeo és a «Vídeos fets» (pestanya Talls)." }),
-            (e) => setRec((r) => r && { ...r, note: `No s'ha pogut desar el vídeo: ${e instanceof Error ? e.message : String(e)}` }),
+            (e) => setRec((r) => r && { ...r, note: `No s’ha pogut desar el vídeo: ${e instanceof Error ? e.message : String(e)}` }),
           );
         }, 2200);
       }
@@ -507,7 +507,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
   async function saveMatch(patch: Partial<AMatch>, okText?: string) {
     if (!match) return;
     const { data, error: e } = await supabase().from("analysis_matches").update(patch).eq("id", match.id).select(AMATCH_COLS).maybeSingle();
-    if (e || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? ""}` });
+    if (e || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? ""}` });
     setMatch(data as AMatch);
     if (okText) setMsg({ ok: true, text: okText });
   }
@@ -547,7 +547,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
   async function tag(b: AButton) {
     if (!match) return;
     if (mode === "video" && !winRec && (!src || src.kind === "embed")) {
-      return setMsg({ ok: false, text: src ? "Aquesta web no diu a l'app en quin moment va el vídeo. Toca «🖥 Capturar» i marca mentre el mires: així cada botó fa el tall bé." : "Primer obre un vídeo (o captura'l d'una altra web) i després ja pots marcar." });
+      return setMsg({ ok: false, text: src ? "Aquesta web no diu a l’app en quin moment va el vídeo. Toca «🖥 Capturar» i marca mentre el mires: així cada botó fa el tall bé." : "Primer obre un vídeo (o captura’l d’una altra web) i després ja pots marcar." });
     }
     const t = Math.round(clock * 100) / 100;
     const { data, error: e } = await supabase()
@@ -555,7 +555,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       .insert({ match_id: match.id, t, pre_s: b.pre_s, post_s: b.post_s, action: b.label, category: b.category, color: b.color, team })
       .select(AEVENT_COLS)
       .maybeSingle();
-    if (e || !data) return setMsg({ ok: false, text: `No s'ha pogut marcar: ${e?.message ?? ""}` });
+    if (e || !data) return setMsg({ ok: false, text: `No s’ha pogut marcar: ${e?.message ?? ""}` });
     const ev = { ...(data as AEvent), t: Number((data as AEvent).t) };
     setEvents((x) => [...x, ev].sort((a, b2) => a.t - b2.t));
     setRecent((r) => [ev.id, ...r].slice(0, 20));
@@ -566,7 +566,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
 
   async function updEvent(eid: string, patch: Partial<AEvent>) {
     const { data, error: e } = await supabase().from("analysis_events").update(patch).eq("id", eid).select(AEVENT_COLS).maybeSingle();
-    if (e || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? ""}` });
+    if (e || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? ""}` });
     const ev = data as AEvent;
     setEvents((x) => x.map((y) => (y.id === eid ? { ...ev, t: Number(ev.t), zx: ev.zx == null ? null : Number(ev.zx), zy: ev.zy == null ? null : Number(ev.zy) } : y)).sort((a, b) => a.t - b.t));
   }
@@ -581,7 +581,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       restore: back,
       commit: async () => {
         const { data, error: e } = await supabase().from("analysis_events").delete().eq("id", eid).select("id");
-        if (e || !data?.length) { back(); setMsg({ ok: false, text: `No s'ha pogut esborrar: ${e?.message ?? ""}` }); }
+        if (e || !data?.length) { back(); setMsg({ ok: false, text: `No s’ha pogut esborrar: ${e?.message ?? ""}` }); }
       },
     });
   }
@@ -600,7 +600,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
   /** Qualsevol enllaç: Veo, YouTube, Vimeo, Google Drive, Dropbox, un fitxer de vídeo o una altra web. */
   async function openLink() {
     const l = classifyLink(ytUrl);
-    if (!l) return setMsg({ ok: false, text: "Aquest enllaç no és vàlid. Copia'l sencer (ha de començar per https://)." });
+    if (!l) return setMsg({ ok: false, text: "Aquest enllaç no és vàlid. Copia’l sencer (ha de començar per https://)." });
     if (l.kind === "veo") {
       setVeoBusy(true);
       setMsg(null);
@@ -632,7 +632,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
         if (match?.video_ref !== ref || match?.video_source !== "link") saveMatch({ video_source: "link", video_ref: ref });
         return;
       } catch (e) {
-        setMsg({ ok: false, text: `${e instanceof Error ? e.message : String(e)} L'obro tal com és: si el vídeo es veu però no pots marcar, toca «🖥 Capturar».` });
+        setMsg({ ok: false, text: `${e instanceof Error ? e.message : String(e)} L’obro tal com és: si el vídeo es veu però no pots marcar, toca «🖥 Capturar».` });
       } finally {
         setVeoBusy(false);
       }
@@ -661,11 +661,11 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       winRecorder.current.onEnded(() => void stopWinRec());
       setWinRec({ since: Date.now(), stream: winRecorder.current.stream });
       setMode("video");
-      setMsg({ ok: true, text: "Capturant ✓ Posa el vídeo en marxa a l'altra finestra i marca amb els botons mentre el mires. En acabar, toca «Aturar i analitzar»: tindràs el partit aquí amb tots els talls." });
+      setMsg({ ok: true, text: "Capturant ✓ Posa el vídeo en marxa a l’altra finestra i marca amb els botons mentre el mires. En acabar, toca «Aturar i analitzar»: tindràs el partit aquí amb tots els talls." });
     } catch (e) {
       winRecorder.current = null;
       if (e instanceof Error && e.name === "NotAllowedError") return;
-      setMsg({ ok: false, text: `No s'ha pogut començar a gravar: ${e instanceof Error ? e.message : String(e)}` });
+      setMsg({ ok: false, text: `No s’ha pogut començar a gravar: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
   async function stopWinRec() {
@@ -680,7 +680,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
       if (v) await openRecorded(v);
     } catch (e) {
       setWinRec(null);
-      setMsg({ ok: false, text: `No s'ha pogut desar la gravació: ${e instanceof Error ? e.message : String(e)}` });
+      setMsg({ ok: false, text: `No s’ha pogut desar la gravació: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
   async function openRecorded(v: SavedVideo) {
@@ -696,7 +696,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
   function linkFailed() {
     if (!src?.remote) return;
     if (src.page) setSrc({ kind: "embed", url: src.page });
-    else setMsg({ ok: false, text: "No s'ha pogut obrir aquest vídeo. Comprova que l'enllaç sigui públic." });
+    else setMsg({ ok: false, text: "No s’ha pogut obrir aquest vídeo. Comprova que l’enllaç sigui públic." });
   }
 
   function openYoutube() {
@@ -799,7 +799,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
                     <input type="file" accept="video/*" onChange={openFile} hidden />
                   </label>
                   {canRecordTab() && (
-                    <button type="button" className="btn block secondary" onClick={() => void startWinRec()}>🖥 Capturar qualsevol vídeo (d&apos;una altra pestanya o web)</button>
+                    <button type="button" className="btn block secondary" onClick={() => void startWinRec()}>🖥 Capturar qualsevol vídeo (d’una altra pestanya o web)</button>
                   )}
                   {recorded.length > 0 && (
                     <div className="stack" style={{ gap: 6 }}>
@@ -809,7 +809,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
                     </div>
                   )}
                   {match.video_source === "file" && match.video_ref && (
-                    <p className="muted small" style={{ margin: 0 }}>L&apos;últim cop vas fer servir «{match.video_ref}». Torna&apos;l a obrir (el vídeo no es guarda a l&apos;app).</p>
+                    <p className="muted small" style={{ margin: 0 }}>L’últim cop vas fer servir «{match.video_ref}». Torna’l a obrir (el vídeo no es guarda a l’app).</p>
                   )}
                   <div className="row" style={{ flexWrap: "nowrap", gap: 6 }}>
                     <input type="text" placeholder="…o enganxa qualsevol enllaç de vídeo" value={ytUrl} onChange={(e) => setYtUrl(e.target.value)}
@@ -845,7 +845,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
                   </div>
                   {src?.kind === "embed" && !winRec && (
                     <div className="msg info an-msg an-login">
-                      <p style={{ margin: 0 }}>Aquesta web no deixa que l&apos;app controli el vídeo. Si s&apos;ha d&apos;iniciar sessió per veure el partit:</p>
+                      <p style={{ margin: 0 }}>Aquesta web no deixa que l’app controli el vídeo. Si s’ha d’iniciar sessió per veure el partit:</p>
                       <div className="row" style={{ gap: 6, marginTop: 6 }}>
                         <button type="button" className="btn small" onClick={openLogin}>🔑 Iniciar sessió</button>
                         <button type="button" className="btn small secondary" onClick={() => setFrameKey((k) => k + 1)}>↻ Tornar a carregar</button>
@@ -853,8 +853,8 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
                       </div>
                       <p className="small" style={{ margin: "6px 0 0" }}>
                         {canRecordTab()
-                          ? "Si no surt aquí, posa'l a reproduir a la finestra on has iniciat sessió i toca «Gravar la finestra del partit» (tria aquella finestra). En aturar, el vídeo s'obre aquí amb tot: marcar, dibuixar i talls. També pots marcar en directe amb ⏱ Directe."
-                          : "A l'iPad no es pot gravar des de l'app: fes servir la gravació de pantalla de l'iPad i, després, «Obrir el vídeo del dispositiu». O marca en directe amb ⏱ Directe."}
+                          ? "Si no surt aquí, posa’l a reproduir a la finestra on has iniciat sessió i toca «Gravar la finestra del partit» (tria aquella finestra). En aturar, el vídeo s’obre aquí amb tot: marcar, dibuixar i talls. També pots marcar en directe amb ⏱ Directe."
+                          : "A l’iPad no es pot gravar des de l’app: fes servir la gravació de pantalla de l’iPad i, després, «Obrir el vídeo del dispositiu». O marca en directe amb ⏱ Directe."}
                       </p>
                     </div>
                   )}
@@ -914,9 +914,9 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
             <p className="msg info an-msg">
               Clip de la correcció: {target.action} · {minuteOf(match, target.t)}.{" "}
               {src && mode === "video" ? (
-                <button className="btn small" onClick={() => { seek(target); setTargetEv(null); }}>▶ Veure&apos;l</button>
+                <button className="btn small" onClick={() => { seek(target); setTargetEv(null); }}>▶ Veure’l</button>
               ) : (
-                "Obre el vídeo per veure'l."
+                "Obre el vídeo per veure’l."
               )}
             </p>
           )}
@@ -1013,7 +1013,7 @@ function Workspace({ id, onBack }: { id: string; onBack: () => void }) {
           {tab === "report" && !viewer && (
             <>
               <section className="card no-print">
-                <label className="field" htmlFor="anotes">Notes de l&apos;entrenador (surten a l&apos;informe)</label>
+                <label className="field" htmlFor="anotes">Notes de l’entrenador (surten a l’informe)</label>
                 <textarea id="anotes" maxLength={2000} defaultValue={match.notes ?? ""} onBlur={(e) => e.target.value !== (match.notes ?? "") && saveMatch({ notes: e.target.value || null }, "Notes desades.")} />
                 <button className="btn block" style={{ marginTop: 8 }} onClick={() => window.print()}>🖨 Desar en PDF / Imprimir</button>
                 <p className="muted small" style={{ marginBottom: 0 }}>Per enviar-lo, tria «Desa com a PDF».</p>
@@ -1185,19 +1185,19 @@ function EventDetail({ ev, match, players, button, onChange, onDelete, onClose, 
 function ButtonEditor({ buttons, onChange, onMsg }: { buttons: AButton[]; onChange: (b: AButton[]) => void; onMsg: (m: { ok: boolean; text: string }) => void }) {
   async function upd(b: AButton, patch: Partial<AButton>) {
     const { data, error } = await supabase().from("analysis_buttons").update(patch).eq("id", b.id).select(ABUTTON_COLS).maybeSingle();
-    if (error || !data) return onMsg({ ok: false, text: `No s'ha pogut desar el botó: ${error?.message ?? ""}` });
+    if (error || !data) return onMsg({ ok: false, text: `No s’ha pogut desar el botó: ${error?.message ?? ""}` });
     onChange(buttons.map((x) => (x.id === b.id ? (data as AButton) : x)));
   }
   async function add() {
     const { data, error } = await supabase().from("analysis_buttons")
       .insert({ label: "Nova acció", color: "#0a2ea0", sort: (buttons.at(-1)?.sort ?? 0) + 1 }).select(ABUTTON_COLS).maybeSingle();
-    if (error || !data) return onMsg({ ok: false, text: `No s'ha pogut afegir: ${error?.message ?? ""}` });
+    if (error || !data) return onMsg({ ok: false, text: `No s’ha pogut afegir: ${error?.message ?? ""}` });
     onChange([...buttons, data as AButton]);
   }
   async function del(b: AButton) {
     if (!window.confirm(`Treure el botó «${b.label}»? (Les accions ja marcades es queden.)`)) return;
     const { data, error } = await supabase().from("analysis_buttons").delete().eq("id", b.id).select("id");
-    if (error || !data?.length) return onMsg({ ok: false, text: `No s'ha pogut treure: ${error?.message ?? ""}` });
+    if (error || !data?.length) return onMsg({ ok: false, text: `No s’ha pogut treure: ${error?.message ?? ""}` });
     onChange(buttons.filter((x) => x.id !== b.id));
   }
   return (
@@ -1215,7 +1215,7 @@ function ButtonEditor({ buttons, onChange, onMsg }: { buttons: AButton[]; onChan
         </div>
       ))}
       <button className="btn small" onClick={add}>+ Afegir botó</button>
-      <p className="muted small" style={{ marginBottom: 0 }}>«−» i «+» són els segons del clip abans i després del moment marcat. Si marques «jug.», «✓/✗» o «zona», en marcar l&apos;acció et preguntarà la jugadora, el resultat o la zona.</p>
+      <p className="muted small" style={{ marginBottom: 0 }}>«−» i «+» són els segons del clip abans i després del moment marcat. Si marques «jug.», «✓/✗» o «zona», en marcar l’acció et preguntarà la jugadora, el resultat o la zona.</p>
     </div>
   );
 }
@@ -1246,10 +1246,10 @@ function RecOverlay({ rec, title, onStart, onTeam, onClose, labels }: {
           <span className="rec-k">🎬 Mode gravació</span>
           <h2>{title}</h2>
           {canRecordTab() ? (
-            <p className="rec-lead">L&apos;app gravarà ella mateixa els talls amb els títols i desarà el vídeo a «Vídeos fets». El navegador et preguntarà què vols compartir: tria <b>aquesta pestanya</b> (i marca «compartir l&apos;àudio»).</p>
+            <p className="rec-lead">L’app gravarà ella mateixa els talls amb els títols i desarà el vídeo a «Vídeos fets». El navegador et preguntarà què vols compartir: tria <b>aquesta pestanya</b> (i marca «compartir l’àudio»).</p>
           ) : (
             <ol>
-              <li>Comença a gravar la pantalla: obre el <b>Centre de control</b> (llisca des de dalt a la dreta) i toca <b>⏺</b>. (A l&apos;iPad, Apple no deixa que cap web es gravi sola.)</li>
+              <li>Comença a gravar la pantalla: obre el <b>Centre de control</b> (llisca des de dalt a la dreta) i toca <b>⏺</b>. (A l’iPad, Apple no deixa que cap web es gravi sola.)</li>
               <li>Torna aquí i toca <b>«Començar»</b>. Els talls es reproduiran sols, amb els títols de cada apartat.</li>
               <li>Quan surti «Fi», atura la gravació. El vídeo queda a <b>Fotos</b>.</li>
             </ol>

@@ -3915,3 +3915,23 @@ html.nav-hidden .bottom-nav { transform: translateY(calc(100% + 12px)); }
 .p3-next { margin: 0 0 6px; display: grid; } .p3-next span { color: var(--suau); font-size: .85rem; }
 .rd-360 { font-weight: 700; color: var(--blau); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .p3-line { animation: none; stroke-dashoffset: 0; } .p3-area { animation: none; opacity: 1; } .p3-needle { animation: none; } }
+
+/* =====================================================================
+   MINIDETALLS DE TIPOGRAFIA I ACABATS
+   ===================================================================== */
+/* Títols amb les línies igualades i textos sense paraules soles a l'última línia */
+h1, h2, h3, h4, .esc, .empty b, legend { text-wrap: balance; }
+p, li, dd, figcaption, .muted, .msg, .hint, label { text-wrap: pretty; }
+/* Text de mostra de les caselles: blau suau, sense que sembli escrit */
+::placeholder { color: #8d99bf; opacity: 1; }
+:focus::placeholder { color: #b5bed8; }
+/* En saltar a una secció, que no quedi sota la barra de dalt */
+[id] { scroll-margin-top: calc(80px + var(--top-safe)); }
+/* Barra de desplaçament del club (ordinador) */
+@media (hover: hover) and (pointer: fine) {
+  html { scrollbar-color: #0b1846 #e9edf7; }
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { background: #e9edf7; }
+  ::-webkit-scrollbar-thumb { background: #0b1846; border-radius: 999px; border: 3px solid #e9edf7; }
+  ::-webkit-scrollbar-thumb:hover { background: #c79a2e; }
+}

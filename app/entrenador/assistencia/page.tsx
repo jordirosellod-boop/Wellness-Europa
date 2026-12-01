@@ -87,7 +87,7 @@ function Roll() {
       .select(ATT_COLS);
     setSaving((s) => new Set([...s].filter((x) => !playerIds.includes(x))));
     if (e || !rows || rows.length !== playerIds.length) {
-      setMsg({ ok: false, text: `No s'ha pogut desar. ${e?.message ?? "Torna-ho a provar."}` });
+      setMsg({ ok: false, text: `No s’ha pogut desar. ${e?.message ?? "Torna-ho a provar."}` });
       return false;
     }
     setData((d) => d && {
@@ -125,7 +125,7 @@ function Roll() {
       <h1>Assistència</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Passa llista a cada sessió. Cada «Present» a un entrenament suma 1 entrenament a la Lliga interna del mes. «Absent» treu la
-        multa automàtica de l&apos;RPE d&apos;aquell entrenament (la del wellness es manté).
+        multa automàtica de l’RPE d’aquell entrenament (la del wellness es manté).
       </p>
 
       <div className="row between card" style={{ padding: "8px 10px" }}>
@@ -194,7 +194,7 @@ function Roll() {
                     {noticeOf.has(p.id) && <span className="roll-hint away" title={noticeOf.get(p.id)!.note ?? undefined}>🙋‍♀️ Ha avisat · {reasonLabel(noticeOf.get(p.id)!.reason)}</span>}
                     {v === undefined && !noticeOf.has(p.id) && wellDone.has(p.id) && <span className="roll-hint ok">Wellness fet</span>}
                     {v === false && !asking && (
-                      <button type="button" className={`reason-tag${why ? "" : " empty"}`} onClick={() => setAskReason(p.id)} title="Motiu de l'absència">
+                      <button type="button" className={`reason-tag${why ? "" : " empty"}`} onClick={() => setAskReason(p.id)} title="Motiu de l’absència">
                         {why ? `${reasonLabel(why)} ✎` : "+ Motiu"}
                       </button>
                     )}
@@ -210,7 +210,7 @@ function Roll() {
                   </span>
                   </div>
                   {asking && (
-                    <div className="reason-pick" role="group" aria-label={`Motiu de l'absència de ${p.display_name}`}>
+                    <div className="reason-pick" role="group" aria-label={`Motiu de l’absència de ${p.display_name}`}>
                       <span className="muted small">Motiu:</span>
                       {ABSENCE_REASONS.map(([k, label]) => (
                         <button key={k} type="button" aria-pressed={why === k} disabled={busy}
@@ -253,14 +253,14 @@ function MonthSummary({ day, data }: { day: string; data: Data }) {
   return (
     <section className="card">
       <h2>Entrenaments {/^[aeiouàèéíòóú]/i.test(monthName(day)) ? "d'" : "de "}{monthName(day).toLowerCase()}</h2>
-      <p className="muted small" style={{ marginTop: -4 }}>S&apos;ha passat llista a {done} de {trainings.length} entrenaments del mes.</p>
+      <p className="muted small" style={{ marginTop: -4 }}>S’ha passat llista a {done} de {trainings.length} entrenaments del mes.</p>
       <div className="table-wrap">
         <table className="stats-table">
           <thead>
             <tr>
               <th>Jugadora</th>
               <th title="Entrenaments presents">Pres.</th>
-              <th title="Entrenaments on s'ha passat llista">De</th>
+              <th title="Entrenaments on s’ha passat llista">De</th>
               <th>%</th>
             </tr>
           </thead>

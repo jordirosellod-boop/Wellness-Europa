@@ -63,7 +63,7 @@ export function ReadinessCard({ today }: { today: string }) {
   return (
     <section className="card readiness" title="Lesions, wellness, dolor, càrrega (ACWR) i tendència. Només ho veu el staff.">
       <div className="rd-head">
-        <b>🚦 Semàfor{data && !data.training ? " · avui no hi ha entreno" : " d'avui"}</b>
+        <b>🚦 Semàfor{data && !data.training ? " · avui no hi ha entreno" : " d’avui"}</b>
         {data ? (
           <span className="rd-counts">
             {(["red", "yellow", "green"] as Level[]).map((l) => (

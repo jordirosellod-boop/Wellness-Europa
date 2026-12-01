@@ -70,26 +70,26 @@ export function BibsAdmin({ weekStart, onChanged }: { weekStart: string; onChang
       ? await sb.from("bib_overrides").upsert({ day, player_id: pid, updated_at: new Date().toISOString() }).select("day").single()
       : await sb.from("bib_overrides").delete().eq("day", day);
     setBusy(false);
-    if (error) return setMsg({ ok: false, text: `No s'ha pogut desar: ${error.message}` });
-    done(pid ? "Desat ✓ L'ordre continua a partir d'ella." : "Desat ✓ Torna a l'ordre normal.");
+    if (error) return setMsg({ ok: false, text: `No s’ha pogut desar: ${error.message}` });
+    done(pid ? "Desat ✓ L’ordre continua a partir d’ella." : "Desat ✓ Torna a l’ordre normal.");
   }
   async function setStart(start_date: string, start_player: string) {
     if (!start_date || !start_player) return;
     setBusy(true);
     const { data, error } = await supabase().from("bib_settings").update({ start_date, start_player, updated_at: new Date().toISOString() }).eq("id", true).select("start_date").maybeSingle();
     setBusy(false);
-    if (error || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
-    done("Desat ✓ L'ordre dels petos comença aquí.");
+    if (error || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
+    done("Desat ✓ L’ordre dels petos comença aquí.");
   }
 
   return (
     <section className="card bibs-admin">
       <h2 className="ico-h" style={{ marginTop: 0 }}><ClubIcon name="petos" /> Petos</h2>
       <p className="muted small" style={{ marginTop: -4 }}>
-        Cada dia d&apos;entreno o partit els porta una jugadora, per ordre del dorsal dels petos (no canvia encara que a la convocatòria en porti un altre). Si consta absent, està lesionada o el dia de partit no està convocada, li toca a la següent.
+        Cada dia d’entreno o partit els porta una jugadora, per ordre del dorsal dels petos (no canvia encara que a la convocatòria en porti un altre). Si consta absent, està lesionada o el dia de partit no està convocada, li toca a la següent.
       </p>
       {msg && <p className={`msg${msg.ok ? "" : " error"}`}>{msg.text}</p>}
-      {list && list.length === 0 && <p className="muted">Aquesta setmana no hi ha cap sessió (o encara no s&apos;ha triat on comença l&apos;ordre).</p>}
+      {list && list.length === 0 && <p className="muted">Aquesta setmana no hi ha cap sessió (o encara no s’ha triat on comença l’ordre).</p>}
       {list && list.length > 0 && (
         <ul className="bibs-week">
           {list.map((b) => (
@@ -105,7 +105,7 @@ export function BibsAdmin({ weekStart, onChanged }: { weekStart: string; onChang
       )}
       {cfg && (
         <details className="bibs-start">
-          <summary>On comença l&apos;ordre</summary>
+          <summary>On comença l’ordre</summary>
           <StartForm cfg={cfg} players={players} label={label} busy={busy} onSave={setStart} />
         </details>
       )}
@@ -159,12 +159,12 @@ function BibNumbers({ players, onSaved, onError }: { players: BibPlayer[]; onSav
     const del = changed.map((x) => x.id);
     if (del.length) {
       const { error } = await sb.from("bib_numbers").delete().in("player_id", del);
-      if (error) { setBusy(false); return onError(`No s'ha pogut desar: ${error.message}`); }
+      if (error) { setBusy(false); return onError(`No s’ha pogut desar: ${error.message}`); }
     }
     const rows = changed.filter((x) => x.v !== "").map((x) => ({ player_id: x.id, dorsal: Number(x.v), updated_at: now }));
     if (rows.length) {
       const { error } = await sb.from("bib_numbers").upsert(rows).select("player_id");
-      if (error) { setBusy(false); return onError(`No s'ha pogut desar: ${error.message}`); }
+      if (error) { setBusy(false); return onError(`No s’ha pogut desar: ${error.message}`); }
     }
     setBusy(false);
     onSaved();
@@ -172,7 +172,7 @@ function BibNumbers({ players, onSaved, onError }: { players: BibPlayer[]; onSav
 
   return (
     <div style={{ marginTop: 8 }}>
-      <p className="muted small" style={{ marginTop: 0 }}>Si una jugadora no en té, s&apos;agafa el seu dorsal normal.</p>
+      <p className="muted small" style={{ marginTop: 0 }}>Si una jugadora no en té, s’agafa el seu dorsal normal.</p>
       <ul className="bibs-nums">
         {sorted.map((p) => (
           <li key={p.id}>

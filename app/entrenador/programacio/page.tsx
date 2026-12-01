@@ -53,7 +53,7 @@ function Rules() {
         <h2>Programacions actuals</h2>
         {error && <p className="msg error">{friendlyError(error)}</p>}
         {rules === null && !error && <Loading />}
-        {rules?.length === 0 && <p className="muted" style={{ margin: 0 }}>Encara no n&apos;hi ha cap.</p>}
+        {rules?.length === 0 && <p className="muted" style={{ margin: 0 }}>Encara no n’hi ha cap.</p>}
         <ul className="list">
           {rules?.map((r) => <RuleRow key={r.id} rule={r} onChange={load} />)}
         </ul>
@@ -72,10 +72,10 @@ function RuleRow({ rule, onChange }: { rule: SessionRule; onChange: () => void }
     try {
       const sb = supabase();
       const { data, error } = await sb.from("session_rules").update({ active: !rule.active }).eq("id", rule.id).select("id");
-      if (error || !data?.length) throw new Error(error?.message ?? "No s'ha pogut canviar.");
+      if (error || !data?.length) throw new Error(error?.message ?? "No s’ha pogut canviar.");
       const res = await sb.rpc("refresh_rule", { rid: rule.id });
       if (res.error) throw new Error(res.error.message);
-      setMsg({ ok: true, text: rule.active ? "Pausada. S'han tret les sessions futures sense respostes." : "Reactivada. Sessions afegides al calendari." });
+      setMsg({ ok: true, text: rule.active ? "Pausada. S’han tret les sessions futures sense respostes." : "Reactivada. Sessions afegides al calendari." });
       onChange();
     } catch (e) {
       setMsg({ ok: false, text: friendlyError(e instanceof Error ? e.message : String(e)) });
@@ -137,7 +137,7 @@ function NewRule({ onCreated }: { onCreated: () => void }) {
     if (!name.trim()) return setMsg({ ok: false, text: "Posa un nom (p. ex. «Entrenament de força»)." });
     if (days.length === 0) return setMsg({ ok: false, text: "Tria com a mínim un dia de la setmana." });
     const mins = duration ? Number(duration) : null;
-    if (mins != null && !(mins >= 1 && mins <= 300)) return setMsg({ ok: false, text: "La durada ha de ser d'1 a 300 minuts." });
+    if (mins != null && !(mins >= 1 && mins <= 300)) return setMsg({ ok: false, text: "La durada ha de ser d’1 a 300 minuts." });
     if (end && end < start) return setMsg({ ok: false, text: "La data final no pot ser anterior a la inicial." });
     setBusy(true);
     setMsg(null);
@@ -148,7 +148,7 @@ function NewRule({ onCreated }: { onCreated: () => void }) {
         .insert({ name: name.trim(), kind, weekdays: [...days].sort(), start_time: time || null, duration_min: mins, start_date: start, end_date: end || null })
         .select("id")
         .single();
-      if (error || !data) throw new Error(error?.message ?? "No s'ha confirmat la creació.");
+      if (error || !data) throw new Error(error?.message ?? "No s’ha confirmat la creació.");
       const gen = await sb.rpc("generate_rule_sessions");
       if (gen.error) throw new Error(gen.error.message);
       setMsg({ ok: true, text: `Programació creada: ${gen.data} sessions noves al calendari.` });

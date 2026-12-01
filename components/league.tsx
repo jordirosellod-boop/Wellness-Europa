@@ -60,7 +60,7 @@ export function daysLeftInMonth(today: string): number {
 
 /** Historial de guanyadores de la lliga (un mes per línia; empats junts). */
 export function Winners({ winners }: { winners: LeagueWinner[] }) {
-  if (winners.length === 0) return <p className="muted small" style={{ margin: 0 }}>Encara no s&apos;ha acabat cap mes.</p>;
+  if (winners.length === 0) return <p className="muted small" style={{ margin: 0 }}>Encara no s’ha acabat cap mes.</p>;
   const byMonth = new Map<string, LeagueWinner[]>();
   for (const w of winners) byMonth.set(w.month, [...(byMonth.get(w.month) ?? []), w]);
   return (
@@ -112,7 +112,7 @@ export function ranks(sorted: LeagueRow[]): Map<string, number> {
 export function LevelBadge({ level }: { level: number | null }) {
   if (!level) return null;
   return (
-    <span className={`level-badge level-${level}`} title="Nivell de compromís de l'equip">
+    <span className={`level-badge level-${level}`} title="Nivell de compromís de l’equip">
       <span className="level-bars" aria-hidden="true">
         {[1, 2, 3].map((n) => <i key={n} className={n <= level ? "on" : ""} />)}
       </span>
@@ -207,7 +207,7 @@ export function LeagueTable({
               </span>
             </span>
             {move != null && (
-              <span className={`league-move ${move > 0 ? "up" : move < 0 ? "down" : "same"}`} title="Posicions guanyades o perdudes des d'ahir">
+              <span className={`league-move ${move > 0 ? "up" : move < 0 ? "down" : "same"}`} title="Posicions guanyades o perdudes des d’ahir">
                 {move > 0 ? `▲${move}` : move < 0 ? `▼${-move}` : "="}
               </span>
             )}

@@ -48,7 +48,7 @@ async function loadContext(): Promise<Ctx> {
       if (j.stale_at) notes.push("La FCF no respon: classificació amb les dades guardades i les actes.");
     }
   } catch {
-    notes.push("No s'han pogut llegir les dades de la FCF.");
+    notes.push("No s’han pogut llegir les dades de la FCF.");
   }
   const rival = rivalRaw ? prettyTeam(rivalRaw) : "Rival";
 
@@ -63,7 +63,7 @@ async function loadContext(): Promise<Ctx> {
       scout = Object.fromEntries(Object.entries(f).filter(([, v]) => typeof v === "string")) as Record<string, string>;
       keyPlayers = (Array.isArray(f.key_players) ? f.key_players : []) as Ctx["keyPlayers"];
       if (typeof f.system === "string" && FORMATION_NAMES.includes(f.system)) theirs = f.system;
-    } else notes.push(`Encara no has fet l'informe de ${rival} (Proper rival): el pla serà més general.`);
+    } else notes.push(`Encara no has fet l’informe de ${rival} (Proper rival): el pla serà més general.`);
   }
 
   // El nostre onze (de la convocatòria del proper partit)
@@ -93,7 +93,7 @@ async function loadContext(): Promise<Ctx> {
       if (!lu) notes.push("No hi ha onze inicial a la convocatòria: he posat les convocades per dorsal.");
     } else notes.push("No hi ha cap convocatòria propera: les nostres jugadores surten numerades.");
   } catch {
-    notes.push("No s'ha pogut llegir la convocatòria.");
+    notes.push("No s’ha pogut llegir la convocatòria.");
   }
   return { rival, rivalRaw, matchDate, ours, theirs, ourSquad, theirSquad: rivalSquad(theirs, keyPlayers), scout, keyPlayers, table, usTable, notes };
 }
@@ -140,7 +140,7 @@ export function TacticsHome() {
       .select("id")
       .maybeSingle();
     setBusy(false);
-    if (e || !row) return setError(`No s'ha pogut crear: ${e?.message ?? "torna-ho a provar"}`);
+    if (e || !row) return setError(`No s’ha pogut crear: ${e?.message ?? "torna-ho a provar"}`);
     setOpen(row.id as string);
   }
 
@@ -172,11 +172,11 @@ export function TacticsHome() {
     <div className="tactics">
       <section className="card plan-gen">
         <h3 className="esc" style={{ marginTop: 0 }}>⚡ Pla de partit automàtic{ctx ? ` · ${ctx.rival}` : ""}</h3>
-        {!ctx && !error && <p className="muted">Llegint el proper partit, l&apos;informe del rival i l&apos;onze…</p>}
+        {!ctx && !error && <p className="muted">Llegint el proper partit, l’informe del rival i l’onze…</p>}
         {ctx && opts && (
           <>
             <p className="muted small" style={{ marginTop: 0 }}>
-              Es fa amb l&apos;informe del rival (Proper rival), les dades de la FCF i el teu onze. Tria com vols jugar i et preparo el pla i les pissarres animades.
+              Es fa amb l’informe del rival (Proper rival), les dades de la FCF i el teu onze. Tria com vols jugar i et preparo el pla i les pissarres animades.
             </p>
             <div className="plan-gen-grid">
               <label>El nostre sistema
@@ -197,7 +197,7 @@ export function TacticsHome() {
               </label>
               <label>Per on atacar
                 <select value={opts.side} onChange={(e) => setOpts({ ...opts, side: e.target.value as PlanInput["side"] })}>
-                  <option value="auto">Automàtic (segons l&apos;informe)</option><option value="esquerra">Banda esquerra</option><option value="dreta">Banda dreta</option><option value="dins">Per dins</option>
+                  <option value="auto">Automàtic (segons l’informe)</option><option value="esquerra">Banda esquerra</option><option value="dreta">Banda dreta</option><option value="dins">Per dins</option>
                 </select>
               </label>
             </div>
@@ -210,12 +210,12 @@ export function TacticsHome() {
       <section className="card plan-gen idea-card">
         <h3 className="esc" style={{ marginTop: 0 }}>✍️ La meva idea de joc</h3>
         <p className="muted small" style={{ marginTop: 0 }}>
-          Explica amb les teves paraules com vols jugar: la sortida, la pressió, l&apos;atac, les transicions i les pilotes aturades.
+          Explica amb les teves paraules com vols jugar: la sortida, la pressió, l’atac, les transicions i les pilotes aturades.
           Faig les pissarres i, des de la pissarra, el <b>PDF per al vestidor</b> (una pàgina per concepte).
           {opts ? ` Sistemes: ${opts.ours} contra ${opts.theirs} (es canvien a dalt).` : ""}
         </p>
         <textarea rows={8} maxLength={4000} value={idea} onChange={(e) => setIdea(e.target.value)} aria-label="La meva idea de joc"
-          placeholder={"Sortida de pilota: curta des de baix, centrals obertes i la pivot baixa a rebre.\nPressió: alta. La punta orienta cap a fora i la extrem salta a la lateral.\nAtac: per la dreta, centres al primer pal.\nTransicions: quan perdem, 5 segons de pressió. Quan robem, primera passada a l'espai.\nCórners: atac al primer pal i una a la frontal."} />
+          placeholder={"Sortida de pilota: curta des de baix, centrals obertes i la pivot baixa a rebre.\nPressió: alta. La punta orienta cap a fora i la extrem salta a la lateral.\nAtac: per la dreta, centres al primer pal.\nTransicions: quan perdem, 5 segons de pressió. Quan robem, primera passada a l’espai.\nCórners: atac al primer pal i una a la frontal."} />
         <button className="btn block" disabled={busy || !ctx || !idea.trim()} onClick={fromIdea}>{busy ? "Preparant…" : "✍️ Fer les pissarres de la meva idea"}</button>
       </section>
 
@@ -228,7 +228,7 @@ export function TacticsHome() {
           </button>
         </div>
         {error && <p className="msg error">{error}</p>}
-        {list?.length === 0 && <p className="muted">Encara no n&apos;has fet cap.</p>}
+        {list?.length === 0 && <p className="muted">Encara no n’has fet cap.</p>}
         <ul className="list">
           {list?.map((b) => (
             <li key={b.id} className="row between">
@@ -258,7 +258,7 @@ function TacticsEditor({ id, onBack }: { id: string; onBack: () => void }) {
 
   useEffect(() => {
     supabase().from("tactic_boards").select("title, data, rival_key, match_date").eq("id", id).maybeSingle().then(({ data, error }) => {
-      if (error || !data) return setStatus({ ok: false, text: error?.message ?? "No s'ha trobat la pissarra." });
+      if (error || !data) return setStatus({ ok: false, text: error?.message ?? "No s’ha trobat la pissarra." });
       const d = data as { title: string; data: BoardData; rival_key: string | null; match_date: string | null };
       setRow({ ...d, data: { ...d.data, scenes: d.data.scenes?.length ? d.data.scenes : [blankScene(numbered("4-4-2"), numbered("4-4-2"), "4-4-2", "4-4-2")] } });
     });
@@ -286,7 +286,7 @@ function TacticsEditor({ id, onBack }: { id: string; onBack: () => void }) {
     setBusy("save");
     const { data, error } = await supabase().from("tactic_boards").update({ title: row.title.trim() || "Pissarra", data: row.data }).eq("id", id).select("id").maybeSingle();
     setBusy(null);
-    if (error || !data) return setStatus({ ok: false, text: `No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
+    if (error || !data) return setStatus({ ok: false, text: `No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
     setDirty(false);
     setStatus({ ok: true, text: "Desat ✓" });
   }
@@ -294,7 +294,7 @@ function TacticsEditor({ id, onBack }: { id: string; onBack: () => void }) {
   async function remove() {
     if (!window.confirm("Esborrar aquesta pissarra?")) return;
     const { data, error } = await supabase().from("tactic_boards").delete().eq("id", id).select("id");
-    if (error || !data?.length) return setStatus({ ok: false, text: `No s'ha pogut esborrar: ${error?.message ?? ""}` });
+    if (error || !data?.length) return setStatus({ ok: false, text: `No s’ha pogut esborrar: ${error?.message ?? ""}` });
     setDirty(false);
     onBack();
   }
@@ -333,7 +333,7 @@ function TacticsEditor({ id, onBack }: { id: string; onBack: () => void }) {
       else await deliverFile(file);
       setStatus({ ok: true, text: `Fet: ${file.name}` });
     } catch (e) {
-      setStatus({ ok: false, text: `No s'ha pogut fer: ${e instanceof Error ? e.message : String(e)}` });
+      setStatus({ ok: false, text: `No s’ha pogut fer: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
       setBusy(null);
     }
@@ -377,7 +377,7 @@ function TacticsEditor({ id, onBack }: { id: string; onBack: () => void }) {
             }}>+ Escena</button>
           </div>
           <div className="tb-scene-bar">
-            <input type="text" maxLength={60} value={scene.title} aria-label="Nom de l'escena" onChange={(e) => setScene({ ...scene, title: e.target.value })} />
+            <input type="text" maxLength={60} value={scene.title} aria-label="Nom de l’escena" onChange={(e) => setScene({ ...scene, title: e.target.value })} />
             <select value={scene.view} aria-label="Camp" onChange={(e) => setScene({ ...scene, view: e.target.value as Scene["view"] })}>
               <option value="full">Camp sencer</option><option value="half">Mig camp (atac)</option>
             </select>
@@ -405,7 +405,7 @@ function TacticsEditor({ id, onBack }: { id: string; onBack: () => void }) {
         <h3 className="esc" style={{ marginTop: 0 }}>Exportar</h3>
         <div className="row" style={{ gap: 6 }}>
           <button className="btn small secondary" disabled={!!busy} onClick={() => exportFile("png")}>📷 Imatge</button>
-          <button className="btn small secondary" disabled={!!busy || scene.frames.length < 2} onClick={() => exportFile("video")}>🎬 Vídeo d&apos;aquesta escena ({Math.round(sceneLength(scene))} s)</button>
+          <button className="btn small secondary" disabled={!!busy || scene.frames.length < 2} onClick={() => exportFile("video")}>🎬 Vídeo d’aquesta escena ({Math.round(sceneLength(scene))} s)</button>
           <button className="btn small secondary" disabled={!!busy} onClick={() => exportFile("videoAll")}>🎬 Vídeo de totes</button>
           <button className="btn small" disabled={!!busy} onClick={() => exportFile("pdf")}>📄 PDF del pla</button>
           <button className="btn small" disabled={!!busy} onClick={() => exportFile("vestidor")}>{busy === "vestidor" ? "Fent el PDF…" : "🧾 PDF per al vestidor"}</button>
@@ -430,8 +430,8 @@ function PlanEditor({ plan, onChange }: { plan: PlanSection[]; onChange: (p: Pla
       {plan.map((sec, i) => (
         <div key={i} className="plan-sec">
           <div className="row between" style={{ flexWrap: "nowrap", gap: 6 }}>
-            <input type="text" maxLength={60} value={sec.title} aria-label="Títol de l'apartat" onChange={(e) => onChange(plan.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
-            <button className="btn small secondary" aria-label="Treure l'apartat" onClick={() => onChange(plan.filter((_, j) => j !== i))}>✕</button>
+            <input type="text" maxLength={60} value={sec.title} aria-label="Títol de l’apartat" onChange={(e) => onChange(plan.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+            <button className="btn small secondary" aria-label="Treure l’apartat" onClick={() => onChange(plan.filter((_, j) => j !== i))}>✕</button>
           </div>
           <textarea rows={Math.max(3, sec.lines.length + 1)} maxLength={3000} value={sec.lines.join("\n")}
             onChange={(e) => onChange(plan.map((x, j) => (j === i ? { ...x, lines: e.target.value.split("\n") } : x)))} />

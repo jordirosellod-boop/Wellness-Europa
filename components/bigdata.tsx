@@ -76,7 +76,7 @@ export function BigData() {
 
   async function follow(p: PlayerStat) {
     const { data, error: e } = await supabase().from("scouting_targets").insert({ fcf_id: p.id, name: p.name, team: p.team }).select("id, fcf_id, name, team, status, note").maybeSingle();
-    if (e || !data) return setError(`No s'ha pogut afegir al seguiment: ${e?.message ?? ""}`);
+    if (e || !data) return setError(`No s’ha pogut afegir al seguiment: ${e?.message ?? ""}`);
     setTargets((t) => [...t, data as Target]);
   }
 
@@ -156,7 +156,7 @@ function Summary({ L, sel, onPick }: { L: League; sel: string | null; onPick: (i
             </tbody>
           </table>
         </div>
-        <p className="muted small" style={{ marginBottom: 0 }}>Toca un equip per veure&apos;n el perfil complet.</p>
+        <p className="muted small" style={{ marginBottom: 0 }}>Toca un equip per veure’n el perfil complet.</p>
       </section>
 
       <div className="bd-grid">
@@ -301,7 +301,7 @@ function PlayerTable({ list, followed, onFollow, compact = false }: { list: Play
         <thead>
           <tr>
             <th style={{ textAlign: "left" }}>Jugadora</th>{!compact && <th style={{ textAlign: "left" }}>Equip</th>}
-            <th title="Índex de rendiment (0-100)">Índex</th><th title="Partits a l'acta">PJ</th><th title="Titular">Tit.</th><th>Gols</th><th title="Gols per partit">G/P</th>
+            <th title="Índex de rendiment (0-100)">Índex</th><th title="Partits a l’acta">PJ</th><th title="Titular">Tit.</th><th>Gols</th><th title="Gols per partit">G/P</th>
             {!compact && <th title="Percentatge dels gols del seu equip">% equip</th>}<th title="Grogues · vermelles">🟨🟥</th><th />
           </tr>
         </thead>
@@ -370,7 +370,7 @@ function Players({ L, raw, followed, onFollow }: { L: League; raw: BigRaw; follo
           </select>
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Ordenar per">
             <option value="index">Índex</option><option value="goals">Gols</option><option value="goalsPerCall">Gols per partit</option>
-            <option value="share">% dels gols de l&apos;equip</option><option value="startRate">Titularitats</option><option value="yc">Targetes</option>
+            <option value="share">% dels gols de l’equip</option><option value="startRate">Titularitats</option><option value="yc">Targetes</option>
           </select>
           <select value={minPj} onChange={(e) => setMinPj(Number(e.target.value))} aria-label="Mínim de partits">
             {[1, 2, 3, 5, 8].map((n) => <option key={n} value={n}>Mín. {n} {n === 1 ? "partit" : "partits"}</option>)}
@@ -379,7 +379,7 @@ function Players({ L, raw, followed, onFollow }: { L: League; raw: BigRaw; follo
         </div>
         <PlayerTable list={list} followed={followed} onFollow={onFollow} />
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Índex (0-100): titularitats, gols per partit, pes en els gols del seu equip i nivell de l&apos;equip; a les porteres, porteries a zero i gols encaixats.
+          Índex (0-100): titularitats, gols per partit, pes en els gols del seu equip i nivell de l’equip; a les porteres, porteries a zero i gols encaixats.
           Les actes no diuen la posició ni els minuts jugats.
         </p>
       </section>
@@ -398,13 +398,13 @@ function Signings({ L, targets, setTargets, followed, onFollow, onError }: {
   const byId = new Map(L.players.map((p) => [p.id, p]));
   async function upd(t: Target, patch: Partial<Target>) {
     const { data, error } = await supabase().from("scouting_targets").update(patch).eq("id", t.id).select("id").maybeSingle();
-    if (error || !data) return onError(`No s'ha pogut desar: ${error?.message ?? ""}`);
+    if (error || !data) return onError(`No s’ha pogut desar: ${error?.message ?? ""}`);
     setTargets((list) => list.map((x) => (x.id === t.id ? { ...x, ...patch } : x)));
   }
   async function remove(t: Target) {
     if (!window.confirm(`Treure ${t.name} del seguiment?`)) return;
     const { data, error } = await supabase().from("scouting_targets").delete().eq("id", t.id).select("id");
-    if (error || !data?.length) return onError(`No s'ha pogut treure: ${error?.message ?? ""}`);
+    if (error || !data?.length) return onError(`No s’ha pogut treure: ${error?.message ?? ""}`);
     setTargets((list) => list.filter((x) => x.id !== t.id));
   }
   return (

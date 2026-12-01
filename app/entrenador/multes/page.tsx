@@ -55,7 +55,7 @@ function Fines() {
     <>
       <h1>Multes</h1>
       <section className="card">
-        <h2>Pot de l&apos;equip</h2>
+        <h2>Pot de l’equip</h2>
         <div className="stats three">
           <div className="stat">
             Total multes
@@ -79,7 +79,7 @@ function Fines() {
 
       <section className="card">
         <h2>Per persona</h2>
-        {withFines.length === 0 && <Empty compact art="party" title="Encara no hi ha cap multa" hint="Tot l&apos;equip al dia 🎉" />}
+        {withFines.length === 0 && <Empty compact art="party" title="Encara no hi ha cap multa" hint="Tot l’equip al dia 🎉" />}
         <ul className="list">
           {withFines.map((p) => (
             <PersonFines key={p.id} person={p} fines={byPerson.get(p.id)!} onChange={load} />
@@ -118,7 +118,7 @@ function NewFine({ people, rules, onDone }: { people: Profile[]; rules: FineRule
     const cents = parseEuros(amount);
     if (!person) return setMsg({ ok: false, text: "Tria a qui poses la multa." });
     if (!reason.trim()) return setMsg({ ok: false, text: "Tria una norma o escriu el motiu." });
-    if (cents == null) return setMsg({ ok: false, text: "L'import no és vàlid (per exemple: 2 o 2,50)." });
+    if (cents == null) return setMsg({ ok: false, text: "L’import no és vàlid (per exemple: 2 o 2,50)." });
     setBusy(true);
     setMsg(null);
     try {
@@ -127,7 +127,7 @@ function NewFine({ people, rules, onDone }: { people: Profile[]; rules: FineRule
         .insert({ person_id: person, rule_id: ruleId || null, reason: reason.trim(), amount_cents: cents, fine_date: date, notes: notes.trim() || null })
         .select("id")
         .single();
-      if (error || !data) throw new Error(error?.message ?? "No s'ha confirmat.");
+      if (error || !data) throw new Error(error?.message ?? "No s’ha confirmat.");
       const who = people.find((p) => p.id === person)?.display_name ?? "";
       setMsg({ ok: true, text: `Multa posada: ${who}, ${reason.trim()}, ${fmtEuros(cents)}.` });
       setPerson("");
@@ -203,7 +203,7 @@ function PersonFines({ person, fines, onChange }: { person: Profile; fines: Fine
     setError(null);
     const { data, error } = await supabase().from("fines").update({ paid: value }).eq("id", f.id).select("id");
     setBusy(null);
-    if (error || !data?.length) return setError(friendlyError(error?.message ?? "No s'ha pogut desar."));
+    if (error || !data?.length) return setError(friendlyError(error?.message ?? "No s’ha pogut desar."));
     onChange();
   }
 
@@ -213,7 +213,7 @@ function PersonFines({ person, fines, onChange }: { person: Profile; fines: Fine
     setError(null);
     const { data, error } = await supabase().from("fines").delete().eq("id", f.id).select("id");
     setBusy(null);
-    if (error || !data?.length) return setError(friendlyError(error?.message ?? "No s'ha pogut esborrar."));
+    if (error || !data?.length) return setError(friendlyError(error?.message ?? "No s’ha pogut esborrar."));
     onChange();
   }
 
@@ -272,12 +272,12 @@ function Rules({ rules, onChange }: { rules: FineRule[]; onChange: () => void })
     e.preventDefault();
     const cents = parseEuros(amount);
     if (!name.trim()) return setMsg({ ok: false, text: "Escriu la norma." });
-    if (cents == null) return setMsg({ ok: false, text: "L'import no és vàlid (per exemple: 2 o 2,50)." });
+    if (cents == null) return setMsg({ ok: false, text: "L’import no és vàlid (per exemple: 2 o 2,50)." });
     setBusy(true);
     setMsg(null);
     const { data, error } = await supabase().from("fine_rules").insert({ name: name.trim(), amount_cents: cents }).select("id").single();
     setBusy(false);
-    if (error || !data) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s'ha confirmat.") });
+    if (error || !data) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s’ha confirmat.") });
     setName("");
     setAmount("");
     onChange();
@@ -285,14 +285,14 @@ function Rules({ rules, onChange }: { rules: FineRule[]; onChange: () => void })
 
   async function toggle(r: FineRule) {
     const { data, error } = await supabase().from("fine_rules").update({ active: !r.active }).eq("id", r.id).select("id");
-    if (error || !data?.length) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s'ha pogut desar.") });
+    if (error || !data?.length) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s’ha pogut desar.") });
     onChange();
   }
 
   async function remove(r: FineRule) {
     if (!confirm(`Esborrar la norma "${r.name}"? Les multes ja posades es conserven.`)) return;
     const { data, error } = await supabase().from("fine_rules").delete().eq("id", r.id).select("id");
-    if (error || !data?.length) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s'ha pogut esborrar.") });
+    if (error || !data?.length) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s’ha pogut esborrar.") });
     onChange();
   }
 
@@ -300,7 +300,7 @@ function Rules({ rules, onChange }: { rules: FineRule[]; onChange: () => void })
     <section className="card">
       <h2>Normes</h2>
       <p className="muted small" style={{ marginTop: 0 }}>Les jugadores veuen les normes actives a la seva pantalla.</p>
-      {rules.length === 0 && <p className="muted">Encara no n&apos;hi ha cap.</p>}
+      {rules.length === 0 && <p className="muted">Encara no n’hi ha cap.</p>}
       <ul className="list">
         {rules.map((r) => (
           <li key={r.id}>
@@ -365,9 +365,9 @@ function AutoFines({ rules }: { rules: FineRule[] }) {
       .select("wellness_rule_id, rpe_rule_id, wellness_since, rpe_since")
       .maybeSingle();
     setBusy(false);
-    if (error || !data) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s'ha pogut desar.") });
+    if (error || !data) return setMsg({ ok: false, text: friendlyError(error?.message ?? "No s’ha pogut desar.") });
     setCfg(data as AutoSettings);
-    setMsg({ ok: true, text: value ? "Desat. S'aplicarà a partir d'ara (no als dies anteriors)." : "Desactivat." });
+    setMsg({ ok: true, text: value ? "Desat. S’aplicarà a partir d’ara (no als dies anteriors)." : "Desactivat." });
   }
 
   if (!cfg) return null;
@@ -393,7 +393,7 @@ function AutoFines({ rules }: { rules: FineRule[] }) {
       </p>
       {row("wellness_rule_id", "Wellness no fet abans de les 14:00", cfg.wellness_since)}
       {row("rpe_rule_id", "RPE no fet abans de les 00:00", cfg.rpe_since)}
-      {options.length === 0 && <p className="muted small" style={{ margin: 0 }}>Primer crea la norma (per exemple «Wellness/RPE no fet · 1 €») a l&apos;apartat Normes.</p>}
+      {options.length === 0 && <p className="muted small" style={{ margin: 0 }}>Primer crea la norma (per exemple «Wellness/RPE no fet · 1 €») a l’apartat Normes.</p>}
       {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</p>}
     </section>
   );

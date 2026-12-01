@@ -50,7 +50,7 @@ export function WeekSummaryCard({ meId, today }: { meId: string; today: string }
     [w.sessions ? `${Math.min(100, Math.round((w.wellDone / w.sessions) * 100))}%` : "–", "omplerts", "fill"],
     [w.minutes ? String(w.minutes) : "0", w.matches === 1 ? "minuts · 1 partit" : `minuts${w.matches ? ` · ${w.matches} partits` : ""}`, "min"],
   ];
-  const line = perfect && w.wellDone >= w.sessions ? "Setmana perfecta: no t'has deixat res. 👏"
+  const line = perfect && w.wellDone >= w.sessions ? "Setmana perfecta: no t’has deixat res. 👏"
     : perfect ? "No has faltat a cap entreno. Molt bé! 💪"
     : w.wellDone < w.sessions ? "Recorda omplir el wellness cada dia: ens ajuda a cuidar-te."
     : "Bona feina aquesta setmana. Seguim! 💙";

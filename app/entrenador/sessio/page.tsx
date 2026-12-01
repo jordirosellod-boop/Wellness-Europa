@@ -109,21 +109,21 @@ function Detail() {
     if (!session) return;
     if (value && !confirm(`Cancel·lar "${session.name}"? Les jugadores deixaran de veure-la.`)) return;
     const { data, error } = await supabase().from("sessions").update({ cancelled: value }).eq("id", session.id).select(SESSION_COLS).maybeSingle();
-    if (error || !data) return setError(error?.message ?? "No s'ha pogut canviar la sessió.");
+    if (error || !data) return setError(error?.message ?? "No s’ha pogut canviar la sessió.");
     setSession(data as Session);
   }
 
   async function remove() {
     if (!session) return;
-    if (!confirm(`Segur que vols esborrar "${session.name}"? S'esborraran també tots els wellness i RPE d'aquesta sessió.`)) return;
+    if (!confirm(`Segur que vols esborrar "${session.name}"? S’esborraran també tots els wellness i RPE d’aquesta sessió.`)) return;
     const { data, error } = await supabase().from("sessions").delete().eq("id", session.id).select("id");
-    if (error || !data?.length) return setError(error?.message ?? "No s'ha pogut esborrar la sessió.");
+    if (error || !data?.length) return setError(error?.message ?? "No s’ha pogut esborrar la sessió.");
     router.replace("/entrenador");
   }
 
   if (error) return <p className="msg error">{error}</p>;
   if (session === undefined) return <Loading />;
-  if (session === null) return <p className="msg error">No s&apos;ha trobat la sessió.</p>;
+  if (session === null) return <p className="msg error">No s’ha trobat la sessió.</p>;
 
   const ws = rows.flatMap((x) => (x.w ? [Number(x.w.score)] : []));
   const rs = rows.flatMap((x) => (x.r ? [x.r.rpe] : []));
@@ -175,7 +175,7 @@ function Detail() {
             <span className="small">UA (RPE × min)</span>
           </div>
           <div className="stat">
-            Nota de l&apos;entreno
+            Nota de l’entreno
             <b>{ratingAvg == null ? "–" : ratingAvg.toFixed(1).replace(".", ",")}</b>
             <span className="small">{ratings.length ? `${ratings.length} ${ratings.length === 1 ? "nota" : "notes"} · de 1 a 10` : "de 1 a 10"}</span>
           </div>

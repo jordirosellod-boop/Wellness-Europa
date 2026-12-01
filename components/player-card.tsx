@@ -187,7 +187,7 @@ export function PlayerCard({ meId, name, today }: { meId: string; name: string; 
       <div className="pcard-inner">
       <div ref={ref} className={`pcard ${tier} ${kitFont.variable}${d ? "" : " loading"}${cutout ? " has-photo" : ""}${isMvp ? " is-mvp" : ""}`} onPointerDown={askGyro} onPointerMove={tilt} onPointerLeave={reset} onPointerUp={reset} onPointerCancel={reset}>
         <div className="pcard-holo" aria-hidden="true" />
-        {isMvp && <span className="mvp-badge" title="MVP de l'últim partit">👑 MVP</span>}
+        {isMvp && <span className="mvp-badge" title="MVP de l’últim partit">👑 MVP</span>}
         <div className="pcard-glare" aria-hidden="true" />
         <div className="pcard-top">
           <span className="pcard-num">{d?.dorsal ?? "–"}</span>

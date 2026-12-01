@@ -184,7 +184,7 @@ function NewSession({ date, onCreated, onCancel }: { date: string; onCreated: ()
     e.preventDefault();
     if (!name.trim()) return setMsg("Posa un nom a la sessió.");
     const mins = duration ? Number(duration) : null;
-    if (mins != null && !(Number.isInteger(mins) && mins >= 1 && mins <= 300)) return setMsg("La durada ha de ser d'1 a 300 minuts.");
+    if (mins != null && !(Number.isInteger(mins) && mins >= 1 && mins <= 300)) return setMsg("La durada ha de ser d’1 a 300 minuts.");
     setBusy(true);
     setMsg(null);
     try {
@@ -194,7 +194,7 @@ function NewSession({ date, onCreated, onCancel }: { date: string; onCreated: ()
         .select("id")
         .single();
       if (error) throw new Error(error.message);
-      if (!data) throw new Error("No s'ha confirmat la creació.");
+      if (!data) throw new Error("No s’ha confirmat la creació.");
       onCreated();
     } catch (err) {
       setMsg(friendlyError(err instanceof Error ? err.message : String(err)));

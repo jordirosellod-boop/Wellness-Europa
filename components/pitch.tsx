@@ -96,7 +96,7 @@ export function LineupBoard({ c, roster }: { c: Convocation; roster: RosterRow[]
       .upsert({ convocation_id: c.id, ...full, updated_at: new Date().toISOString() })
       .select("formation, slots, kit")
       .maybeSingle();
-    if (e || !data) return setStatus({ ok: false, text: `No s'ha pogut desar: ${e?.message ?? "torna-ho a provar"}` });
+    if (e || !data) return setStatus({ ok: false, text: `No s’ha pogut desar: ${e?.message ?? "torna-ho a provar"}` });
     setLineup(data as Lineup);
     setStatus({ ok: true, text: "Desat ✓" });
   }
@@ -138,7 +138,7 @@ export function LineupBoard({ c, roster }: { c: Convocation; roster: RosterRow[]
       if (canShareFile(file)) setPdf(file);
       else await deliverPdf(file);
     } catch (e) {
-      setStatus({ ok: false, text: `No s'ha pogut fer el PDF: ${e instanceof Error ? e.message : e}` });
+      setStatus({ ok: false, text: `No s’ha pogut fer el PDF: ${e instanceof Error ? e.message : e}` });
     } finally { setPdfBusy(false); }
   }
 
@@ -200,7 +200,7 @@ export function LineupBoard({ c, roster }: { c: Convocation; roster: RosterRow[]
               })}
             </ul>
             {slots[String(picking)] && (
-              <button className="btn small secondary block" onClick={() => place(picking, null)}>Treure d&apos;aquesta posició</button>
+              <button className="btn small secondary block" onClick={() => place(picking, null)}>Treure d’aquesta posició</button>
             )}
           </div>
         </div>
@@ -312,7 +312,7 @@ export function LineupSheet({ ref, c, formation, kit, spots, slots, byId, bench,
         <div className="bench">
           <h3 className="esc">Suplents <span>{bench.length}</span></h3>
           {bench.length === 0 ? (
-            <p className="muted small">{noneCalled ? "Primer convoca les jugadores." : "Totes les convocades són a l'onze."}</p>
+            <p className="muted small">{noneCalled ? "Primer convoca les jugadores." : "Totes les convocades són a l’onze."}</p>
           ) : (
             <ul>
               {bench.map((r) => (

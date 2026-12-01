@@ -12,11 +12,11 @@ type Mine = MeetingSlot & { duration_min: number; title: string };
 function left(ms: number): string {
   if (ms <= 0) return "Ara mateix";
   const min = Math.ceil(ms / 60_000);
-  if (min < 60) return `D'aquí ${min} min`;
+  if (min < 60) return `D’aquí ${min} min`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `D'aquí ${h} h ${min % 60} min`;
+  if (h < 24) return `D’aquí ${h} h ${min % 60} min`;
   const d = Math.round(h / 24);
-  return d === 1 ? "Demà" : `D'aquí ${d} dies`;
+  return d === 1 ? "Demà" : `D’aquí ${d} dies`;
 }
 
 /** Jugadora: la seva propera reunió individual amb el staff (només la seva). */

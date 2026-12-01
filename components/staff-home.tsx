@@ -109,7 +109,7 @@ export function StaffHome({ meId, name, today, owner }: { meId: string; name: st
     const { data, error } = v
       ? await sb.from("staff_greetings").upsert({ profile_id: meId, greeting: v, updated_at: new Date().toISOString() }).select("greeting").single()
       : await sb.from("staff_greetings").delete().eq("profile_id", meId).select("profile_id");
-    if (error || (v && !data)) return setGMsg(`No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}`);
+    if (error || (v && !data)) return setGMsg(`No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}`);
     setGreeting(v || null);
     setEditing(false);
     setGMsg(null);
@@ -125,7 +125,7 @@ export function StaffHome({ meId, name, today, owner }: { meId: string; name: st
     const c = info.convo;
     if (c && !c.published) alerts.push({ key: "convo", tone: "gold", href: "/entrenador/convocatoria", body: <>La convocatòria de <b>{fmtShort(c.match_date)}</b> contra <b>{c.rival}</b> encara no està publicada</> });
     else if (c) alerts.push({ key: "convo", tone: "ok", href: "/entrenador/convocatoria", body: <>Convocatòria de <b>{fmtShort(c.match_date)}</b>{c.kickoff ? ` (${hhmm(c.kickoff)} h)` : ""} contra <b>{c.rival}</b> publicada ✓</> });
-    if (info.planPublished !== true) alerts.push({ key: "plan", tone: "gold", href: "/entrenador/planning", body: info.planPublished === false ? <>El planning d&apos;aquesta setmana està fet però <b>no publicat</b></> : <>El planning d&apos;aquesta setmana encara <b>no està fet</b></> });
+    if (info.planPublished !== true) alerts.push({ key: "plan", tone: "gold", href: "/entrenador/planning", body: info.planPublished === false ? <>El planning d’aquesta setmana està fet però <b>no publicat</b></> : <>El planning d’aquesta setmana encara <b>no està fet</b></> });
   }
 
   return (
@@ -159,23 +159,23 @@ export function StaffHome({ meId, name, today, owner }: { meId: string; name: st
       <ReadinessCard today={today} />
       {info?.trainingToday && (
         <Link href="/entrenador/entreno" className="wk-banner train">
-          <span className="wk-banner-k">📋 Entreno d&apos;avui</span>
+          <span className="wk-banner-k">📋 Entreno d’avui</span>
           <b>Ja està penjat. Mira les tasques i els equips!</b>
-          <span className="wk-banner-more">Veure l&apos;entreno ›</span>
+          <span className="wk-banner-more">Veure l’entreno ›</span>
         </Link>
       )}
       {info?.next && <NextUp s={info.next} today={today} />}
       {info?.planPublished === true && (
         <Link href="/entrenador/planning-setmana" className="wk-banner">
           <span className="wk-banner-k">📅 Planning de la setmana</span>
-          <b>Penjat. Mira&apos;l tal com el veuen les jugadores.</b>
+          <b>Penjat. Mira’l tal com el veuen les jugadores.</b>
           <span className="wk-banner-more">Veure el planning ›</span>
         </Link>
       )}
       <Link href="/entrenador/informe-rival" className="wk-banner rival">
         <span className="wk-banner-k">📋 Informe del rival</span>
         <b>El proper rival, analitzat: dades, jugadores i claus del partit.</b>
-        <span className="wk-banner-more">Obrir l&apos;informe ›</span>
+        <span className="wk-banner-more">Obrir l’informe ›</span>
       </Link>
 
       {info && (alerts.length > 0 || info.injured.length > 0 || info.away.length > 0) && (

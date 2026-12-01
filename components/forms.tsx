@@ -238,11 +238,11 @@ export function RpeForm({
       return;
     }
     if (rating == null) {
-      setStatus({ kind: "error", text: "Posa una nota a l'entreno (de l'1 al 10)." });
+      setStatus({ kind: "error", text: "Posa una nota a l’entreno (de l’1 al 10)." });
       return;
     }
     if (minutes == null) {
-      setStatus({ kind: "error", text: "Indica quants minuts ha durat la sessió (d'1 a 300)." });
+      setStatus({ kind: "error", text: "Indica quants minuts ha durat la sessió (d’1 a 300)." });
       return;
     }
     setStatus({ kind: "saving" });
@@ -273,7 +273,7 @@ export function RpeForm({
     <form className="stack" onSubmit={save}>
       <div>
         <label className="field face-label">
-          Quin esforç t&apos;ha suposat la sessió?
+          Quin esforç t’ha suposat la sessió?
           {value != null && <span className="face" key={value} aria-hidden="true">{EFFORT(value)}</span>}
         </label>
         <Scale
@@ -322,12 +322,12 @@ export function RpeForm({
       </div>
       <div>
         <label className="field face-label">
-          Quina nota li poses a l&apos;entreno?
+          Quina nota li poses a l’entreno?
           {rating != null && <span className="face" key={rating} aria-hidden="true">{FACE(rating)}</span>}
         </label>
         <Scale
           tone="up"
-          label="Nota de l'entreno"
+          label="Nota de l’entreno"
           min={1}
           max={10}
           low="Molt dolent"

@@ -42,7 +42,7 @@ export function RehabCard({ meId, today }: { meId: string; today: string }) {
         <span className="chip band-alerta">Lesionada</span>
       </div>
       <p className="muted small" style={{ marginTop: 6 }}>
-        Si avui fas recuperació, readaptació o fisio a part, omple el wellness abans i l&apos;RPE després.
+        Si avui fas recuperació, readaptació o fisio a part, omple el wellness abans i l’RPE després.
       </p>
       {days.length > 1 && (
         <div className="tabs" style={{ marginBottom: 10 }}>
@@ -80,8 +80,8 @@ function RehabForm({ date, today, entry, onSaved }: { date: string; today: strin
     set(null);
     if (part === "w" && (w.sleep == null || w.fatigue == null || w.mood == null || pain == null))
       return set({ ok: false, text: "Respon totes les preguntes (toca un número a cada una)." });
-    if (part === "r" && rpe == null) return set({ ok: false, text: "Tria l'esforç (de 0 a 10)." });
-    if (part === "r" && rating == null) return set({ ok: false, text: "Posa una nota a l'entreno (de l'1 al 10)." });
+    if (part === "r" && rpe == null) return set({ ok: false, text: "Tria l’esforç (de 0 a 10)." });
+    if (part === "r" && rating == null) return set({ ok: false, text: "Posa una nota a l’entreno (de l’1 al 10)." });
     setBusy(part);
     const payload =
       part === "w"
@@ -94,7 +94,7 @@ function RehabForm({ date, today, entry, onSaved }: { date: string; today: strin
     setBusy(null);
     if (res.error || !res.data) {
       const m = res.error?.message ?? "";
-      return set({ ok: false, text: /row-level|permission/i.test(m) ? "No s'ha pogut desar: aquest dia no consta que estiguis lesionada (o ja és massa tard)." : friendlyError(m || "No s'ha pogut desar.") });
+      return set({ ok: false, text: /row-level|permission/i.test(m) ? "No s’ha pogut desar: aquest dia no consta que estiguis lesionada (o ja és massa tard)." : friendlyError(m || "No s’ha pogut desar.") });
     }
     onSaved(res.data as RehabEntry);
     set({ ok: true, text: `Desat a les ${fmtTime(new Date().toISOString())}.` });
@@ -102,10 +102,10 @@ function RehabForm({ date, today, entry, onSaved }: { date: string; today: strin
 
   return (
     <div className="stack">
-      {date !== today && <p className="msg warn" style={{ margin: 0 }}>Entrenament a part d&apos;ahir ({fmtDate(date)}).</p>}
+      {date !== today && <p className="msg warn" style={{ margin: 0 }}>Entrenament a part d’ahir ({fmtDate(date)}).</p>}
       <div>
         <label className="field">Què fas avui?</label>
-        <div className="weekdays wrap" role="group" aria-label="Tipus d'entrenament a part">
+        <div className="weekdays wrap" role="group" aria-label="Tipus d’entrenament a part">
           {REHAB_KINDS.map((k) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>
           ))}
@@ -134,7 +134,7 @@ function RehabForm({ date, today, entry, onSaved }: { date: string; today: strin
         {entry?.rpe_at && <span className="chip fet" style={{ marginLeft: 8 }}>Enviat {fmtTime(entry.rpe_at)}</span>}
       </h3>
       <div>
-        <label className="field">Quin esforç t&apos;ha suposat?</label>
+        <label className="field">Quin esforç t’ha suposat?</label>
         <Scale value={rpe} onChange={setRpe} min={0} max={10} low={RPE_LABELS[0]} high={RPE_LABELS[10]} label="RPE" />
       </div>
       <div>
@@ -146,8 +146,8 @@ function RehabForm({ date, today, entry, onSaved }: { date: string; today: strin
         </div>
       </div>
       <div>
-        <label className="field">Quina nota li poses a l&apos;entreno?</label>
-        <Scale value={rating} onChange={setRating} min={1} max={10} low="Molt dolent" high="Excel·lent" label="Nota de l'entreno" />
+        <label className="field">Quina nota li poses a l’entreno?</label>
+        <Scale value={rating} onChange={setRating} min={1} max={10} low="Molt dolent" high="Excel·lent" label="Nota de l’entreno" />
       </div>
       <div>
         <label className="field" htmlFor="rnotes">Notes (opcional)</label>

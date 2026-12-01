@@ -14,7 +14,7 @@ export function CalendarSync() {
     setBusy(true); setErr(null);
     const { data, error } = await supabase().rpc("my_calendar_token");
     setBusy(false);
-    if (error || typeof data !== "string") return setErr(error?.message ?? "No s'ha pogut preparar.");
+    if (error || typeof data !== "string") return setErr(error?.message ?? "No s’ha pogut preparar.");
     setUrl(`${window.location.host}/api/calendar?t=${data}`);
   }
   async function copy() {
@@ -28,7 +28,7 @@ export function CalendarSync() {
         <span aria-hidden="true">📅</span>
         <div>
           <b>Al calendari del mòbil</b>
-          <span className="muted small">Els entrenos i els partits al teu calendari (iPhone, Google…). Si canvia alguna hora, s&apos;actualitza sol.</span>
+          <span className="muted small">Els entrenos i els partits al teu calendari (iPhone, Google…). Si canvia alguna hora, s’actualitza sol.</span>
         </div>
       </div>
       {!url ? (
@@ -37,7 +37,7 @@ export function CalendarSync() {
         <div className="cal-sync-opts">
           <a className="btn small" href={`webcal://${url}`}>📱 iPhone / Mac</a>
           <a className="btn small secondary" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(`webcal://${url}`)}`} target="_blank" rel="noreferrer">Google Calendar</a>
-          <button type="button" className="btn small secondary" onClick={copy}>{copied ? "Copiat ✓" : "Copiar l'enllaç"}</button>
+          <button type="button" className="btn small secondary" onClick={copy}>{copied ? "Copiat ✓" : "Copiar l’enllaç"}</button>
           <p className="muted small" style={{ margin: 0 }}>És el teu enllaç personal: no el comparteixis.</p>
         </div>
       )}

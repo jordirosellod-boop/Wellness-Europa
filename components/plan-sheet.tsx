@@ -130,7 +130,7 @@ export function PlanSheet({ plan, roster, onScreen = false }: { plan: Plan; rost
         <img src="/escut.png" alt="" width={46} height={46} />
         <div className="ps-title">
           <b className="esc">Club Esportiu Europa</b>
-          <span className="esc">Juvenil C 2026/2027 · Sessió d&apos;entrenament</span>
+          <span className="esc">Juvenil C 2026/2027 · Sessió d’entrenament</span>
         </div>
       </header>
       <div className="ps-top">

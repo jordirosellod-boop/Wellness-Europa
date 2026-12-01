@@ -45,7 +45,7 @@ export function InjuriesAdmin({ players }: { players: Profile[] }) {
     setMsg(null);
     const { data, error: er } = await supabase().from("injuries").insert({ player_id: pid, start_date: start, note: note.trim() || null }).select("id").maybeSingle();
     setBusy(false);
-    if (er || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${er?.message ?? "torna-ho a provar"}` });
+    if (er || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${er?.message ?? "torna-ho a provar"}` });
     setPid("");
     setNote("");
     setMsg({ ok: true, text: `${name(pid)} consta com a lesionada. Ja pot omplir els entrenaments a part.` });
@@ -60,15 +60,15 @@ export function InjuriesAdmin({ players }: { players: Profile[] }) {
       i.start_date > yesterday
         ? await supabase().from("injuries").delete().eq("id", i.id).select("id")
         : await supabase().from("injuries").update({ end_date: yesterday }).eq("id", i.id).select("id");
-    if (er || !data?.length) return setMsg({ ok: false, text: `No s'ha pogut donar d'alta: ${er?.message ?? "torna-ho a provar"}` });
-    setMsg({ ok: true, text: `${name(i.player_id)} donada d'alta. Ja està disponible des d'avui i la pots posar a l'entreno.` });
+    if (er || !data?.length) return setMsg({ ok: false, text: `No s’ha pogut donar d’alta: ${er?.message ?? "torna-ho a provar"}` });
+    setMsg({ ok: true, text: `${name(i.player_id)} donada d’alta. Ja està disponible des d’avui i la pots posar a l’entreno.` });
     load();
   }
 
   async function remove(i: Injury) {
     if (!window.confirm(`Esborrar la lesió de ${name(i.player_id)}? (Si era un error.)`)) return;
     const { data, error: er } = await supabase().from("injuries").delete().eq("id", i.id).select("id");
-    if (er || !data?.length) return setMsg({ ok: false, text: `No s'ha pogut esborrar: ${er?.message ?? "torna-ho a provar"}` });
+    if (er || !data?.length) return setMsg({ ok: false, text: `No s’ha pogut esborrar: ${er?.message ?? "torna-ho a provar"}` });
     load();
   }
 
@@ -115,7 +115,7 @@ export function InjuriesAdmin({ players }: { players: Profile[] }) {
                     <b>{name(i.player_id)}</b> <span className="muted small">· des del {fmtDate(i.start_date)}{i.note ? ` · ${i.note}` : ""}</span>
                   </span>
                   <span className="row" style={{ gap: 6 }}>
-                    <button className="btn small" onClick={() => discharge(i)}>Donar d&apos;alta</button>
+                    <button className="btn small" onClick={() => discharge(i)}>Donar d’alta</button>
                     <button className="btn small secondary" onClick={() => remove(i)}>Esborrar</button>
                   </span>
                 </div>

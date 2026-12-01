@@ -51,7 +51,7 @@ export function CropStep({ src, name, onCancel, onDone }: { src: string; name: s
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={`Foto original de ${name}`} draggable={false} />
         <div className="crop-rect" style={{ left: pct(crop.x), top: pct(crop.y), width: pct(crop.w), height: pct(crop.h) }}
-          onPointerDown={(e) => down("move", e)} tabIndex={0} role="group" aria-label="Tros triat (fletxes per moure'l)" onKeyDown={key}>
+          onPointerDown={(e) => down("move", e)} tabIndex={0} role="group" aria-label="Tros triat (fletxes per moure’l)" onKeyDown={key}>
           {(["nw", "ne", "sw", "se"] as const).map((m) => <span key={m} className={`crop-h ${m}`} onPointerDown={(e) => down(m, e)} aria-hidden="true" />)}
         </div>
       </div>
@@ -151,7 +151,7 @@ export function PlaceStep({ cutout, name, gk, dorsal, busy, onCancel, onSave }: 
   return (
     <div className="photo-edit">
       <b>{name} · 2 de 2: col·loca</b>
-      <p className="muted small">Arrossega-la i fes zoom fins que quedi bé. La convocatòria i l&apos;avatar es col·loquen per separat.</p>
+      <p className="muted small">Arrossega-la i fes zoom fins que quedi bé. La convocatòria i l’avatar es col·loquen per separat.</p>
 
       <h3 className="place-h">A la convocatòria</h3>
       <div className="place-row">
@@ -165,9 +165,9 @@ export function PlaceStep({ cutout, name, gk, dorsal, busy, onCancel, onSave }: 
         </div>
       </div>
 
-      <h3 className="place-h">A l&apos;avatar</h3>
+      <h3 className="place-h">A l’avatar</h3>
       <div className="place-row">
-        <FrameEditor src={cutout} size={size} p={a} setP={(f) => setA((c) => (c ? f(c) : c))} ratio={1} box={170} round max={8} label="Foto de l'avatar" />
+        <FrameEditor src={cutout} size={size} p={a} setP={(f) => setA((c) => (c ? f(c) : c))} ratio={1} box={170} round max={8} label="Foto de l’avatar" />
         <div className="place-previews" aria-hidden="true">
           <span className="place-k">Així surt</span>
           <span className="place-greet">

@@ -107,7 +107,7 @@ export function MatchdayHero({ c, called, onOpen }: { c: Convocation; called: bo
         </div>
       )}
       {phase === "joc" && <p className="md-live"><span className="dot" /> En joc{c.live_us != null && c.live_them != null ? <> · <b className="md-live-score">{c.is_home ? c.live_us : c.live_them} – {c.is_home ? c.live_them : c.live_us}</b></> : " · Força Europa!"}</p>}
-      {phase === "final" && <p className="md-live done">Partit acabat · Gràcies per l&apos;esforç 💙</p>}
+      {phase === "final" && <p className="md-live done">Partit acabat · Gràcies per l’esforç 💙</p>}
 
       <WeatherChip date={c.match_date} time={c.kickoff ?? c.meet_time} address={c.is_home ? null : c.address} dark />
       <div className="md-chips">
@@ -126,7 +126,7 @@ export function MatchdayHero({ c, called, onOpen }: { c: Convocation; called: bo
         </div>
       )}
 
-      <p className={`md-me ${called ? "yes" : "no"}`}>{called ? "✓ Estàs convocada" : "Avui no estàs convocada · anima l'equip!"}</p>
+      <p className={`md-me ${called ? "yes" : "no"}`}>{called ? "✓ Estàs convocada" : "Avui no estàs convocada · anima l’equip!"}</p>
 
       <div className="md-actions">
         {place && <a className="btn" href={mapsUrl(place)} target="_blank" rel="noreferrer">📍 Com arribar</a>}

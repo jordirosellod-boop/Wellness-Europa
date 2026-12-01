@@ -77,9 +77,9 @@ function Team({ me }: { me: Profile }) {
       <section className="card">
         <h2>Jugadores ({players.length})</h2>
         <p className="muted small" style={{ marginTop: 0 }}>
-          Envia cada enllaç <b>per missatge privat</b> a la jugadora, mai al grup. Qui tingui l&apos;enllaç pot entrar com ella.
+          Envia cada enllaç <b>per missatge privat</b> a la jugadora, mai al grup. Qui tingui l’enllaç pot entrar com ella.
         </p>
-        {players.length === 0 && <p className="muted">Encara no n&apos;hi ha cap.</p>}
+        {players.length === 0 && <p className="muted">Encara no n’hi ha cap.</p>}
         <ul className="list">
           {players.map((p) => (
             <PlayerRow key={p.id} player={p} linkKey={links.get(p.id)} onChange={load} />
@@ -134,15 +134,15 @@ function PlayerRow({ player, linkKey, onChange }: { player: Profile; linkKey?: s
     if (!linkKey) return;
     try {
       await navigator.clipboard.writeText(linkFor(linkKey));
-      setMsg({ ok: true, text: "Enllaç copiat. Enganxa'l en un missatge privat." });
+      setMsg({ ok: true, text: "Enllaç copiat. Enganxa’l en un missatge privat." });
     } catch {
-      setMsg({ ok: false, text: "No s'ha pogut copiar. Fes servir «Enviar»." });
+      setMsg({ ok: false, text: "No s’ha pogut copiar. Fes servir «Enviar»." });
     }
   }
 
   async function share() {
     if (!linkKey) return;
-    const text = `Hola ${player.display_name}! Aquest és el teu enllaç personal per omplir el wellness i l'RPE. No el comparteixis amb ningú:\n${linkFor(linkKey)}`;
+    const text = `Hola ${player.display_name}! Aquest és el teu enllaç personal per omplir el wellness i l’RPE. No el comparteixis amb ningú:\n${linkFor(linkKey)}`;
     if (navigator.share) {
       try {
         await navigator.share({ text });
@@ -181,8 +181,8 @@ function PlayerRow({ player, linkKey, onChange }: { player: Profile; linkKey?: s
           onClick={() =>
             run(
               "regenerateLink",
-              `Crear un enllaç nou per a ${player.display_name}? L'antic deixarà de funcionar a l'instant i hauràs d'enviar-li el nou.`,
-              "Enllaç nou creat. Envia-li'l.",
+              `Crear un enllaç nou per a ${player.display_name}? L’antic deixarà de funcionar a l’instant i hauràs d’enviar-li el nou.`,
+              "Enllaç nou creat. Envia-li’l.",
             )
           }
         >
@@ -233,7 +233,7 @@ function StaffSection({ me, staff, onChange }: { me: Profile; staff: Profile[]; 
   }
 
   async function remove(p: Profile) {
-    if (!confirm(`Treure l'accés de ${p.display_name}?`)) return;
+    if (!confirm(`Treure l’accés de ${p.display_name}?`)) return;
     try {
       await adminAction({ action: "deleteStaff", staffId: p.id });
       onChange();

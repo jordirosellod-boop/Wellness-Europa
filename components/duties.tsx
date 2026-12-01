@@ -59,7 +59,7 @@ export function DutiesAdmin({ week }: { week: string }) {
       ? await sb.from("duty_groups").upsert({ player_id: pid, grp, updated_at: new Date().toISOString() }).select("player_id").single()
       : await sb.from("duty_groups").delete().eq("player_id", pid);
     setBusy(false);
-    if (error) return setMsg({ ok: false, text: `No s'ha pogut desar: ${error.message}` });
+    if (error) return setMsg({ ok: false, text: `No s’ha pogut desar: ${error.message}` });
     setMsg({ ok: true, text: "Desat ✓" });
     setVersion((v) => v + 1);
   }
@@ -73,8 +73,8 @@ export function DutiesAdmin({ week }: { week: string }) {
       .update({ groups: next.groups, anchor_week: week, anchor_material: next.anchor_material, anchor_goal: next.anchor_goal, labels: next.labels ?? {}, updated_at: new Date().toISOString() })
       .eq("id", true).select("groups").maybeSingle();
     setBusy(false);
-    if (error || !data) return setMsg({ ok: false, text: `No s'ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
-    setMsg({ ok: true, text: "Desat ✓ La rotació continua a partir d'aquesta setmana." });
+    if (error || !data) return setMsg({ ok: false, text: `No s’ha pogut desar: ${error?.message ?? "torna-ho a provar"}` });
+    setMsg({ ok: true, text: "Desat ✓ La rotació continua a partir d’aquesta setmana." });
     setVersion((v) => v + 1);
   }
 

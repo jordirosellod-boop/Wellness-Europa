@@ -22,7 +22,7 @@ export function Squad({ meId }: { meId: string }) {
     return () => { alive = false; };
   }, []);
 
-  if (err) return <p className="msg error">No s&apos;ha pogut carregar la plantilla: {err}</p>;
+  if (err) return <p className="msg error">No s’ha pogut carregar la plantilla: {err}</p>;
   if (!rows) return <Loading />;
   const row = (r: SquadRow): GridRow => ({ player_id: r.player_id, display_name: r.display_name, dorsal: r.dorsal });
   const gks = rows.filter((r) => r.goalkeeper).map(row);
