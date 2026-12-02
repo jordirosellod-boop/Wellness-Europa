@@ -6,6 +6,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Profile } from "@/lib/wellness";
 import { Loading } from "@/components/loading";
+import { CommandPalette, SideNav } from "@/components/desk";
 import { outcome, recentResult } from "@/lib/matchday";
 import { todayMadrid } from "@/lib/wellness";
 
@@ -86,6 +87,7 @@ export function CoachShell({ children }: { children: (me: Profile) => ReactNode 
   const { me, error } = useMe("coach");
   const path = usePathname();
   const router = useRouter();
+  const owner = useIsOwner();
 
   async function logout() {
     await supabase().auth.signOut();
@@ -94,6 +96,8 @@ export function CoachShell({ children }: { children: (me: Profile) => ReactNode 
 
   return (
     <>
+      {me && <SideNav owner={!!owner} onLogout={logout} />}
+      {me && <CommandPalette owner={!!owner} />}
       <header className="topbar">
         <Link href="/entrenador" style={{ textDecoration: "none" }}>
           <Brand />
@@ -134,7 +138,7 @@ export function CoachShell({ children }: { children: (me: Profile) => ReactNode 
       <main>
         {error ? <p className="msg error">{error}</p> : me ? children(me) : <Loading />}
         {me && (
-          <div className="center" style={{ marginTop: 28 }}>
+          <div className="center sn-mobile-out" style={{ marginTop: 28 }}>
             <button className="btn small secondary" onClick={logout}>Tancar sessió</button>
           </div>
         )}

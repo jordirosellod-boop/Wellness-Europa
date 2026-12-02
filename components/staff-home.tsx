@@ -19,6 +19,7 @@ import { fetchWeeklyPlan } from "@/lib/weekly";
 import { fmtDate, fmtDateSmart, fmtSessionTime, nowMadridHHMM, SESSION_COLS, type Session } from "@/lib/wellness";
 import { GreetSky } from "@/components/greet-sky";
 import { ReadinessCard } from "@/components/readiness-card";
+import { SECTIONS as TILES } from "@/components/coach-sections";
 
 type Info = {
   next: Session | null;
@@ -64,25 +65,6 @@ async function loadInfo(today: string): Promise<Info> {
 }
 
 const GREET = (hhmm: string) => (hhmm >= "06:00" && hhmm < "13:00" ? ["mati", "Bon dia"] : hhmm >= "13:00" && hhmm < "20:00" ? ["tarda", "Bona tarda"] : ["nit", "Bona nit"]);
-
-const svg = (d: string) => (
-  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-);
-const TILES: { href: string; label: string; sub: string; icon: ReactNode; owner?: boolean }[] = [
-  { href: "/entrenador/convocatoria", label: "Convocatòria", sub: "Llista, onze i amistosos", icon: svg("M9 3h6l1 3h4v15H4V6h4zM9 12l2 2 4-4") },
-  { href: "/entrenador/reunions", label: "Reunions", sub: "Individuals amb cada jugadora", icon: svg("M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z") },
-  { href: "/entrenador/assistencia", label: "Llista", sub: "Passar llista", icon: svg("M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 11l2 2 4-4") },
-  { href: "/entrenador/entreno", label: "Entreno", sub: "Els entrenos penjats", icon: svg("M9 3h6v4H9zM5 5h4M15 5h4v16H5V5M8 12h8M8 16h5") },
-  { href: "/entrenador/planning", label: "Planning", sub: "La setmana i petos", icon: svg("M7 3v4M17 3v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z") },
-  { href: "/entrenador/carrega", label: "Càrrega", sub: "ACWR i RPE", icon: svg("M3 12h4l3-8 4 16 3-8h4") },
-  { href: "/entrenador/estadistiques", label: "Stats", sub: "Partits, gols i targetes", icon: svg("M4 20V10M10 20V4M16 20v-7M22 20H2") },
-  { href: "/entrenador/equip", label: "Equip", sub: "Lesionades i lliga", icon: svg("M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75") },
-  { href: "/entrenador/multes", label: "Multes", sub: "Posar i cobrar", icon: svg("M18.5 6.5A7 7 0 1 0 18.5 17.5M4 10.5h10M4 13.5h10") },
-  { href: "/entrenador/programacio", label: "Programacions", sub: "Sessions automàtiques", icon: svg("M21 12a9 9 0 1 1-3-6.7M21 4v5h-5") },
-  { href: "/entrenador/plantilla", label: "Plantilles", sub: "Entrenos i PDF", owner: true, icon: svg("M9 3h6v4H9zM5 5h4M15 5h4v16H5V5M8 12h8M8 16h5") },
-  { href: "/entrenador/analisi", label: "Anàlisi", sub: "Vídeo i talls", owner: true, icon: svg("M15 10l5-3v10l-5-3zM3 6h12v12H3z") },
-  { href: "/entrenador/bigdata", label: "Big Data", sub: "La lliga en números", owner: true, icon: svg("M3 3v18h18M7 15l4-4 3 3 5-6") },
-];
 
 /** Inici del staff: salutació, l'entreno d'avui (o el proper), avisos, el vestidor d'avui i accessos ràpids. */
 export function StaffHome({ meId, name, today, owner }: { meId: string; name: string; today: string; owner: boolean }) {
@@ -155,8 +137,13 @@ export function StaffHome({ meId, name, today, owner }: { meId: string; name: st
         <SeasonFx today={today} />
       </header>
 
-      <CoachToday today={today} />
-      <ReadinessCard today={today} />
+      {/* A l'ordinador: dues columnes (avui i semàfor a l'esquerra; la resta a la dreta) */}
+      <div className="sh-cols">
+      <div className="sh-main">
+        <CoachToday today={today} />
+        <ReadinessCard today={today} />
+      </div>
+      <div className="sh-side">
       {info?.trainingToday && (
         <Link href="/entrenador/entreno" className="wk-banner train">
           <span className="wk-banner-k">📋 Entreno d’avui</span>
@@ -224,6 +211,8 @@ export function StaffHome({ meId, name, today, owner }: { meId: string; name: st
           <DutiesCard title="Material i porteria" />
         </div>
       )}
+      </div>
+      </div>
 
       <div className="tiles staff-tiles">
         {TILES.filter((t) => !t.owner || owner).map((t) => (

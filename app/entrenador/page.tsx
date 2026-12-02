@@ -41,7 +41,19 @@ function CoachCalendar({ meId, name }: { meId: string; name: string }) {
   const [version, setVersion] = useState(0);
   const [data, setData] = useState<{ sessions: Session[]; counts: Map<string, Counts>; players: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [adding, setAdding] = useState<string | null>(null);
+  // «Nova sessió» des del cercador o amb la tecla N: obre el formulari d'avui
+  const [adding, setAdding] = useState<string | null>(() => (new URLSearchParams(window.location.search).get("nova") ? today : null));
+  useEffect(() => {
+    if (!adding || !new URLSearchParams(window.location.search).get("nova")) return;
+    window.history.replaceState(null, "", "/entrenador");
+    const t = setTimeout(() => document.getElementById("sname")?.focus(), 400);
+    return () => clearTimeout(t);
+  }, [adding]);
+  useEffect(() => {
+    const nova = () => { setView("mes"); setAnchor(today); setAdding(today); setTimeout(() => document.getElementById("sname")?.focus(), 300); };
+    window.addEventListener("desk-nova", nova);
+    return () => window.removeEventListener("desk-nova", nova);
+  }, [today]);
   const { from, to } = viewRange(view, anchor);
 
   useEffect(() => {

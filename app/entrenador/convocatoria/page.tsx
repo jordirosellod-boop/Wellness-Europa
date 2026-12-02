@@ -541,6 +541,8 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
         />
       )}
 
+      {/* A l'ordinador: la llista i l'onze l'un al costat de l'altre */}
+      <div className="convo-split">
       <section className="card">
         <div className="row between">
           <h2 style={{ margin: 0 }}>Llista <span className="muted small">{calledN} de {roster.length}</span></h2>
@@ -589,6 +591,7 @@ function ConvoEditor({ c, onChanged, onDeleted }: { c: Convocation; onChanged: (
       </section>
 
       <LineupBoard c={c} roster={roster} />
+      </div>
 
       <MinutesLive c={c} roster={roster} />
 
