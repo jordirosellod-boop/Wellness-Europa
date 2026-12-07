@@ -1013,3 +1013,42 @@ select pg_temp.expect_error($$insert into public.match_minutes (convocation_id, 
 reset role; select set_config('request.jwt.claim.sub','', false); set role anon;
 select pg_temp.expect_error($$select * from public.match_minutes$$, 'Anònim no veu minuts');
 reset role;
+
+-- =============== DINÀMICA D'EQUIP (respostes anònimes) ===============
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
+insert into public.team_questions (id, prompt, kind, sort, is_open) values
+  ('99999999-0000-0000-0000-0000000000d1', 'Què ens costarà guanyar la lliga?', 'text', 1, true),
+  ('99999999-0000-0000-0000-0000000000d2', 'De l''1 al 10, com de juntes estem?', 'scale', 2, true),
+  ('99999999-0000-0000-0000-0000000000d3', 'Pregunta encara tancada', 'text', 3, false);
+select pg_temp.check((select count(*) from public.team_questions) = 3, 'El staff crea les preguntes de la dinàmica');
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d1', 'Hola', null)$$, 'El staff no pot respondre com si fos jugadora');
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e5', false); set role authenticated;
+select pg_temp.check((select count(*) from public.team_questions) = 2, 'La jugadora només veu les preguntes obertes');
+select public.team_answer('99999999-0000-0000-0000-0000000000d1', '  Entrenar a tope cada dia  ', null);
+select public.team_answer('99999999-0000-0000-0000-0000000000d1', 'Arribar puntuals', null);
+select public.team_answer('99999999-0000-0000-0000-0000000000d1', 'Animar-nos', null);
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d1', 'Una quarta', null)$$, 'Màxim 3 respostes per pregunta');
+select public.team_answer('99999999-0000-0000-0000-0000000000d2', null, 7::smallint);
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d2', null, 8::smallint)$$, 'Només una nota per pregunta');
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d2', null, 11::smallint)$$, 'Nota 11 rebutjada');
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d3', 'Hola', null)$$, 'No es pot respondre una pregunta tancada');
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d1', '   ', null)$$, 'Resposta buida rebutjada');
+select pg_temp.expect_error($$insert into public.team_answers (question_id, body) values ('99999999-0000-0000-0000-0000000000d1', 'directa')$$, 'No es pot escriure a la taula de respostes saltant-se la funció');
+select pg_temp.check((select count(*) from public.team_answers) = 0, 'La jugadora no pot llegir les respostes de les altres');
+select pg_temp.check((select sum(n) from public.team_answer_marks) = 4, 'La jugadora veu quantes n''ha enviat ella');
+with u as (update public.team_questions set is_open = false returning 1) select pg_temp.check((select count(*) from u) = 0, 'La jugadora no pot tancar preguntes');
+select pg_temp.expect_error($$insert into public.team_questions (prompt) values ('Pregunta de jugadora')$$, 'Ni crear-ne');
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b2', false); set role authenticated;
+select public.team_answer('99999999-0000-0000-0000-0000000000d2', null, 9::smallint);
+select pg_temp.check((select count(*) from public.team_answer_marks) = 1, 'B no veu el comptador d''A');
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
+select pg_temp.check((select count(*) from public.team_answers where question_id = '99999999-0000-0000-0000-0000000000d1') = 3
+  and (select body from public.team_answers where body like 'Entrenar%') = 'Entrenar a tope cada dia', 'El staff llegeix les respostes (sense espais sobrants)');
+select pg_temp.check((select avg(score) from public.team_answers where question_id = '99999999-0000-0000-0000-0000000000d2') = 8, 'El staff veu les notes (mitjana 8)');
+select pg_temp.check((select count(*) from public.team_answer_marks) = 0, 'El staff no pot saber qui ha respost');
+select pg_temp.check(not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_answers' and column_name not in ('id','question_id','body','score')), 'Les respostes no guarden ni qui ni quan');
+with d as (delete from public.team_answers where body = 'Animar-nos' returning 1) select pg_temp.check((select count(*) from d) = 1, 'El staff pot amagar una resposta');
+reset role; select set_config('request.jwt.claim.sub','', false); set role anon;
+select pg_temp.expect_error($$select * from public.team_answers$$, 'Anònim no veu respostes');
+select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d1', 'x', null)$$, 'Anònim no pot respondre');
+reset role;

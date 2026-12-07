@@ -63,6 +63,7 @@ import { GreetSky } from "@/components/greet-sky";
 import { curtain, LevelUp } from "@/components/feel";
 import { ClubIcon } from "@/components/club-icons";
 import { Welcome } from "@/components/welcome";
+import { DinamicaCard } from "@/components/dinamica";
 import { MvpReveal, MvpVoteCard } from "@/components/mvp";
 import { WeekSummaryCard } from "@/components/week-summary";
 import { WellnessTrend } from "@/components/wellness-trend";
@@ -598,6 +599,7 @@ function Dashboard({
       <SeasonWrapButton meId={me.id} name={me.display_name} today={today} home />
       <SplashMatchSaver today={today} />
 
+      <DinamicaCard />
       <ResultCard today={today} meId={me.id} name={me.display_name} />
       <MvpVoteCard meId={me.id} today={today} />
       <MvpReveal />

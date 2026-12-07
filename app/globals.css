@@ -4030,3 +4030,62 @@ p, li, dd, figcaption, .muted, .msg, .hint, label { text-wrap: pretty; }
   .sh-cal-title ~ .card .btn.block, .sh-cal-title ~ .card > .btn { max-width: 360px; }
 }
 
+
+/* ---------- Dinàmica d’equip (respostes anònimes) ---------- */
+.dyn-card { border: 2px solid #dbb34d; background: linear-gradient(160deg, #f4f7ff, #fff); }
+.dyn-h { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.dyn-h > div { flex: 1; display: grid; }
+.dyn-h b { font-family: var(--display); font-weight: 400; font-size: 1.25rem; color: var(--navy); letter-spacing: .03em; }
+.dyn-h small { color: var(--suau); }
+.dyn-lock { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #dbb34d; display: grid; place-items: center; flex: none; }
+.dyn-q { border-top: 1px solid var(--vora); padding-top: 10px; margin-top: 10px; }
+.dyn-prompt { font-weight: 600; margin: 0 0 8px; }
+.dyn-q textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--vora); border-radius: 10px; resize: vertical; }
+.dyn-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.dyn-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.dyn-scale button { height: 44px; border-radius: 10px; border: 1px solid var(--vora); background: #fff; font-weight: 700; font-size: 1.05rem; color: var(--navy); }
+.dyn-scale button:active { background: var(--navy); color: #fff; }
+.dyn-done, .dyn-ok { color: var(--verd); font-weight: 600; margin: 4px 0 0; }
+
+.dyn-list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+.dyn-list li { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--vora); border-radius: var(--radi); padding: 10px 12px; flex-wrap: wrap; }
+.dyn-list li.open { border: 2px solid #dbb34d; background: #fffaf0; }
+.dyn-n { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #dbb34d; display: grid; place-items: center; font-weight: 700; flex: none; }
+.dyn-body { flex: 1 1 240px; }
+.dyn-body p { margin: 0 0 2px; font-weight: 600; }
+.dyn-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.dyn-new label { display: block; font-weight: 600; margin: 10px 0 4px; }
+.dyn-new input, .dyn-new select { width: 100%; font-size: 16px; }
+
+.dyn-screen { position: fixed; inset: 0; z-index: 200; overflow-y: auto; color: #f4f1ea; display: flex; flex-direction: column; gap: 18px;
+  padding: max(24px, env(safe-area-inset-top)) max(4vw, 16px) max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(90deg, rgba(6,16,51,.97), rgba(11,24,70,.9) 55%, rgba(10,46,160,.7)), url(/fons-grada.webp) center / cover; }
+.dyn-screen header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dyn-kick { font-family: var(--display); letter-spacing: .18em; text-transform: uppercase; color: #d9b25a; font-size: 1.1rem; flex: 1; }
+.dyn-state { font-weight: 700; border: 1px solid rgba(244,241,234,.4); border-radius: 99px; padding: 6px 14px; }
+.dyn-state.on { background: #d9b25a; color: #0b1846; border-color: #d9b25a; }
+.dyn-x { background: none; border: 0; color: #f4f1ea; font-size: 1.6rem; width: 44px; height: 44px; cursor: pointer; }
+.dyn-screen h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(2rem, 4.6vw, 4.2rem); line-height: 1; margin: 6px 0 0; color: #fff; max-width: 1400px; }
+.dyn-count { margin: 0; color: #c9d3f0; font-size: 1.2rem; }
+.dyn-count b { color: #d9b25a; font-size: 1.6rem; }
+.dyn-wait { font-size: 1.6rem; color: #c9d3f0; margin: 6vh 0; }
+.dyn-wall { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; align-content: start; flex: 1; }
+.dyn-wall li { position: relative; background: #f4f1ea; color: #14213d; border-radius: 10px; padding: 18px 20px 26px; border-top: 8px solid #d9b25a; box-shadow: 0 14px 30px rgba(0,0,0,.35); transform: rotate(var(--r, 0deg)); animation: dyn-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.dyn-wall p { margin: 0; font-size: 1.35rem; line-height: 1.35; overflow-wrap: anywhere; }
+.dyn-wall button { position: absolute; right: 8px; bottom: 4px; background: none; border: 0; color: #8d99bf; font-size: .8rem; cursor: pointer; opacity: .6; }
+.dyn-wall button:hover { opacity: 1; color: var(--vermell); }
+@keyframes dyn-in { from { opacity: 0; transform: translateY(16px) rotate(var(--r, 0deg)); } }
+@media (prefers-reduced-motion: reduce) { .dyn-wall li { animation: none; } }
+.dyn-scale-big { display: flex; gap: 5vw; align-items: flex-end; flex: 1; flex-wrap: wrap; }
+.dyn-avg { display: grid; }
+.dyn-avg b { font-family: var(--display); font-weight: 400; font-size: clamp(6rem, 16vw, 14rem); line-height: .85; color: #d9b25a; }
+.dyn-avg span { font-size: 1.3rem; color: #c9d3f0; }
+.dyn-bars { flex: 1; min-width: 280px; height: 42vh; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.dyn-bar { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; text-align: center; }
+.dyn-bar i { display: block; background: linear-gradient(180deg, #f1d58c, #d9b25a); border-radius: 6px 6px 0 0; min-height: 4px; position: relative; transition: height .4s ease; }
+.dyn-bar em { position: absolute; top: -1.6em; left: 0; right: 0; font-style: normal; font-weight: 700; color: #fff; }
+.dyn-bar span { font-weight: 700; color: #c9d3f0; }
+.dyn-screen footer { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.dyn-screen .btn { background: #d9b25a; color: #0b1846; border-color: #d9b25a; }
+.dyn-screen .btn.secondary { background: transparent; color: #f4f1ea; border-color: rgba(244, 241, 234, .5); }
+.dyn-screen .btn:disabled { opacity: .35; }

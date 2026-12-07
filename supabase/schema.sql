@@ -343,6 +343,31 @@ create table if not exists public.mvp_votes (
   constraint mvp_not_self check (candidate_id <> voter_id)
 );
 
+-- DINÀMICA D'EQUIP: el staff obre preguntes i les jugadores responen des de l'app de forma ANÒNIMA.
+-- Les respostes no guarden ni qui ni quan (només el text o la nota de l'1 al 10). Una altra taula
+-- només compta quantes n'ha enviat cada jugadora (màxim 3 per pregunta; 1 si és una nota) i no la veu el staff.
+create table if not exists public.team_questions (
+  id         uuid primary key default gen_random_uuid(),
+  prompt     text not null check (length(btrim(prompt)) between 3 and 200),
+  kind       text not null default 'text' check (kind in ('text', 'scale')),
+  sort       smallint not null default 0 check (sort between 0 and 999),
+  is_open    boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.team_answers (
+  id          uuid primary key default gen_random_uuid(),
+  question_id uuid not null references public.team_questions(id) on delete cascade,
+  body        text check (body is null or length(btrim(body)) between 1 and 280),
+  score       smallint check (score between 1 and 10),
+  constraint team_answers_one check ((body is null) <> (score is null))
+);
+create table if not exists public.team_answer_marks (
+  question_id uuid not null references public.team_questions(id) on delete cascade,
+  player_id   uuid not null references public.profiles(id) on delete cascade,
+  n           smallint not null default 1 check (n between 1 and 3),
+  primary key (question_id, player_id)
+);
+
 -- JUGADORES AFEGIDES a una convocatòria (pujades d'un altre equip: Cadet A, Juvenil D...).
 -- No tenen compte a l'app. Dades mínimes: nom, dorsal i equip d'on vénen.
 create table if not exists public.convocation_guests (
@@ -1423,6 +1448,28 @@ language sql stable security definer set search_path = '' as $$
   order by c.match_date desc, t.candidate_id;
 $$;
 
+-- Respondre la dinàmica: només jugadores, només preguntes obertes. La resposta es desa sense nom.
+create or replace function public.team_answer(p_question uuid, p_body text, p_score smallint)
+returns void language plpgsql security definer set search_path = '' as $$
+declare q public.team_questions;
+begin
+  if not public.is_player() then raise exception 'Només les jugadores poden respondre'; end if;
+  select * into q from public.team_questions where id = p_question;
+  if not found or not q.is_open then raise exception 'Aquesta pregunta està tancada'; end if;
+  p_body := nullif(btrim(coalesce(p_body, '')), '');
+  if q.kind = 'scale' then
+    if p_score is null or p_body is not null then raise exception 'Tria un número de l''1 al 10'; end if;
+    insert into public.team_answer_marks (question_id, player_id) values (p_question, auth.uid()) on conflict do nothing;
+    if not found then raise exception 'Ja has respost aquesta pregunta'; end if;
+  else
+    if p_body is null or p_score is not null then raise exception 'Escriu la teva resposta'; end if;
+    insert into public.team_answer_marks as m (question_id, player_id) values (p_question, auth.uid())
+      on conflict (question_id, player_id) do update set n = m.n + 1 where m.n < 3;
+    if not found then raise exception 'Ja has enviat 3 respostes a aquesta pregunta'; end if;
+  end if;
+  insert into public.team_answers (question_id, body, score) values (p_question, p_body, p_score);
+end $$;
+
 -- PETOS: qui els porta cada dia (de p_from a p_to). Ho poden veure el staff i les jugadores.
 create or replace function public.bib_schedule(p_from date, p_to date)
 returns table (day date, player_id uuid, display_name text, dorsal smallint, manual boolean)
@@ -1848,6 +1895,9 @@ alter table public.meeting_rounds     enable row level security;
 alter table public.meeting_slots      enable row level security;
 alter table public.convocation_views  enable row level security;
 alter table public.mvp_votes          enable row level security;
+alter table public.team_questions     enable row level security;
+alter table public.team_answers       enable row level security;
+alter table public.team_answer_marks  enable row level security;
 alter table public.fcf_league_actas   enable row level security;
 alter table public.scouting_targets   enable row level security;
 alter table public.corrections        enable row level security;
@@ -1862,7 +1912,7 @@ revoke all on public.profiles, public.player_links, public.sessions, public.well
   public.injuries, public.rehab_entries, public.player_positions, public.player_nicknames, public.staff_greetings, public.absence_notices, public.task_library, public.player_photos, public.calendar_tokens, public.google_drive_links, public.oauth_states, public.rival_ref_actas, public.match_minutes, public.training_plans,
   public.analysis_matches, public.analysis_events, public.analysis_buttons, public.rival_scouting, public.corrections, public.tactic_boards,
   public.weekly_plans, public.published_trainings, public.bib_settings, public.bib_overrides, public.bib_numbers, public.team_crests, public.meeting_rounds, public.meeting_slots, public.fcf_cache, public.push_log, public.duty_groups, public.duty_settings,
-  public.fcf_league_actas, public.scouting_targets from anon, authenticated;
+  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks from anon, authenticated;
 grant select                         on public.profiles, public.player_links to authenticated;
 grant select, insert, update, delete on public.sessions                      to authenticated;
 grant select, insert, update         on public.wellness, public.rpe          to authenticated;
@@ -1907,6 +1957,10 @@ grant select, insert, update, delete on public.published_trainings, public.bib_o
 grant select, insert on public.convocation_views to authenticated;
 grant select, insert on public.mvp_votes to authenticated;
 grant all on public.mvp_votes to service_role;
+grant select, insert, update, delete on public.team_questions to authenticated;
+grant select, delete on public.team_answers to authenticated;
+grant select on public.team_answer_marks to authenticated;
+grant all on public.team_questions, public.team_answers, public.team_answer_marks to service_role;
 grant all on public.convocation_views to service_role;
 grant select, update on public.bib_settings to authenticated;
 grant all on public.fcf_league_actas, public.scouting_targets to service_role;
@@ -1921,6 +1975,8 @@ grant execute on function public.duty_week(date) to authenticated, service_role;
 revoke all on function public.has_meeting_in(uuid), public.meeting_round_published(uuid) from public, anon;
 grant execute on function public.has_meeting_in(uuid), public.meeting_round_published(uuid) to authenticated, service_role;
 revoke all on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() from public, anon;
+revoke all on function public.team_answer(uuid, text, smallint) from public, anon;
+grant execute on function public.team_answer(uuid, text, smallint) to authenticated, service_role;
 grant execute on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() to authenticated, service_role;
 revoke all on function public.swap_meeting_slots(uuid, uuid) from public, anon;
 grant execute on function public.swap_meeting_slots(uuid, uuid) to authenticated, service_role;
@@ -2191,6 +2247,19 @@ drop policy if exists mvp_votes_insert on public.mvp_votes;
 create policy mvp_votes_insert on public.mvp_votes for insert to authenticated
   with check (voter_id = (select auth.uid()) and (select public.is_player()) and public.mvp_open(convocation_id)
               and public.called_in(convocation_id, voter_id) and public.called_in(convocation_id, candidate_id));
+-- Dinàmica: el staff fa les preguntes i llegeix (o amaga) les respostes; la jugadora només veu les preguntes obertes
+-- i quantes n'ha enviat ella. Ningú no pot saber qui ha escrit cada resposta.
+drop policy if exists team_questions_coach on public.team_questions;
+create policy team_questions_coach on public.team_questions for all to authenticated
+  using ((select public.is_coach())) with check ((select public.is_coach()));
+drop policy if exists team_questions_player on public.team_questions;
+create policy team_questions_player on public.team_questions for select to authenticated using (is_open and (select public.is_player()));
+drop policy if exists team_answers_coach_read on public.team_answers;
+create policy team_answers_coach_read on public.team_answers for select to authenticated using ((select public.is_coach()));
+drop policy if exists team_answers_coach_delete on public.team_answers;
+create policy team_answers_coach_delete on public.team_answers for delete to authenticated using ((select public.is_coach()));
+drop policy if exists team_answer_marks_own on public.team_answer_marks;
+create policy team_answer_marks_own on public.team_answer_marks for select to authenticated using (player_id = (select auth.uid()));
 drop policy if exists convocation_views_coach on public.convocation_views;
 create policy convocation_views_coach on public.convocation_views for select to authenticated using ((select public.is_coach()));
 drop policy if exists convocation_views_own on public.convocation_views;
