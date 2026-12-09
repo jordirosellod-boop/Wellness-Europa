@@ -1,12 +1,12 @@
 "use client";
 
-// Versió d'ordinador del staff: menú fix a l'esquerra i cercador amb el teclat («/» o Ctrl+K).
+// Versió d'ordinador del staff: barra de dalt amb desplegables i cercador amb el teclat («/» o Ctrl+K).
 // Al mòbil el menú no surt (CSS) i el cercador només s'obre amb el teclat.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { HOME_ICON, SECTION_GROUPS, SECTIONS } from "@/components/coach-sections";
+import { SECTION_GROUPS, SECTIONS } from "@/components/coach-sections";
 import { Shirt, useDorsals } from "@/components/shirt";
 import { fetchAll, supabase } from "@/lib/supabase";
 
@@ -18,42 +18,84 @@ const isActive = (path: string, href: string) =>
     ? path === "/entrenador" || path.startsWith("/entrenador/sessio") || path.startsWith("/entrenador/programacio")
     : path === href || (href === "/entrenador/equip" && path.startsWith("/entrenador/jugadora"));
 
+const DOWN = <svg className="dn-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>;
+
+/** Barra de dalt de l'ordinador (com una web): Inici i els grups amb desplegables. Al mòbil no surt (CSS). */
 export function SideNav({ owner, onLogout }: { owner: boolean; onLogout: () => void }) {
   const path = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState<string | null>(null);
+  const bar = useRef<HTMLElement>(null);
   const byHref = new Map(SECTIONS.map((s) => [s.href, s]));
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!bar.current?.contains(e.target as Node)) setOpen(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); };
+    document.addEventListener("mousedown", away);
+    window.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); window.removeEventListener("keydown", esc); };
+  }, [open]);
+
+  const nova = () => {
+    if (path === "/entrenador") window.dispatchEvent(new Event("desk-nova"));
+    else router.push("/entrenador?nova=1");
+  };
+  const home = isActive(path, "/entrenador");
+
   return (
-    <aside className="side-nav" aria-label="Menú del staff">
-      <Link href="/entrenador" className="sn-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/escut.png" alt="" width={44} height={44} />
-        <span><b>Juvenil C</b><small>CE Europa · 2026/27</small></span>
-      </Link>
-      <button type="button" className="sn-search" onClick={openPalette}>
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-        <span>Cercar</span>
-        <kbd>/</kbd>
-      </button>
-      <nav>
-        <Link href="/entrenador" className={isActive(path, "/entrenador") ? "on" : ""} aria-current={isActive(path, "/entrenador") ? "page" : undefined}>
-          {HOME_ICON}<span>Inici</span>
+    <header className="side-nav" ref={bar} aria-label="Menú del staff">
+      <div className="dn-util">
+        <span>CE Europa · Des de 1907</span>
+        <span className="dn-util-r">
+          <button type="button" className="sn-search" onClick={openPalette}>
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <span>Cercar</span>
+            <kbd>/</kbd>
+          </button>
+          <button type="button" className="sn-out" onClick={onLogout}>Tancar sessió</button>
+        </span>
+      </div>
+      <div className="dn-bar">
+        <Link href="/entrenador" className="sn-brand" onClick={() => setOpen(null)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/escut.png" alt="" width={58} height={58} />
+          <span><b>Juvenil C</b><small>Temporada 2026/27</small></span>
         </Link>
-        {SECTION_GROUPS.map((g) => {
-          const items = g.hrefs.map((h) => byHref.get(h)).filter((s) => s && (!s.owner || owner));
-          if (!items.length) return null;
-          return (
-            <div key={g.title} className="sn-group">
-              <span className="sn-title">{g.title}</span>
-              {items.map((s) => (
-                <Link key={s!.href} href={s!.href} className={isActive(path, s!.href) ? "on" : ""} aria-current={isActive(path, s!.href) ? "page" : undefined}>
-                  {s!.icon}<span>{s!.label}</span>
-                </Link>
-              ))}
-            </div>
-          );
-        })}
-      </nav>
-      <button type="button" className="sn-out" onClick={onLogout}>Tancar sessió</button>
-    </aside>
+        <nav>
+          <ul className="dn-menu">
+            <li>
+              <Link href="/entrenador" className={`dn-top${home ? " on" : ""}`} aria-current={home ? "page" : undefined} onClick={() => setOpen(null)}>Inici</Link>
+            </li>
+            {SECTION_GROUPS.map((g) => {
+              const items = g.hrefs.map((h) => byHref.get(h)).filter((s): s is NonNullable<typeof s> => !!s && (!s.owner || owner));
+              if (!items.length) return null;
+              const on = items.some((s) => isActive(path, s.href));
+              const isOpen = open === g.title;
+              return (
+                <li key={g.title} className={`dn-item${isOpen ? " open" : ""}`} onMouseEnter={() => setOpen(g.title)} onMouseLeave={() => setOpen((o) => (o === g.title ? null : o))}>
+                  <button type="button" className={`dn-top${on ? " on" : ""}`} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : g.title)}>
+                    {g.title}{DOWN}
+                  </button>
+                  <div className={`dn-drop${items.length > 3 ? " two" : ""}`} hidden={!isOpen}>
+                    <p className="dn-drop-t">{g.title}</p>
+                    <div className="dn-grid">
+                      {items.map((s) => (
+                        <Link key={s.href} href={s.href} className={isActive(path, s.href) ? "on" : ""} aria-current={isActive(path, s.href) ? "page" : undefined} onClick={() => setOpen(null)}>
+                          <span className="dn-ico">{s.icon}</span>
+                          <span className="dn-txt"><b>{s.label}</b><small>{s.sub}</small></span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <button type="button" className="dn-cta" onClick={nova}>+ Nova sessió</button>
+      </div>
+    </header>
   );
 }
 
