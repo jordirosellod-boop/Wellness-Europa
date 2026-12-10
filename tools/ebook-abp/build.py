@@ -185,7 +185,7 @@ ol.barrera li span { width: 7mm; height: 7mm; border-radius: 50%; background: va
             pages.append(f"""<section class="pg"><div class="pad"><div class="k">ABP DEFENSIVA</div><h2>QUI DEFENSA<br><em>CADA ZONA</em></h2>{resp_html()}</div>{band()}</section>""")
         for k, (ss, n, sig, img) in plays:
             pages.append(f"""<section class="pg play"><div class="pad"><div class="head"><div><div class="k">{label(k)}</div><h2>{e(n.upper())}</h2></div><div class="num">{code(k)}</div></div>
-              <div class="dia"><img src="img/{img}" alt="Dibuix de la jugada {e(n)}"></div>
+              <div class="dia"><img src="{img if img.startswith('data:') else 'img/' + img}" alt="Dibuix de la jugada {e(n)}"></div>
               {box(k)}
               <div class="notes"><div class="k">NOTES</div><i></i><i></i><i></i><i></i></div></div>{band()}</section>""")
     pages.append("""<section class="pg back"><div class="c"><img src="escut.png" alt=""><p>JUNTES,<br><em>A PILOTA ATURADA</em></p><small>CE EUROPA · 2026/27 · DOCUMENT INTERN</small></div></section>""")
@@ -283,60 +283,77 @@ ol.barrera li span { width: 34px; height: 34px; border-radius: 50%; background: 
 @media (orientation: landscape) and (max-height: 520px) { .play .in { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0 18px; align-items: start; } .play .head, .play .signal, .play .hint { grid-column: 2; } .play .dia { grid-column: 1; grid-row: 1 / span 4; } }
 @media (prefers-reduced-motion: reduce) { .book { scroll-behavior: auto; } .cover img { animation: none; } .nav .bar i { transition: none; } }
 """
-    pages = []
-    pages.append("""<section class="page cover" id="inici"><div class="in"><img src="escut.png" alt="Escut del CE Europa"><div class="k" style="margin-top:22px">FUTBOL FEMENÍ · 2a RFEF</div>
-      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div><button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button></div></section>""")
-    pages.append(f"""<section class="page" id="com-llegir"><div class="in"><div class="k">ABANS DE COMENÇAR</div><h2>COM LLEGIR<br><em>ELS DIBUIXOS</em></h2>
-      <p>Aquí tens totes les nostres jugades d'ABP: còrners i faltes laterals en atac, i com ens col·loquem en defensa. Cada jugada té un nom i una senyal: quan la llançadora la fa, totes sabem què toca. Passa les pàgines amb el dit i toca un dibuix per veure'l en gran.</p>{LEGEND}</div></section>""")
-    pages.append(f"""<section class="page" id="rols"><div class="in"><div class="k">QUI FA QUÈ</div><h2>ELS NOSTRES<br><em>ROLS</em></h2><div class="roles">{roles_html()}</div></div></section>""")
-    pages.append(f"""<section class="page" id="senyals"><div class="in"><div class="k">LA CHULETA</div><h2>TOTES LES<br><em>SENYALS</em></h2>
-      <table class="sig">{signals_rows(True)}</table><p class="hint">Toca el nom d'una jugada per anar-hi.</p></div></section>""")
-    for si, (cats, t1, t2, big) in enumerate(SECTS, 1):
-        plays = [(k, p) for k, p in enumerate(PLAYS, 1) if p[0] in cats]
-        lis = "".join(f'<li><a href="#jugada-{k}" data-go="jugada-{k}"><span>{code(k)}</span>{e(p[1].upper())}</a></li>' for k, p in plays)
-        pages.append(f"""<section class="page sect" id="seccio-{si}"><div class="big" aria-hidden="true">{big}</div><div class="in" style="padding-top:18vh"><div class="k">SECCIÓ {si}</div><h2>{t1}<br><em>{t2}</em></h2><ul>{lis}</ul></div></section>""")
-        if "D" in cats:
-            pages.append(f"""<section class="page" id="responsabilitats"><div class="in"><div class="k">ABP DEFENSIVA</div><h2>QUI DEFENSA<br><em>CADA ZONA</em></h2>{resp_html()}</div></section>""")
-        for k, (ss, n, sig, img) in plays:
-            pages.append(f"""<section class="page play" id="jugada-{k}"><div class="in"><div class="head"><div><div class="k">{label(k)}</div><h2>{e(n.upper())}</h2></div><div class="num" aria-hidden="true">{code(k)}</div></div>
-              <button class="dia" type="button" aria-label="Veure el dibuix de {e(n)} en gran"><img src="img/{img}" alt="Dibuix de la jugada {e(n)}" loading="lazy" width="1600" height="1004"></button>
-              {box(k)}</div></section>""")
-    pages.append("""<section class="page back" id="final"><div class="in"><img src="escut.png" alt=""><h2>JUNTES,<br><em>A PILOTA ATURADA</em></h2><p>Repassa les senyals abans de cada partit.</p><button class="btn" type="button" data-first>TORNAR A L'INICI</button></div></section>""")
-    js = """
-const book = document.getElementById('book'), pages = [...book.querySelectorAll('.page')];
-const prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count'), bar = document.getElementById('bar');
-let cur = 0;
-const go = (i, smooth = true) => { i = Math.max(0, Math.min(pages.length - 1, i)); book.scrollTo({ left: i * book.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); };
-const update = () => {
-  cur = Math.round(book.scrollLeft / Math.max(1, book.clientWidth));
-  prev.disabled = cur === 0; next.disabled = cur === pages.length - 1;
-  count.textContent = `${cur + 1} / ${pages.length}`; bar.style.width = `${((cur + 1) / pages.length) * 100}%`;
-  const id = pages[cur].id; if (id && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-};
-let t; book.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(update, 60); });
-prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
-document.getElementById('toc').onclick = () => go(pages.findIndex((p) => p.id === 'senyals'));
-document.addEventListener('keydown', (e) => { if (document.querySelector('.zoom')) { if (e.key === 'Escape') closeZoom(); return; } if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(pages.findIndex((p) => p.id === a.dataset.go)); return; }
-  if (e.target.closest('[data-next]')) go(1); if (e.target.closest('[data-first]')) go(0);
-  const d = e.target.closest('.dia'); if (d) openZoom(d.querySelector('img'));
-});
-function openZoom(img) { const z = document.createElement('div'); z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', img.alt); z.innerHTML = `<img src="${img.src}" alt="${img.alt}"><span>TANCAR ✕</span>`; z.onclick = closeZoom; document.body.appendChild(z); }
-function closeZoom() { document.querySelector('.zoom')?.remove(); }
-const fromHash = () => { const i = pages.findIndex((p) => '#' + p.id === location.hash); if (i >= 0) { go(i, false); setTimeout(update, 80); } };
-window.addEventListener('hashchange', fromHash);
-new ResizeObserver(() => go(cur, false)).observe(book);
-fromHash(); update();
-"""
+    css += EDITOR_CSS
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ebook.js"), encoding="utf-8").read().replace("'__SKELETON__'", json.dumps(SKELETON))
+    data = json.dumps({k: v for k, v in _d.items() if not k.startswith("_")}, ensure_ascii=False).replace("<", "\\u003c")
+    # La pàgina es dibuixa amb ebook.js a partir de les dades; així el mode edició la pot tornar a publicar sola.
     doc = f"""<title>Llibre d'ABP</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<style>{css}</style>
-<main class="book" id="book">{"".join(pages)}</main>
+<style id="css">{css}</style>
+<main class="book" id="book"></main>
 <nav class="nav" aria-label="Pàgines"><button id="prev" type="button" aria-label="Pàgina anterior">←</button>
 <div class="mid"><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>
 <button id="next" type="button" aria-label="Pàgina següent">→</button></nav>
-<script>{js}</script>"""
+<script type="application/json" id="abp-data">{data}</script>
+<script id="app">{js}</script>"""
     open(os.path.join(D, "ebook.html"), "w").write(doc)
+
+# L'inici de la pàgina tal com el posa l'eina de publicar (el mode edició el necessita per tornar-se a publicar).
+SKELETON = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+            'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+            'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+
+EDITOR_CSS = """
+/* mode edició (només el veu qui pot editar l'e-book) */
+.ed-open { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 6; font: inherit; font-family: var(--display); letter-spacing: .1em; font-size: 15px; border: 0; border-radius: 99px; padding: 9px 16px 7px; cursor: pointer; background: linear-gradient(135deg, #f6e3a8, var(--gold)); color: var(--ink); box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+.ed { position: fixed; inset: 0; z-index: 20; background: #f3f5fb; color: var(--ink); display: flex; flex-direction: column; font-family: var(--body); }
+.ed-in { flex: 1; overflow-y: auto; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.ed-in > * { max-width: 820px; margin-left: auto; margin-right: auto; }
+.ed-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ed-h .k { color: #8a6412; }
+.ed-h h2 { font-size: clamp(34px, 9vw, 52px); color: var(--navy); }
+.ed-h h2 em { color: var(--royal); }
+.ed-x { font: inherit; font-size: 22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #c9d1e8; background: #fff; color: var(--ink); cursor: pointer; flex: none; }
+.ed-tabs { display: flex; gap: 6px; margin: 16px auto 14px; }
+.ed-tabs button { flex: 1; font: inherit; font-family: var(--display); letter-spacing: .08em; font-size: 18px; padding: 10px 8px 8px; border-radius: 12px; border: 1px solid #c9d1e8; background: #fff; color: var(--navy); cursor: pointer; }
+.ed-tabs button[aria-selected="true"] { background: var(--navy); color: var(--goldl); border-color: var(--navy); }
+.ed-body { display: grid; gap: 12px; }
+.ed-play, .ed-box { background: #fff; border: 1px solid #dbe1f0; border-radius: 16px; padding: 12px; box-shadow: 0 4px 14px rgba(6,24,71,.06); }
+.ed-play { display: grid; grid-template-columns: minmax(110px, 200px) 1fr; gap: 12px; align-items: start; }
+.ed-thumb { position: relative; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--green); }
+.ed-thumb img { display: block; width: 100%; height: auto; }
+.ed-thumb span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(6,24,71,.8); color: #fff; font-size: 12px; padding: 4px; }
+.ed-fields { display: grid; gap: 8px; min-width: 0; }
+.ed-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.ed-row:first-child { margin-top: 0; }
+.ed-row > input { flex: 1; min-width: 0; }
+.ed label { display: grid; gap: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ed input[type=text], .ed select { font: inherit; font-size: 16px; color: var(--ink); padding: 9px 11px; border: 1px solid #c9d1e8; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box; }
+.ed select { width: auto; flex: 1; }
+.ed-short { flex: none !important; width: 104px !important; }
+.ed-icon { flex: 0 0 56px !important; text-align: center; }
+.ed-code { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--royal); min-width: 40px; }
+.ed-btns button, .ed-row > button { font: inherit; font-size: 15px; min-width: 44px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #c9d1e8; background: #fff; color: var(--ink); cursor: pointer; }
+.ed button:disabled { opacity: .35; cursor: default; }
+.ed .ed-del { color: #b3261e; border-color: #f0c5c1; margin-left: auto; }
+.ed-note { margin: 0; font-size: 13px; color: var(--muted); }
+.ed-add { font: inherit; font-family: var(--display); letter-spacing: .06em; font-size: 18px; padding: 12px; border-radius: 14px; border: 2px dashed var(--gold); background: #fffaf0; color: var(--navy); cursor: pointer; margin-top: 8px; width: 100%; }
+.ed-box h3 { font-family: var(--display); font-weight: 400; letter-spacing: .06em; font-size: 20px; color: var(--navy); margin: 4px 0 8px; }
+.ed-box h3 ~ h3 { margin-top: 16px; }
+.ed-lbl { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+.ed-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ed-chips span { display: inline-flex; align-items: center; gap: 2px; background: var(--navy); color: #fff; border-radius: 99px; padding: 3px 4px 3px 12px; font-size: 15px; font-weight: 600; }
+.ed-chips span button { font: inherit; font-size: 18px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--goldl); cursor: pointer; }
+.ed-chips input { flex: 1; min-width: 150px; }
+.ed-pos { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 8px; align-items: end; padding: 8px 0; border-top: 1px solid #eef1f8; }
+.ed-pos b { font-family: var(--display); font-weight: 400; font-size: 20px; color: var(--navy); padding-bottom: 10px; }
+.ed-f { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--navy); border-top: 2px solid var(--gold); }
+.ed-msg { flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 600; color: #fff; }
+.ed-msg.ok { color: #9be3b1; } .ed-msg.err { color: #ffb4ab; } .ed-msg.warn { color: var(--goldl); }
+.ed-cancel { font: inherit; font-size: 15px; padding: 10px 16px; border-radius: 99px; border: 1px solid rgba(255,255,255,.35); background: none; color: #fff; cursor: pointer; }
+.ed button:focus-visible, .ed input:focus-visible, .ed select:focus-visible, .ed-open:focus-visible { outline: 3px solid var(--royal); outline-offset: 2px; }
+@media (max-width: 560px) { .ed-play { grid-template-columns: 1fr; } .ed-pos { grid-template-columns: 1fr; } .ed-pos b { padding: 0; } }
+"""
 
 book(); ebook(); print("ok")
