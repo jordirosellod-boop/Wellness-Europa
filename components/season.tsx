@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Confetti } from "@/components/matchday";
+import { NewYear } from "@/components/xmas";
 
 type Season = { key: string; label: string; fx: "snow" | "petals" | "leaves" | "confetti" };
 
@@ -85,6 +86,7 @@ export function SeasonFx({ today }: { today: string }) {
         </span>
       )}
       <span className={`season-label${xmas ? " xmas" : ""}`}>{s.label}</span>
+      <NewYear today={today} />
     </>
   );
 }

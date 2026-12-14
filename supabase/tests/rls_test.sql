@@ -309,6 +309,8 @@ select pg_temp.expect_error($$select * from public.fcf_players$$, 'Anònim no po
 reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
 with u as (update public.team_settings set commitment_level = 2 returning commitment_level) select pg_temp.check(bool_and(commitment_level = 2), 'El staff posa l''equip al Nivell 2') from u;
 select pg_temp.expect_error($$update public.team_settings set commitment_level = 4$$, 'Nivell 4 rebutjat (només 1, 2 o 3)');
+with u as (update public.team_settings set xmas_message = 'Bon Nadal, equip!' returning xmas_message) select pg_temp.check(bool_and(xmas_message = 'Bon Nadal, equip!'), 'El staff escriu la felicitació de Nadal') from u;
+select pg_temp.expect_error($$update public.team_settings set xmas_message = repeat('x', 601)$$, 'Felicitació de més de 600 lletres rebutjada');
 select public.league_set('00000000-0000-0000-0000-0000000000b2', 12, 8);   -- 1,5 de promig
 select public.league_set('00000000-0000-0000-0000-0000000000e5', 14, 7);   -- 2,0 de promig
 select public.league_set('00000000-0000-0000-0000-0000000000f6', 20, 4);   -- 5,0 però només 4 entrenaments
@@ -347,6 +349,8 @@ select pg_temp.check((select count(*) from public.league_winners()) = 1, 'Una ju
 select pg_temp.check((select commitment_level from public.team_settings) = 2, 'Una jugadora veu el nivell de l''equip');
 with u as (update public.team_settings set commitment_level = 3 returning 1) select pg_temp.check(count(*) = 0, 'Una jugadora no pot canviar el nivell') from u;
 with u as (update public.team_settings set league_min_trainings = 1 returning 1) select pg_temp.check(count(*) = 0, 'Una jugadora no pot canviar el mínim d''entrenaments') from u;
+select pg_temp.check((select xmas_message from public.team_settings) = 'Bon Nadal, equip!', 'Una jugadora llegeix la felicitació de Nadal');
+with u as (update public.team_settings set xmas_message = 'hack' returning 1) select pg_temp.check(count(*) = 0, 'Una jugadora no pot canviar la felicitació') from u;
 select pg_temp.expect_error($$select public.league_change('00000000-0000-0000-0000-0000000000e5', 'points', 10)$$, 'Una jugadora no es pot sumar punts');
 select pg_temp.expect_error($$select public.league_change('00000000-0000-0000-0000-0000000000e5', 'trainings', 10)$$, 'Una jugadora no es pot sumar entrenaments');
 select pg_temp.expect_error($$select public.league_set('00000000-0000-0000-0000-0000000000e5', 99, 9)$$, 'Una jugadora no es pot posar punts');

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { haptic } from "@/lib/feel";
+import { isXmas } from "@/components/season";
 import { Scale } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 import {
@@ -30,12 +31,14 @@ const FACE = (n: number) => (n <= 2 ? "😫" : n <= 4 ? "😟" : n <= 6 ? "😐"
 /** Cara de l'esforç (0-10): com més alt, més dur. */
 const EFFORT = (n: number) => (n <= 1 ? "😌" : n <= 3 ? "🙂" : n <= 5 ? "😤" : n <= 7 ? "🥵" : "🔥");
 
+const xmasNow = () => isXmas(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()));
+
 /** Quan s'envia per primera vegada: check animat i un missatge. */
 function SavedBurst({ text }: { text: string }) {
   return (
-    <div className="saved-burst" role="status">
+    <div className={`saved-burst${xmasNow() ? " xmas" : ""}`} role="status">
       <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" /><path d="M15 27l7 7 15-16" /></svg>
-      <b>{text}</b>
+      <b>{text}{xmasNow() ? " · Bones festes! 🎄" : ""}</b>
     </div>
   );
 }
@@ -55,6 +58,7 @@ function CrestStamp() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/escut.png" alt="" width={150} height={150} />
       <b>FET ✓</b>
+      {xmasNow() && <span className="cs-stars">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * (360 / 14)}deg`, ["--d" as string]: `${90 + (i % 3) * 30}px` }}>★</i>)}</span>}
     </div>,
     document.body,
   );

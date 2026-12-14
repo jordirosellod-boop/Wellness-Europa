@@ -240,6 +240,11 @@ alter table public.team_settings add column if not exists owner_id uuid referenc
 alter table public.team_settings add column if not exists league_min_trainings smallint not null default 6
   check (league_min_trainings between 1 and 31);
 
+-- Felicitació de Nadal del cos tècnic (la veuen les jugadores a l'inici del 24 al 26 de desembre).
+alter table public.team_settings add column if not exists xmas_message text;
+alter table public.team_settings drop constraint if exists team_settings_xmas_message_len;
+alter table public.team_settings add constraint team_settings_xmas_message_len check (char_length(xmas_message) <= 600);
+
 -- LLIGA INTERNA: cada mes és una lliga nova (els punts compten només aquell mes).
 -- "prev_rank" és la posició al final del dia anterior, per mostrar qui puja i qui baixa.
 create table if not exists public.league_points (
@@ -1922,7 +1927,7 @@ grant select, insert, update, delete on public.push_subscriptions            to 
 grant select, update                 on public.auto_fine_settings            to authenticated;
 grant select                         on public.fcf_config, public.fcf_matches, public.fcf_appearances to authenticated;
 grant select, update (profile_id)    on public.fcf_players                   to authenticated;
-grant select, update (commitment_level, league_min_trainings, updated_at) on public.team_settings to authenticated;
+grant select, update (commitment_level, league_min_trainings, xmas_message, updated_at) on public.team_settings to authenticated;
 -- (league_points: sense permisos directes; tot passa per league_table/league_add/league_set)
 grant all on public.profiles, public.player_links, public.sessions, public.wellness, public.rpe, public.session_rules, public.fine_rules, public.fines,
   public.push_subscriptions, public.auto_fine_settings, public.auto_fine_log, public.app_secrets,

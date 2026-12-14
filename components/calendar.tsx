@@ -1,5 +1,6 @@
 "use client";
 
+import { HOLIDAYS } from "@/components/xmas";
 import { useEffect, useState, type ReactNode } from "react";
 import { Crest } from "@/components/crest";
 import { prettyTeam } from "@/lib/analysis";
@@ -130,17 +131,19 @@ export function Calendar({
               const list = byDay.get(day) ?? [];
               const out = day.slice(0, 7) !== anchor.slice(0, 7);
               const match = matches.get(day);
+              const hol = HOLIDAYS[day.slice(5)];
               return (
                 <button
                   key={day}
                   type="button"
-                  className={`cal-day${out ? " out" : ""}${day === today ? " today" : ""}`}
+                  className={`cal-day${out ? " out" : ""}${day === today ? " today" : ""}${hol ? " hol" : ""}`}
                   aria-pressed={day === anchor}
                   style={{ ["--i" as string]: idx }}
-                  aria-label={`${fmtDate(day)}: ${match ? `partit contra ${prettyTeam(match.rival)}${match.us != null && match.them != null ? ` (${match.us}-${match.them})` : ""}. ` : ""}${list.length ? list.map((i) => `${i.session.name} (${STATUS_LABEL[i.status]})`).join(", ") : match ? "" : "cap sessió"}`}
+                  aria-label={`${fmtDate(day)}${hol ? ` (${hol.name})` : ""}: ${match ? `partit contra ${prettyTeam(match.rival)}${match.us != null && match.them != null ? ` (${match.us}-${match.them})` : ""}. ` : ""}${list.length ? list.map((i) => `${i.session.name} (${STATUS_LABEL[i.status]})`).join(", ") : match ? "" : "cap sessió"}`}
                   onClick={() => go(day)}
                 >
                   <span>{Number(day.slice(8))}</span>
+                  {hol && <em className="cal-hol" title={hol.name} aria-hidden="true">{hol.icon}</em>}
                   {match ? (
                     <span className={`cal-match${match.us == null || match.them == null ? "" : match.us > match.them ? " win" : match.us === match.them ? " draw" : " loss"}`}>
                       <Crest name={prettyTeam(match.rival)} size={20} />

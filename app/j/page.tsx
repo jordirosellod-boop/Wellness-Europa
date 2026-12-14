@@ -24,6 +24,7 @@ import { Shirt, useDorsals } from "@/components/shirt";
 import { fetchAvatar } from "@/lib/player-photos";
 import { AbsenceButton } from "@/components/absence-button";
 import { SeasonFx } from "@/components/season";
+import { XmasCard } from "@/components/xmas";
 import { firstName, rememberSplashName } from "@/lib/first-name";
 import { MonthStories, MonthWrapBanner } from "@/components/month-wrap";
 import { fetchStreak, streakLevel, streakText, STREAK_LEVELS } from "@/lib/streak";
@@ -593,6 +594,7 @@ function Dashboard({
   return (
     <>
       <Greeting name={firstName(me.display_name)} today={today} level={data?.level ?? null} meId={me.id} onMe={(el) => go("cromo", el)} streak={data?.streak ?? null} />
+      <XmasCard today={today} />
       {error && <p className="msg error">{error}</p>}
 
       <MonthWrapBanner meId={me.id} name={me.display_name} today={today} />
