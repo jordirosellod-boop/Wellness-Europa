@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-23",
+ "updated": "2026-12-14",
  "manual": {
   "4132082": {
    "kickoff": "2026-10-18T15:00:00",
@@ -246,6 +246,45 @@
    "home_goals": 2,
    "away_goals": 0,
    "closed": true
+  },
+  "4132142": {
+   "kickoff": "2026-12-12T12:00:00",
+   "home_goals": 0,
+   "away_goals": 4,
+   "closed": true
+  },
+  "4132138": {
+   "kickoff": "2026-12-12T13:30:00",
+   "home_goals": 4,
+   "away_goals": 1,
+   "closed": true
+  },
+  "4132144": {
+   "kickoff": "2026-12-12T16:30:00",
+   "home_goals": 0,
+   "away_goals": 9,
+   "closed": true
+  },
+  "4132143": {
+   "kickoff": "2026-12-12T18:15:00",
+   "home_goals": 3,
+   "away_goals": 1,
+   "closed": true
+  },
+  "4132139": {
+   "kickoff": "2026-12-13T12:00:00",
+   "home_goals": 4,
+   "away_goals": 1,
+   "closed": true
+  },
+  "4132141": {
+   "kickoff": "2026-12-13T15:00:00",
+   "home_goals": 5,
+   "away_goals": 0,
+   "closed": true
+  },
+  "4132145": {
+   "kickoff": "2026-12-22T19:30:00"
   }
  },
  "venues": {
@@ -289,6 +328,13 @@
   "4132126": "Camp de Futbol Mpal. Teixonera",
   "4132127": "Camp de Futbol Mpal. de Breda",
   "4132124": "Camp de Futbol Mpal. de Santa Eulàlia de Riuprimer",
-  "4132128": "Camp de Futbol Mpal. de Torelló"
+  "4132128": "Camp de Futbol Mpal. de Torelló",
+  "4132142": "Camp de Futbol Mpal. de L'Estartit",
+  "4132138": "Camp de Futbol Mpal. d'Ocata",
+  "4132144": "Camp de Futbol Mpal. de Breda",
+  "4132143": "Camp de Futbol Mpal. Teixonera",
+  "4132139": "Camp de Futbol Mpal. Torres de Palau",
+  "4132141": "Camp de Futbol Mpal. de Santa Eulàlia de Riuprimer",
+  "4132145": "Camp de Futbol Mpal. de Torelló"
  }
 }
