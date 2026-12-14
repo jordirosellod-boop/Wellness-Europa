@@ -4120,3 +4120,100 @@ p, li, dd, figcaption, .muted, .msg, .hint, label { text-wrap: pretty; }
 .dyn-screen .btn { background: #d9b25a; color: #0b1846; border-color: #d9b25a; }
 .dyn-screen .btn.secondary { background: transparent; color: #f4f1ea; border-color: rgba(244, 241, 234, .5); }
 .dyn-screen .btn:disabled { opacity: .35; }
+
+/* =====================================================================
+   NADAL (8/12 → 6/1): neu per tota l'app, llums a la salutació, barret a l'escut de l'entrada
+   ===================================================================== */
+/* Neu de fons: flocs petits que cauen a poc a poc i es bellugen; no es poden tocar ni tapen res */
+.xmas-snow { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.xmas-snow i {
+  position: absolute; top: -24px; width: 6px; height: 6px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px rgba(160, 190, 255, .9); opacity: .75; font-style: normal;
+  animation: xs-fall linear infinite, xs-sway ease-in-out infinite alternate;
+}
+.xmas-snow i:not(:empty) { width: auto; height: auto; background: none; box-shadow: none; color: #fff; font-size: 14px; line-height: 1; text-shadow: 0 0 6px rgba(120, 160, 255, .95), 0 0 1px #6f8fd8; }
+@keyframes xs-fall { to { transform: translateY(calc(100vh + 48px)); } }
+@keyframes xs-sway { from { margin-left: -14px; } to { margin-left: 14px; } }
+.xmas-snow i:nth-child(1) { left: 3%; animation-duration: 14s, 3.1s; animation-delay: -2s, 0s; }
+.xmas-snow i:nth-child(2) { left: 8%; animation-duration: 18s, 4s; animation-delay: -9s, -1s; scale: .6; }
+.xmas-snow i:nth-child(3) { left: 12%; animation-duration: 16s, 3.6s; animation-delay: -5s, -2s; }
+.xmas-snow i:nth-child(4) { left: 17%; animation-duration: 21s, 4.4s; animation-delay: -14s, 0s; scale: .5; }
+.xmas-snow i:nth-child(5) { left: 22%; animation-duration: 15s, 3.3s; animation-delay: -11s, -1s; }
+.xmas-snow i:nth-child(6) { left: 26%; animation-duration: 19s, 3.9s; animation-delay: -3s, -2s; scale: .7; }
+.xmas-snow i:nth-child(7) { left: 31%; animation-duration: 17s, 4.2s; animation-delay: -12s, 0s; }
+.xmas-snow i:nth-child(8) { left: 35%; animation-duration: 22s, 3.5s; animation-delay: -7s, -1s; scale: .55; }
+.xmas-snow i:nth-child(9) { left: 40%; animation-duration: 16s, 4.6s; animation-delay: -15s, -2s; }
+.xmas-snow i:nth-child(10) { left: 44%; animation-duration: 20s, 3.2s; animation-delay: -1s, 0s; scale: .65; }
+.xmas-snow i:nth-child(11) { left: 49%; animation-duration: 15s, 4s; animation-delay: -8s, -1s; }
+.xmas-snow i:nth-child(12) { left: 53%; animation-duration: 23s, 3.7s; animation-delay: -16s, -2s; scale: .5; }
+.xmas-snow i:nth-child(13) { left: 57%; animation-duration: 17s, 4.3s; animation-delay: -4s, 0s; }
+.xmas-snow i:nth-child(14) { left: 61%; animation-duration: 19s, 3.4s; animation-delay: -13s, -1s; scale: .7; }
+.xmas-snow i:nth-child(15) { left: 65%; animation-duration: 16s, 4.1s; animation-delay: -6s, -2s; }
+.xmas-snow i:nth-child(16) { left: 69%; animation-duration: 21s, 3.8s; animation-delay: -18s, 0s; scale: .55; }
+.xmas-snow i:nth-child(17) { left: 73%; animation-duration: 15s, 4.5s; animation-delay: -10s, -1s; }
+.xmas-snow i:nth-child(18) { left: 77%; animation-duration: 18s, 3.3s; animation-delay: -2s, -2s; scale: .6; }
+.xmas-snow i:nth-child(19) { left: 81%; animation-duration: 16s, 4s; animation-delay: -12s, 0s; }
+.xmas-snow i:nth-child(20) { left: 85%; animation-duration: 22s, 3.6s; animation-delay: -5s, -1s; scale: .5; }
+.xmas-snow i:nth-child(21) { left: 89%; animation-duration: 17s, 4.2s; animation-delay: -15s, -2s; }
+.xmas-snow i:nth-child(22) { left: 93%; animation-duration: 20s, 3.5s; animation-delay: -8s, 0s; scale: .65; }
+.xmas-snow i:nth-child(23) { left: 97%; animation-duration: 15s, 4.4s; animation-delay: -1s, -1s; }
+.xmas-snow i:nth-child(24) { left: 6%; animation-duration: 24s, 3.9s; animation-delay: -20s, -2s; scale: .45; }
+.xmas-snow i:nth-child(25) { left: 38%; animation-duration: 24s, 4.1s; animation-delay: -19s, 0s; scale: .45; }
+.xmas-snow i:nth-child(26) { left: 59%; animation-duration: 25s, 3.7s; animation-delay: -21s, -1s; scale: .45; }
+.xmas-snow i:nth-child(27) { left: 83%; animation-duration: 24s, 4.3s; animation-delay: -17s, -2s; scale: .45; }
+.xmas-snow i:nth-child(28) { left: 47%; animation-duration: 26s, 3.4s; animation-delay: -23s, 0s; scale: .45; }
+
+/* Salutació: garlanda de llums a dalt, més neu i neu acumulada a baix */
+.xmas-lights { position: absolute; left: 0; right: 0; top: 0; height: 22px; pointer-events: none; z-index: 1; }
+.xmas-lights svg { position: absolute; inset: 0 0 auto; width: 100%; height: 14px; }
+.xmas-lights path { fill: none; stroke: rgba(20, 40, 30, .55); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.xmas-lights i {
+  position: absolute; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 45% 45%;
+  --c: #ff4757; background: var(--c); box-shadow: 0 0 8px 2px var(--c);
+  animation: xl-blink 1.6s ease-in-out infinite alternate;
+}
+.xmas-lights i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #2c3a33; }
+.xmas-lights i:nth-child(4n+2) { --c: #ffd23f; animation-delay: -.4s; }
+.xmas-lights i:nth-child(4n+3) { --c: #2ee59d; animation-delay: -.8s; }
+.xmas-lights i:nth-child(4n+4) { --c: #4cc9ff; animation-delay: -1.2s; }
+.xmas-lights i:nth-child(4n+5) { --c: #ff4757; animation-delay: -1.6s; }
+@keyframes xl-blink { from { opacity: 1; filter: brightness(1.15); } to { opacity: .35; box-shadow: 0 0 2px 0 var(--c); filter: none; } }
+.greet:has(.xmas-lights) { padding-top: 24px; }
+.season-fx.snow i:nth-child(n+15) { width: 4px; height: 4px; opacity: .7; }
+.season-fx.snow i:nth-child(15) { left: 7%; animation-delay: -1s; animation-duration: 8s; }
+.season-fx.snow i:nth-child(16) { left: 15%; animation-delay: -3.3s; animation-duration: 7.6s; }
+.season-fx.snow i:nth-child(17) { left: 23%; animation-delay: -5.5s; animation-duration: 8.4s; }
+.season-fx.snow i:nth-child(18) { left: 38%; animation-delay: -2.2s; animation-duration: 7.9s; }
+.season-fx.snow i:nth-child(19) { left: 45%; animation-delay: -6.1s; animation-duration: 8.8s; }
+.season-fx.snow i:nth-child(20) { left: 53%; animation-delay: -0.7s; animation-duration: 7.3s; }
+.season-fx.snow i:nth-child(21) { left: 68%; animation-delay: -4.4s; animation-duration: 8.1s; }
+.season-fx.snow i:nth-child(22) { left: 75%; animation-delay: -1.6s; animation-duration: 7.7s; }
+.season-fx.snow i:nth-child(23) { left: 83%; animation-delay: -5.8s; animation-duration: 8.6s; }
+.season-fx.snow i:nth-child(24) { left: 90%; animation-delay: -3.9s; animation-duration: 7.5s; }
+.xmas-drift {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 14px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C 12 3, 24 4, 34 8 S 56 2, 72 6 S 96 10, 110 5 S 134 1, 150 6 S 178 9, 188 4 S 198 5, 200 6 V14 H0 Z' fill='%23fff'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  opacity: .95; filter: drop-shadow(0 -1px 2px rgba(0,0,0,.15));
+}
+.season-label.xmas { background: linear-gradient(90deg, #c8102e, #e0353f); box-shadow: 0 4px 14px rgba(200, 16, 46, .35); border: 1px solid rgba(255,255,255,.35); }
+
+/* Entrada: barret de Nadal a l'escut i neu */
+.splash .sp-hat { display: none; }
+html[data-xmas] .splash .sp-hat {
+  display: block; position: absolute; z-index: 4; width: 62px; height: 50px; left: 50%; top: -30px; margin-left: -20px;
+  transform: rotate(14deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.35));
+  animation: sp-hat-in .55s cubic-bezier(.3, 1.6, .5, 1) 1.65s both;
+}
+@keyframes sp-hat-in { from { opacity: 0; transform: translateY(-40px) rotate(-20deg); } to { opacity: 1; transform: rotate(14deg); } }
+html[data-xmas] .splash::after {
+  content: ""; position: absolute; inset: -100px 0 0; z-index: 1; pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 52%),
+    radial-gradient(2px 2px at 80px 70px, #fff 50%, transparent 52%),
+    radial-gradient(4px 4px at 130px 20px, rgba(255,255,255,.9) 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 170px 110px, #fff 50%, transparent 52%),
+    radial-gradient(3px 3px at 50px 140px, rgba(255,255,255,.85) 50%, transparent 52%);
+  background-size: 200px 160px; animation: sp-snow 3.2s linear both;
+}
+@keyframes sp-snow { from { background-position: 0 0; } to { background-position: 40px 160px; } }
+@media (prefers-reduced-motion: reduce) { .xmas-snow, .xmas-lights i { animation: none; } .xmas-snow { display: none; } }

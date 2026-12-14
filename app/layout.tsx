@@ -1,6 +1,7 @@
 import { AppServiceWorker, OfflineBanner, PullToRefresh } from "@/components/app-chrome";
 import { CompactTitle, HapticTouches, HideNavOnScroll, ShakeCrests, SwipeNav, UndoToast } from "@/components/feel";
 import { LivePill } from "@/components/live-pill";
+import { XmasSnow } from "@/components/season";
 import type { Metadata, Viewport } from "next";
 import { Anton, Poppins } from "next/font/google";
 import "./globals.css";
@@ -50,6 +51,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escut.png" alt="" width={112} height={112} />
             <i className="sp-shine" />
+            {/* Per Nadal, un barret a l'escut (només surt si l'html porta data-xmas) */}
+            <svg className="sp-hat" viewBox="0 0 64 52" aria-hidden="true">
+              <path d="M8 40 C 14 18, 34 2, 52 10 C 58 13, 60 20, 58 26 C 52 20, 44 20, 40 26 L 50 40 Z" fill="#d42a35" />
+              <path d="M8 40 C 14 18, 34 2, 52 10 C 44 10, 30 20, 22 40 Z" fill="#a51d28" opacity=".55" />
+              <rect x="2" y="37" width="52" height="11" rx="5.5" fill="#fff" />
+              <circle cx="58" cy="28" r="6" fill="#fff" />
+            </svg>
           </div>
           <b id="splash-hello" suppressHydrationWarning>Juvenil C</b>
           <span>CE Europa</span>
@@ -68,6 +76,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{
             __html:
               // Si s'acaba d'actualitzar estirant cap avall, no torna a sortir l'entrada
+              // Per Nadal (8/12 a 6/1): barret a l'escut i neu a l'entrada
+              "try{var xd=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date()).slice(5);if(xd>='12-08'||xd<='01-06')document.documentElement.setAttribute('data-xmas','')}catch(e){}" +
               "try{if(sessionStorage.getItem('skip-splash')){sessionStorage.removeItem('skip-splash');document.documentElement.setAttribute('data-nosplash','')}}catch(e){}" +
               "try{var n=localStorage.getItem('splash-name'),h=document.getElementById('splash-hello');if(n&&h){var t=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'}).format(new Date());h.textContent=(t>='06'&&t<'13'?'Bon dia':t>='13'&&t<'20'?'Bona tarda':'Bona nit')+', '+n+'!';h.className='named'}}catch(e){}" +
               // El dia de partit: els dos escuts i «Avui partit · hora» (guardat per l'app a SplashMatchSaver)
@@ -87,6 +97,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ShakeCrests />
         <CompactTitle />
         <UndoToast />
+        <XmasSnow />
       </body>
     </html>
   );
