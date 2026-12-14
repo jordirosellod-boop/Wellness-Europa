@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Confetti } from "@/components/matchday";
 
 type Season = { key: string; label: string; fx: "snow" | "petals" | "leaves" | "confetti" };
@@ -36,12 +36,23 @@ function xmasLabel(md: string): string {
   return "Bones festes! 🎄";
 }
 
-/** Garlanda de llums de colors que fan pampallugues (penjada a dalt de la salutació). */
+/** Garlanda de llums: cable que penja, bombetes de vidre amb casquet i llum que parpelleja a ritmes diferents. */
+const BULBS = ["#ff3b3b", "#ffc93c", "#27d88a", "#3fb6ff", "#ff7ad9"];
 function Lights() {
+  const n = 18;
   return (
     <span className="xmas-lights" aria-hidden="true">
-      <svg viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M0 2 Q 18.75 14 37.5 2 T 75 2 T 112.5 2 T 150 2 T 187.5 2 T 225 2 T 262.5 2 T 300 2" /></svg>
-      {Array.from({ length: 16 }, (_, i) => <i key={i} style={{ left: `${3 + i * 6.25}%`, top: i % 2 ? 9 : 6 }} />)}
+      <svg viewBox="0 0 360 20" preserveAspectRatio="none">
+        <path d={Array.from({ length: 6 }, (_, i) => `${i ? "" : "M0 3 "}Q ${i * 60 + 30} 17 ${i * 60 + 60} 3`).join(" ")} />
+      </svg>
+      {Array.from({ length: n }, (_, i) => {
+        const x = (i + 0.5) / n;
+        const seg = (x * 6) % 1;
+        const y = 3 + 14 * 2 * seg * (1 - seg) * 0.95;
+        return (
+          <i key={i} style={{ left: `${x * 100}%`, top: y + 2, ["--c" as string]: BULBS[i % BULBS.length], ["--tw" as string]: `${1.4 + ((i * 37) % 23) / 10}s`, ["--dl" as string]: `${-((i * 53) % 30) / 10}s`, rotate: `${(seg - 0.5) * 50}deg` }} />
+        );
+      })}
     </span>
   );
 }
@@ -61,8 +72,8 @@ export function SeasonFx({ today }: { today: string }) {
     return () => clearTimeout(t);
   }, [s?.fx, today]);
   if (!s) return null;
-  const n = s.fx === "confetti" ? 0 : s.key === "nadal" || s.key === "anynou" ? 24 : 14;
   const xmas = s.key === "nadal" || s.key === "anynou";
+  const n = s.fx === "confetti" || xmas ? 0 : 14;
   return (
     <>
       {party && <Confetti onDone={() => setParty(false)} />}
@@ -78,8 +89,10 @@ export function SeasonFx({ today }: { today: string }) {
   );
 }
 
-/** Tota l'app, durant les festes: uns quants flocs de neu que cauen al fons (no tapen res ni es poden tocar). */
+/** Tota l'app, durant les festes: neu realista dibuixada en un canvas (tres capes de profunditat, vent que canvia,
+ *  flocs que es bressolen). No tapa res ni es pot tocar; s'atura si la pestanya no es veu o si es demana menys moviment. */
 export function XmasSnow() {
+  const ref = useRef<HTMLCanvasElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
     const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
@@ -87,10 +100,81 @@ export function XmasSnow() {
     const t = setTimeout(() => setOn(true), 0);
     return () => clearTimeout(t);
   }, []);
+  useEffect(() => {
+    const cv = ref.current;
+    const ctx = cv?.getContext("2d");
+    if (!on || !cv || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Un floc ja dibuixat per mida (nucli blanc, vora difuminada i un fil blavós perquè es vegi sobre el blanc)
+    const sprite = (r: number, soft: number) => {
+      const c = document.createElement("canvas");
+      const R = Math.ceil((r + soft) * dpr) + 2;
+      c.width = c.height = R * 2;
+      const g = c.getContext("2d")!;
+      const gr = g.createRadialGradient(R, R, 0, R, R, R - 1);
+      gr.addColorStop(0, "rgba(255,255,255,1)");
+      gr.addColorStop(Math.max(0.05, (r * 0.55) / (r + soft)), "rgba(255,255,255,.95)");
+      gr.addColorStop(r / (r + soft), "rgba(236,243,255,.55)");
+      gr.addColorStop(1, "rgba(200,215,245,0)");
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(R, R, R - 1, 0, Math.PI * 2); g.fill();
+      return c;
+    };
+    const LAYERS = [
+      { r: [0.7, 1.4], soft: 0.8, v: [14, 26], a: [0.35, 0.55], share: 0.5 },
+      { r: [1.5, 2.6], soft: 1.4, v: [28, 46], a: [0.6, 0.85], share: 0.35 },
+      { r: [3, 4.8], soft: 3.2, v: [52, 78], a: [0.75, 0.95], share: 0.15 },
+    ];
+    type Flake = { x: number; y: number; r: number; v: number; a: number; ph: number; sw: number; amp: number; L: number; img: HTMLCanvasElement };
+    const sprites = new Map<string, HTMLCanvasElement>();
+    const img = (r: number, soft: number) => {
+      const k = `${r.toFixed(1)}:${soft}`;
+      let c = sprites.get(k);
+      if (!c) { c = sprite(Number(r.toFixed(1)), soft); sprites.set(k, c); }
+      return c;
+    };
+    let W = 0, H = 0;
+    const flakes: Flake[] = [];
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const make = (top: boolean): Flake => {
+      const u = Math.random();
+      const L = u < LAYERS[0].share ? 0 : u < LAYERS[0].share + LAYERS[1].share ? 1 : 2;
+      const l = LAYERS[L];
+      const r = rnd(l.r[0], l.r[1]);
+      return { x: rnd(-20, W + 20), y: top ? rnd(-H * 0.2, -10) : rnd(0, H), r, v: rnd(l.v[0], l.v[1]), a: rnd(l.a[0], l.a[1]), ph: rnd(0, 6.28), sw: rnd(0.4, 1.3), amp: rnd(6, 18) * (L + 1) / 2, L, img: img(r, l.soft) };
+    };
+    const size = () => {
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+      const n = Math.min(220, Math.round((W * H) / 4500));
+      while (flakes.length < n) flakes.push(make(false));
+      flakes.length = n;
+    };
+    size();
+    window.addEventListener("resize", size);
+    let raf = 0, last = performance.now(), t = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+      // Vent suau que va canviant (dues ones lentes), més fort als flocs de prop
+      const wind = Math.sin(t * 0.13) * 14 + Math.sin(t * 0.047 + 1.7) * 10;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const f of flakes) {
+        f.y += f.v * dt;
+        f.x += (wind * (0.4 + f.L * 0.35) + Math.cos(t * f.sw + f.ph) * f.amp * 0.6) * dt;
+        if (f.y > H + 12 || f.x < -40 || f.x > W + 40) Object.assign(f, make(true));
+        const s = f.img.width / dpr;
+        ctx.globalAlpha = f.a;
+        ctx.drawImage(f.img, (f.x - s / 2) * dpr, (f.y - s / 2) * dpr);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    document.addEventListener("visibilitychange", vis);
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); document.removeEventListener("visibilitychange", vis); };
+  }, [on]);
   if (!on) return null;
-  return (
-    <div className="xmas-snow" aria-hidden="true">
-      {Array.from({ length: 28 }, (_, i) => <i key={i}>{i % 3 === 0 ? "❄" : ""}</i>)}
-    </div>
-  );
+  return <canvas ref={ref} className="xmas-snow" aria-hidden="true" />;
 }

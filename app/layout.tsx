@@ -52,11 +52,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <img src="/escut.png" alt="" width={112} height={112} />
             <i className="sp-shine" />
             {/* Per Nadal, un barret a l'escut (només surt si l'html porta data-xmas) */}
-            <svg className="sp-hat" viewBox="0 0 64 52" aria-hidden="true">
-              <path d="M8 40 C 14 18, 34 2, 52 10 C 58 13, 60 20, 58 26 C 52 20, 44 20, 40 26 L 50 40 Z" fill="#d42a35" />
-              <path d="M8 40 C 14 18, 34 2, 52 10 C 44 10, 30 20, 22 40 Z" fill="#a51d28" opacity=".55" />
-              <rect x="2" y="37" width="52" height="11" rx="5.5" fill="#fff" />
-              <circle cx="58" cy="28" r="6" fill="#fff" />
+            <svg className="sp-hat" viewBox="0 0 80 64" aria-hidden="true">
+              <defs>
+                <linearGradient id="hat-red" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#e8414b" /><stop offset=".55" stopColor="#c41a27" /><stop offset="1" stopColor="#7d0d16" />
+                </linearGradient>
+                <radialGradient id="hat-fur" cx=".4" cy=".35" r=".75">
+                  <stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f1f3f7" /><stop offset="1" stopColor="#c9cfdb" />
+                </radialGradient>
+              </defs>
+              <path d="M10 48 C 14 26, 30 6, 54 8 C 66 9, 72 18, 70 30 C 66 24, 58 22, 52 27 C 56 34, 60 42, 62 48 Z" fill="url(#hat-red)" />
+              <path d="M24 46 C 28 30, 40 16, 56 12" fill="none" stroke="#ff8a8f" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
+              <path d="M52 27 C 56 34, 60 42, 62 48 L 54 48 C 52 40, 50 33, 52 27 Z" fill="#5e0a10" opacity=".35" />
+              {[6, 13, 20, 27, 34, 41, 48, 55, 62].map((x, k) => <circle key={x} cx={x + 3} cy={49 + (k % 2 ? 1.5 : -1)} r={6.2} fill="url(#hat-fur)" />)}
+              {[[66, 30], [72, 33], [69, 37], [64, 35], [70, 28]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={4.2} fill="url(#hat-fur)" />)}
             </svg>
           </div>
           <b id="splash-hello" suppressHydrationWarning>Juvenil C</b>
