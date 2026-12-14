@@ -1,6 +1,7 @@
 import type { ActaFull } from "@/lib/fcf-bigdata";
 import { matchNames, normalize, prettyPlace } from "@/lib/fcf";
 import { fresh, groupMatches, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
+import type { GroupMatch } from "@/lib/fcf";
 import { parseFcfText } from "@/lib/fcf-paste";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/server-admin";
@@ -66,6 +67,70 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, preview });
   }
 
+  // Només els gols d'una acta: es busca el partit pels equips i el marcador
+  if (parsed.kind === "goals") {
+    const g = parsed.goals;
+    const fits = (x: GroupMatch) => {
+      if (!g.goals.every((e) => sideOf(x, e.team))) return false;
+      let ph = 0, pa = 0, agree = 0;
+      for (const e of g.goals) {
+        const scored = e.h > ph ? "home" : e.a > pa ? "away" : null;
+        ph = e.h; pa = e.a;
+        if (scored && scored === sideOf(x, e.team)) agree++;
+      }
+      return agree > 0 && agree >= g.goals.length / 2;
+    };
+    const now = Date.now();
+    const started = (x: GroupMatch) => !x.kickoff || Date.parse(`${x.kickoff}+01:00`) < now;
+    const cands = all.filter((x) => fits(x) && started(x));
+    const exact = cands.filter((x) => x.closed && x.home_goals === g.home_goals && x.away_goals === g.away_goals);
+    const pending = cands.filter((x) => !x.closed || x.home_goals == null);
+    const byRecent = (a: GroupMatch, b: GroupMatch) => (b.kickoff ?? "").localeCompare(a.kickoff ?? "");
+    const m = exact.sort(byRecent)[0] ?? pending.sort(byRecent)[0];
+    if (!m) {
+      const teams = [...new Set(g.goals.map((e) => e.team))].join(" i ");
+      return Response.json({ error: `No trobo cap partit de ${teams} que hagi acabat ${g.home_goals}–${g.away_goals}. Comprova que el resultat del partit ja és a l'app (enganxa primer la jornada de Resultats) o enganxa l'acta sencera.` }, { status: 404 });
+    }
+    const ours = m.home_id === cfg.team_id || m.away_id === cfg.team_id;
+    const usSide = m.home_id === cfg.team_id ? "home" : "away";
+    let ph = 0, pa = 0;
+    const goals = g.goals.map((e) => {
+      const scored: "home" | "away" = e.h > ph ? "home" : e.a > pa ? "away" : (sideOf(m, e.team) as "home" | "away");
+      ph = e.h; pa = e.a;
+      return { ...e, side: scored, own: e.own || sideOf(m, e.team) !== scored };
+    });
+    const preview = {
+      kind: "goals", jornada: m.jornada, home: m.home, away: m.away, home_goals: g.home_goals, away_goals: g.away_goals, goals: goals.length, ours,
+      scorers: goals.map((e) => `${e.minute}' ${e.name || "?"}${e.own ? " (pròpia)" : ""}`),
+    };
+    if (body.save !== true) return Response.json({ preview });
+
+    if (!m.closed || m.home_goals == null) await writeManual(db, grup, m.acta_id, { kickoff: m.kickoff, home_goals: g.home_goals, away_goals: g.away_goals, closed: true });
+    const pid = await playerIds(db);
+    // L'acta del partit: es conserven les alineacions que ja hi hagués i es canvien els gols
+    const { data: prevActa } = await db.from("fcf_league_actas").select("data").eq("acta_id", m.acta_id).maybeSingle();
+    const acta: ActaFull = {
+      players: ((prevActa?.data as ActaFull | undefined)?.players) ?? [],
+      goals: goals.filter((e) => e.name).map((e) => ({ id: pid(e.name), name: e.name, team: e.team, minute: e.minute, kind: e.own ? "GOL EN PRÒPIA" : e.penalty ? "GOL PENAL" : "GOL" })),
+    };
+    const { error } = await db.from("fcf_league_actas").upsert({ acta_id: m.acta_id, grup_id: grup, jornada: m.jornada, data: acta });
+    if (error) return Response.json({ error: error.message }, { status: 500 });
+    try { await refreshOurs(db, grup, cfg.team_id as string); } catch (e) { return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 }); }
+
+    let players = 0;
+    if (ours) {
+      const stamp = new Date().toISOString();
+      const mine = goals.filter((e) => !e.own && e.side === usSide && e.name);
+      const r = await applyOurGoals(db, m.acta_id, mine, pid, stamp);
+      if (r.error) return Response.json({ error: r.error }, { status: 500 });
+      await recomputeTotals(db, stamp);
+      await linkProfiles(db);
+      players = r.scorers;
+    }
+    await db.from("fcf_config").update({ last_sync: new Date().toISOString(), last_error: null }).eq("id", true);
+    return Response.json({ ok: true, preview, players });
+  }
+
   const a = parsed.acta;
   const m = all.find((x) => sideOf(x, a.home) === "home" && sideOf(x, a.away) === "away");
   if (!m) return Response.json({ error: `No trobo el partit ${a.home} – ${a.away} al grup.` }, { status: 404 });
@@ -87,9 +152,7 @@ export async function POST(req: Request) {
   await saveVenues(db, [{ acta: m.acta_id, venue: a.venue }]);
 
   // 2. L'acta (per als golejadors i el Big Data): les jugadores ja conegudes conserven el seu identificador
-  const { data: known } = await db.from("fcf_players").select("fcf_id, full_name").range(0, 999);
-  const idOf = new Map((known ?? []).map((p) => [normalize(p.full_name as string), p.fcf_id as string]));
-  const pid = (name: string) => idOf.get(normalize(name)) ?? `n-${normalize(name).replace(/\s+/g, "-").slice(0, 60)}`;
+  const pid = await playerIds(db);
   const acta: ActaFull = {
     players: a.players.map((p) => ({ id: pid(p.name), name: p.name, dorsal: p.dorsal, titular: p.titular, gk: false, cap: p.cap, team: p.team, yc: 0, rc: 0 })),
     goals: a.goals.filter((g) => g.name).map((g) => ({ id: pid(g.name), name: g.name, team: g.team, minute: g.minute, kind: g.own ? "GOL EN PRÒPIA" : g.penalty ? "GOL PENAL" : "GOL" })),
@@ -118,28 +181,13 @@ export async function POST(req: Request) {
       }));
       const { error: e2 } = await db.from("fcf_appearances").upsert(apps, { onConflict: "acta_id,fcf_id" });
       if (e2) return Response.json({ error: e2.message }, { status: 500 });
-      // Totals a partir de totes les actes guardades
-      const { data: allApps } = await db.from("fcf_appearances").select("fcf_id, titular, goals").range(0, 4999);
-      const tot = new Map<string, { matches: number; starts: number; goals: number }>();
-      for (const r of allApps ?? []) {
-        const t = tot.get(r.fcf_id as string) ?? { matches: 0, starts: 0, goals: 0 };
-        t.matches++; if (r.titular) t.starts++; t.goals += Number(r.goals) || 0;
-        tot.set(r.fcf_id as string, t);
-      }
-      for (const [id, t] of tot) await db.from("fcf_players").update({ ...t, updated_at: now }).eq("fcf_id", id);
       players = lineup.length;
-      // Relaciona les fitxes noves amb les jugadores de l'app quan el nom coincideix clarament
-      const [{ data: fp }, { data: profiles }] = await Promise.all([
-        db.from("fcf_players").select("fcf_id, full_name, profile_id").range(0, 999),
-        db.from("profiles").select("id, display_name").eq("role", "player").range(0, 999),
-      ]);
-      const linked = new Set((fp ?? []).filter((x) => x.profile_id).map((x) => x.profile_id as string));
-      const free = (profiles ?? []).filter((x) => !linked.has(x.id as string)) as { id: string; display_name: string }[];
-      const pending = (fp ?? []).filter((x) => !x.profile_id) as { fcf_id: string; full_name: string }[];
-      for (const [fcfId, profileId] of matchNames(pending, free)) {
-        await db.from("fcf_players").update({ profile_id: profileId }).eq("fcf_id", fcfId).is("profile_id", null);
-      }
     }
+    // Els gols nostres, encara que l'alineació no s'hagi pogut llegir
+    const mine = a.goals.filter((g) => !g.own && g.side === usSide && g.name);
+    const r = await applyOurGoals(db, m.acta_id, mine, pid, now);
+    if (r.error) return Response.json({ error: r.error }, { status: 500 });
+    if (lineup.length || mine.length) { await recomputeTotals(db, now); await linkProfiles(db); }
   }
   await db.from("fcf_config").update({ last_sync: now, last_error: null }).eq("id", true);
   return Response.json({ ok: true, preview, players });
@@ -169,4 +217,70 @@ async function saveVenues(db: SupabaseClient, list: { acta: string; venue: strin
     data: { acta_id: x.acta, venue: prettyPlace(x.venue!).slice(0, 120), address: null, lat: null, lng: null },
   }));
   if (rows.length) await db.from("fcf_cache").upsert(rows).then(() => {}, () => {});
+}
+
+/** Identificador de cada jugadora pel nom (les ja conegudes conserven el seu). */
+async function playerIds(db: SupabaseClient): Promise<(name: string) => string> {
+  const { data: known } = await db.from("fcf_players").select("fcf_id, full_name").range(0, 999);
+  const idOf = new Map((known ?? []).map((p) => [normalize(p.full_name as string), p.fcf_id as string]));
+  return (name: string) => idOf.get(normalize(name)) ?? `n-${normalize(name).replace(/\s+/g, "-").slice(0, 60)}`;
+}
+
+/** Partits, titularitats i gols de cada jugadora a partir de totes les actes guardades. */
+async function recomputeTotals(db: SupabaseClient, now: string) {
+  const { data: allApps } = await db.from("fcf_appearances").select("fcf_id, titular, goals").range(0, 4999);
+  const tot = new Map<string, { matches: number; starts: number; goals: number }>();
+  for (const r of allApps ?? []) {
+    const t = tot.get(r.fcf_id as string) ?? { matches: 0, starts: 0, goals: 0 };
+    t.matches++; if (r.titular) t.starts++; t.goals += Number(r.goals) || 0;
+    tot.set(r.fcf_id as string, t);
+  }
+  for (const [id, t] of tot) await db.from("fcf_players").update({ ...t, updated_at: now }).eq("fcf_id", id);
+}
+
+/** Relaciona les fitxes noves amb les jugadores de l'app quan el nom coincideix clarament. */
+async function linkProfiles(db: SupabaseClient) {
+  const [{ data: fp }, { data: profiles }] = await Promise.all([
+    db.from("fcf_players").select("fcf_id, full_name, profile_id").range(0, 999),
+    db.from("profiles").select("id, display_name").eq("role", "player").range(0, 999),
+  ]);
+  const linked = new Set((fp ?? []).filter((x) => x.profile_id).map((x) => x.profile_id as string));
+  const free = (profiles ?? []).filter((x) => !linked.has(x.id as string)) as { id: string; display_name: string }[];
+  const pending = (fp ?? []).filter((x) => !x.profile_id) as { fcf_id: string; full_name: string }[];
+  for (const [fcfId, profileId] of matchNames(pending, free)) {
+    await db.from("fcf_players").update({ profile_id: profileId }).eq("fcf_id", fcfId).is("profile_id", null);
+  }
+}
+
+/**
+ * Els gols de les nostres jugadores en un partit: cada aparició d'aquest partit porta els seus gols, i una
+ * golejadora que no surti a l'alineació guardada hi consta com a jugadora del partit (sense saber si era titular).
+ */
+async function applyOurGoals(db: SupabaseClient, actaId: string, mine: { name: string; dorsal: string }[], pid: (name: string) => string, stamp: string): Promise<{ scorers: number; error?: string }> {
+  const count = new Map<string, { name: string; dorsal: string; goals: number }>();
+  for (const e of mine) {
+    const id = pid(e.name), c = count.get(id) ?? { name: e.name, dorsal: e.dorsal, goals: 0 };
+    c.goals++; count.set(id, c);
+  }
+  const ids = [...count.keys()];
+  if (ids.length) {
+    const { data: known } = await db.from("fcf_players").select("fcf_id").in("fcf_id", ids);
+    const have = new Set((known ?? []).map((r) => r.fcf_id as string));
+    const fresh = [...count].filter(([id]) => !have.has(id)).map(([id, c]) => ({ fcf_id: id, full_name: c.name, dorsal: c.dorsal || null, updated_at: stamp }));
+    if (fresh.length) {
+      const { error } = await db.from("fcf_players").insert(fresh);
+      if (error) return { scorers: 0, error: error.message };
+    }
+  }
+  const { data: apps } = await db.from("fcf_appearances").select("fcf_id, titular, dorsal").eq("acta_id", actaId);
+  const appOf = new Set((apps ?? []).map((r) => r.fcf_id as string));
+  const rows = [
+    ...(apps ?? []).map((r) => ({ acta_id: actaId, fcf_id: r.fcf_id as string, titular: !!r.titular, dorsal: r.dorsal as string | null, goals: count.get(r.fcf_id as string)?.goals ?? 0 })),
+    ...[...count].filter(([id]) => !appOf.has(id)).map(([id, c]) => ({ acta_id: actaId, fcf_id: id, titular: false, dorsal: c.dorsal || null, goals: c.goals })),
+  ];
+  if (rows.length) {
+    const { error } = await db.from("fcf_appearances").upsert(rows, { onConflict: "acta_id,fcf_id" });
+    if (error) return { scorers: 0, error: error.message };
+  }
+  return { scorers: count.size };
 }

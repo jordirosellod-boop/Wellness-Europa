@@ -19,6 +19,39 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCa
 const isName = (s: string) => /\p{L}{2,}/u.test(s) && !/^\d/.test(s);
 const SECTION = /^(TITULARS?|SUPLENTS?|RESERVES|BANQUETA|ENTRENADORS?|STAFF|TÈCNICS?|TECNICS?|COS TÈCNIC|DELEGATS?|ÀRBITRES?|ARBITRES?|TARGETES|CANVIS|GOLS|INCIDÈNCIES|OBSERVACIONS)$/i;
 
+const MINUTE = /^\((\d{1,3})\s*['’´]?\s*(?:\+\s*\d+\s*['’´]?)?\)/;
+type GoalEntry = { at: number; h: number; a: number; team: string; minute: number; dorsal: string; name: string; own: boolean; penalty: boolean };
+/** Les línies de gol: «0 - 1 / EQUIP / (7') / [9] / NOM». */
+function goalEntries(lines: string[]): GoalEntry[] {
+  const out: GoalEntry[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const sc = lines[i].match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
+    if (!sc) continue;
+    const team = lines[i + 1] ?? "", min = (lines[i + 2] ?? "").match(MINUTE);
+    if (!min || !isName(team)) continue;
+    let j = i + 3, dorsal = "";
+    if (/^\d{1,2}$/.test(lines[j] ?? "")) dorsal = lines[j++];
+    const name = isName(lines[j] ?? "") && !/^(\d{1,2})\s*-\s*(\d{1,2})$/.test(lines[j]) ? lines[j] : "";
+    const extra = lines.slice(i + 2, j + 2).join(" ");
+    out.push({ at: i, h: Number(sc[1]), a: Number(sc[2]), team, minute: Number(min[1]), dorsal, name, own: /PR[OÒ]PIA|\bPP\b/i.test(extra), penalty: /PENAL|\(P\)/i.test(extra) });
+  }
+  return out;
+}
+
+export type PastedGoalsOnly = {
+  kind: "goals";
+  goals: { minute: number; team: string; dorsal: string; name: string; h: number; a: number; own: boolean; penalty: boolean }[];
+  home_goals: number; away_goals: number; // el marcador de l'últim gol
+};
+/** Només la llista de gols d'una acta (sense capçalera ni alineacions). */
+export function parseGoalsText(raw: string): PastedGoalsOnly | null {
+  const lines = raw.replace(/\r/g, "").split("\n").map((l) => l.replace(/ /g, " ").trim()).filter(Boolean);
+  const g = goalEntries(lines).map(({ at: _at, ...e }) => e); // eslint-disable-line @typescript-eslint/no-unused-vars
+  if (!g.length) return null;
+  const last = g[g.length - 1];
+  return { kind: "goals", goals: g, home_goals: last.h, away_goals: last.a };
+}
+
 /** Llegeix el text d'una acta copiada de la FCF. Si no ho sembla, torna null. */
 export function parseActaText(raw: string): PastedActa | null {
   const lines = raw.replace(/\r/g, "").split("\n").map((l) => l.replace(/ /g, " ").trim()).filter(Boolean);
@@ -36,7 +69,7 @@ export function parseActaText(raw: string): PastedActa | null {
     const a = lines[i], dash = lines[i + 1], b = lines[i + 2];
     const one = a.match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
     if (/^\d{1,2}$/.test(a) && dash === "-" && /^\d{1,2}$/.test(b)) { hg = Number(a); ag = Number(b); scoreAt = i; break; }
-    if (one && i > 0 && isName(lines[i - 1]) && isName(lines[i + 1] ?? "") && !/^\(/.test(lines[i + 1])) { hg = Number(one[1]); ag = Number(one[2]); scoreAt = i; break; }
+    if (one && i > 0 && isName(lines[i - 1]) && isName(lines[i + 1] ?? "") && !/^\(/.test(lines[i + 1]) && !MINUTE.test(lines[i + 2] ?? "") && !SECTION.test(lines[i - 1])) { hg = Number(one[1]); ag = Number(one[2]); scoreAt = i; break; }
   }
   if (scoreAt > 0) {
     home = lines[scoreAt - 1];
@@ -61,19 +94,11 @@ export function parseActaText(raw: string): PastedActa | null {
   // Gols: «1 - 0 / EQUIP / (3') / 17 / NOM»
   const goals: PastedGoal[] = [];
   let ph = 0, pa = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const sc = lines[i].match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
-    if (!sc || i === scoreAt) continue;
-    const team = lines[i + 1] ?? "", min = (lines[i + 2] ?? "").match(/^\((\d{1,3})(?:\+\d+)?['’]?\)/);
-    if (!min || !sideOf(team)) continue;
-    let j = i + 3, dorsal = "";
-    if (/^\d{1,2}$/.test(lines[j] ?? "")) dorsal = lines[j++];
-    const name = isName(lines[j] ?? "") ? lines[j] : "";
-    const h = Number(sc[1]), a = Number(sc[2]);
-    const side: "home" | "away" = h > ph ? "home" : a > pa ? "away" : (sideOf(team) as "home" | "away");
-    ph = h; pa = a;
-    const extra = lines.slice(i + 2, j + 2).join(" ");
-    goals.push({ minute: Number(min[1]), team, dorsal, name, side, own: sideOf(team) !== side || /PR[OÒ]PIA|\bPP\b/i.test(extra), penalty: /PENAL|\(P\)/i.test(extra) });
+  for (const e of goalEntries(lines)) {
+    if (e.at === scoreAt || !sideOf(e.team)) continue;
+    const side: "home" | "away" = e.h > ph ? "home" : e.a > pa ? "away" : (sideOf(e.team) as "home" | "away");
+    ph = e.h; pa = e.a;
+    goals.push({ minute: e.minute, team: e.team, dorsal: e.dorsal, name: e.name, side, own: sideOf(e.team) !== side || e.own, penalty: e.penalty });
   }
 
   // Alineacions: després de «TITULARS» (i «SUPLENTS»), el nom de l'equip i «dorsal / nom / [minut] / [C]»
@@ -130,10 +155,15 @@ export function parseResultsText(raw: string): PastedResult[] {
   return out;
 }
 
-/** Què s'ha enganxat: una acta o la pestanya de resultats d'una jornada. */
-export function parseFcfText(raw: string): { kind: "acta"; acta: PastedActa } | { kind: "results"; results: PastedResult[] } | null {
+/** Què s'ha enganxat: una acta, només els gols d'una acta o la pestanya de resultats d'una jornada. */
+export function parseFcfText(raw: string): { kind: "acta"; acta: PastedActa } | { kind: "goals"; goals: PastedGoalsOnly } | { kind: "results"; results: PastedResult[] } | null {
   const isResults = /INFORMACI[ÓO] DEL CAMP/i.test(raw) && !/^\s*DATA\s*:/im.test(raw);
-  if (isResults) { const r = parseResultsText(raw); return r.length ? { kind: "results", results: r } : null; }
+  if (isResults) { const r = parseResultsText(raw); if (r.length) return { kind: "results", results: r }; }
+  // Sense capçalera de l'acta (data, estadi, alineacions): només s'han copiat els gols
+  const header = /^\s*(DATA|HORARI|ESTADI)\s*:/im.test(raw) || /^\s*TITULARS?\s*$/im.test(raw);
+  const g = parseGoalsText(raw);
+  if (!header && g) return { kind: "goals", goals: g };
   const a = parseActaText(raw);
-  return a ? { kind: "acta", acta: a } : null;
+  if (a) return { kind: "acta", acta: a };
+  return g ? { kind: "goals", goals: g } : null;
 }

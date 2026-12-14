@@ -241,7 +241,8 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
 
 type Preview =
   | { kind: "acta"; jornada: number; home: string; away: string; date: string | null; time: string | null; home_goals: number | null; away_goals: number | null; finished: boolean; goals: number; players: number; ours: boolean }
-  | { kind: "results"; jornades: number[]; matched: number; skipped: number; closed: number; ours: string | null };
+  | { kind: "results"; jornades: number[]; matched: number; skipped: number; closed: number; ours: string | null }
+  | { kind: "goals"; jornada: number; home: string; away: string; home_goals: number; away_goals: number; goals: number; ours: boolean; scorers: string[] };
 
 /** Staff: enganxar l'acta copiada de la web de la FCF (resultat, data i hora reals, gols i alineacions). */
 function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
@@ -262,6 +263,8 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
       const p = j.preview as Preview;
       setMsg({ ok: true, text: p.kind === "results"
         ? `Desat ✓ Jornada ${p.jornades.join(", ")}: ${p.matched} partits (${p.closed} amb resultat). Enganxa la següent jornada quan vulguis.`
+        : p.kind === "goals"
+        ? `Desat ✓ J${p.jornada}: ${p.goals} gol${p.goals === 1 ? "" : "s"} del ${p.home} ${p.home_goals}–${p.away_goals} ${p.away}${j.players ? ` · ${j.players} golejador${j.players === 1 ? "a" : "es"} nostres` : ""}.`
         : `Desat ✓ J${p.jornada}: ${p.home} ${p.home_goals ?? ""}–${p.away_goals ?? ""} ${p.away}${j.players ? ` · ${j.players} jugadores nostres` : ""}. Enganxa la següent acta quan vulguis.` });
       setText(""); setPrev(null);
       await onSaved();
@@ -278,14 +281,21 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
       <div className="row between"><h2 style={{ margin: 0 }}>📋 Enganxar de la FCF</h2><button className="btn small secondary" onClick={() => setOpen(false)}>Tancar</button></div>
       <p className="muted small" style={{ margin: 0 }}>
         A la web de la FCF, selecciona tota la pàgina, copia-la i enganxa-la aquí. Serveix:
-        la pestanya <b>Resultats</b> d’una jornada (data, hora i resultat de tots els partits del grup) o
-        l&apos;<b>acta</b> d’un partit (a més, gols i alineacions).
+        la pestanya <b>Resultats</b> d’una jornada (data, hora i resultat de tots els partits del grup),
+        l&apos;<b>acta</b> d’un partit (a més, gols i alineacions) o <b>només els gols</b> de l’acta.
       </p>
       <textarea value={text} onChange={(e) => { setText(e.target.value); setPrev(null); }} rows={7} placeholder="TEMPORADA : 2026 / 27&#10;DATA: …" disabled={busy} />
       {prev?.kind === "acta" && (
         <div className="fcf-paste-prev">
           <b>Acta · J{prev.jornada} · {prev.home} {prev.home_goals ?? "–"} – {prev.away_goals ?? "–"} {prev.away}</b>
           <span className="muted small">{prev.date ? prev.date.split("-").reverse().join("/") : "sense data"}{prev.time ? ` · ${prev.time} h` : ""} · {prev.finished ? "acabat" : "pendent"} · {prev.goals} gols · {prev.players} jugadores a l’alineació</span>
+        </div>
+      )}
+      {prev?.kind === "goals" && (
+        <div className="fcf-paste-prev">
+          <b>Gols · J{prev.jornada} · {prev.home} {prev.home_goals} – {prev.away_goals} {prev.away}</b>
+          <span className="small">{prev.scorers.join(" · ")}</span>
+          {prev.ours && <span className="muted small">Per saber les titulars i qui ha jugat, enganxa també l’acta sencera quan vulguis.</span>}
         </div>
       )}
       {prev?.kind === "results" && (
