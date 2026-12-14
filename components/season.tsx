@@ -121,8 +121,8 @@ export function XmasSnow() {
       return c;
     };
     const LAYERS = [
-      { r: [0.7, 1.4], soft: 0.8, v: [14, 26], a: [0.35, 0.55], share: 0.5 },
-      { r: [1.5, 2.6], soft: 1.4, v: [28, 46], a: [0.6, 0.85], share: 0.35 },
+      { r: [0.7, 1.4], soft: 0.8, v: [14, 26], a: [0.35, 0.55], share: 0.47 },
+      { r: [1.5, 2.6], soft: 1.4, v: [28, 46], a: [0.6, 0.85], share: 0.33 },
       { r: [3, 4.8], soft: 3.2, v: [52, 78], a: [0.75, 0.95], share: 0.15 },
     ];
     type Flake = { x: number; y: number; r: number; v: number; a: number; ph: number; sw: number; amp: number; L: number; img: HTMLCanvasElement };
@@ -147,7 +147,7 @@ export function XmasSnow() {
       W = window.innerWidth; H = window.innerHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cv.style.width = `${W}px`; cv.style.height = `${H}px`;
-      const n = Math.min(220, Math.round((W * H) / 4500));
+      const n = Math.min(450, Math.round((W * H) / 2000));
       while (flakes.length < n) flakes.push(make(false));
       flakes.length = n;
     };
