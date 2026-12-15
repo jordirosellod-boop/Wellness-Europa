@@ -245,7 +245,7 @@ alter table public.team_settings add column if not exists xmas_message text;
 alter table public.team_settings drop constraint if exists team_settings_xmas_message_len;
 alter table public.team_settings add constraint team_settings_xmas_message_len check (char_length(xmas_message) <= 600);
 
--- AMIC INVISIBLE: el staff fa el sorteig i cada jugadora només veu a qui fa el regal.
+-- ENEMIC INVISIBLE (amic invisible): el staff fa el sorteig i cadascú (jugadores i staff) només veu a qui fa el regal.
 -- Ningú més (ni el staff) pot llegir les parelles: la taula no té cap política i només s'hi arriba amb les funcions.
 create table if not exists public.secret_santa (
   giver_id    uuid primary key references public.profiles(id) on delete cascade,
@@ -256,6 +256,10 @@ alter table public.team_settings add column if not exists santa_note text;
 alter table public.team_settings drop constraint if exists team_settings_santa_note_len;
 alter table public.team_settings add constraint team_settings_santa_note_len check (char_length(santa_note) <= 200);
 alter table public.team_settings add column if not exists santa_drawn_at timestamptz;
+-- Qui NO entra al sorteig (el staff ho tria a l'app; per defecte hi entren tots, jugadores i staff).
+create table if not exists public.secret_santa_out (
+  profile_id uuid primary key references public.profiles(id) on delete cascade
+);
 
 -- LLIGA INTERNA: cada mes és una lliga nova (els punts compten només aquell mes).
 -- "prev_rank" és la posició al final del dia anterior, per mostrar qui puja i qui baixa.
@@ -1487,36 +1491,41 @@ begin
   insert into public.team_answers (question_id, body, score) values (p_question, p_body, p_score);
 end $$;
 
--- Amic invisible: sorteig (només staff). Totes les jugadores en una sola cadena a l'atzar: ningú es toca a si mateixa.
+-- Enemic invisible: sorteig (només staff). Hi entren jugadores i staff, menys els que el staff ha tret.
+-- Tots en una sola cadena a l'atzar: ningú es toca a si mateix.
 create or replace function public.secret_santa_draw()
 returns integer language plpgsql security definer set search_path = '' as $$
 declare n integer;
 begin
   if not public.is_coach() then raise exception 'Només el staff pot fer el sorteig'; end if;
-  select count(*) into n from public.profiles where role = 'player';
-  if n < 3 then raise exception 'Calen com a mínim 3 jugadores per fer el sorteig'; end if;
+  select count(*) into n from public.profiles p
+  where p.role in ('player', 'coach') and not exists (select 1 from public.secret_santa_out o where o.profile_id = p.id);
+  if n < 3 then raise exception 'Calen com a mínim 3 persones per fer el sorteig'; end if;
   delete from public.secret_santa where true;
-  with p as (select id, row_number() over (order by random()) as rn from public.profiles where role = 'player')
+  with p as (
+    select id, row_number() over (order by random()) as rn from public.profiles x
+    where x.role in ('player', 'coach') and not exists (select 1 from public.secret_santa_out o where o.profile_id = x.id)
+  )
   insert into public.secret_santa (giver_id, receiver_id)
   select a.id, b.id from p a join p b on b.rn = a.rn % n + 1;
   update public.team_settings set santa_drawn_at = now(), updated_at = now() where id;
   return n;
 end $$;
 
--- Amic invisible: el staff veu quantes jugadores hi ha al sorteig (mai qui toca a qui).
+-- Enemic invisible: el staff veu quantes persones hi ha al sorteig (mai qui toca a qui).
 create or replace function public.secret_santa_count()
 returns integer language sql stable security definer set search_path = '' as $$
   select case when public.is_coach() then (select count(*)::integer from public.secret_santa) end;
 $$;
 
--- Amic invisible: el nom de la jugadora a qui fa el regal la jugadora que pregunta (només ella mateixa).
+-- Enemic invisible: el nom de la persona a qui fa el regal qui pregunta (només el seu).
 create or replace function public.secret_santa_mine()
 returns text language sql stable security definer set search_path = '' as $$
   select p.display_name from public.secret_santa s join public.profiles p on p.id = s.receiver_id
-  where s.giver_id = auth.uid() and public.is_player();
+  where s.giver_id = auth.uid();
 $$;
 
--- Amic invisible: esborrar el sorteig (només staff).
+-- Enemic invisible: esborrar el sorteig (només staff).
 create or replace function public.secret_santa_clear()
 returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -1957,6 +1966,7 @@ alter table public.fcf_league_actas   enable row level security;
 alter table public.scouting_targets   enable row level security;
 alter table public.corrections        enable row level security;
 alter table public.secret_santa       enable row level security;
+alter table public.secret_santa_out   enable row level security;
 
 -- Permisos mínims, explícits (funciona tant si Supabase exposa les taules
 -- automàticament com si no). Els visitants sense sessió iniciada no poden tocar res.
@@ -1968,7 +1978,7 @@ revoke all on public.profiles, public.player_links, public.sessions, public.well
   public.injuries, public.rehab_entries, public.player_positions, public.player_nicknames, public.staff_greetings, public.absence_notices, public.task_library, public.player_photos, public.calendar_tokens, public.google_drive_links, public.oauth_states, public.rival_ref_actas, public.match_minutes, public.training_plans,
   public.analysis_matches, public.analysis_events, public.analysis_buttons, public.rival_scouting, public.corrections, public.tactic_boards,
   public.weekly_plans, public.published_trainings, public.bib_settings, public.bib_overrides, public.bib_numbers, public.team_crests, public.meeting_rounds, public.meeting_slots, public.fcf_cache, public.push_log, public.duty_groups, public.duty_settings,
-  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks, public.secret_santa from anon, authenticated;
+  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks, public.secret_santa, public.secret_santa_out from anon, authenticated;
 grant select                         on public.profiles, public.player_links to authenticated;
 grant select, insert, update, delete on public.sessions                      to authenticated;
 grant select, insert, update         on public.wellness, public.rpe          to authenticated;
@@ -2033,7 +2043,8 @@ grant execute on function public.has_meeting_in(uuid), public.meeting_round_publ
 revoke all on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() from public, anon;
 revoke all on function public.secret_santa_draw(), public.secret_santa_count(), public.secret_santa_mine(), public.secret_santa_clear() from public, anon;
 grant execute on function public.secret_santa_draw(), public.secret_santa_count(), public.secret_santa_mine(), public.secret_santa_clear() to authenticated, service_role;
-grant all on public.secret_santa to service_role;
+grant all on public.secret_santa, public.secret_santa_out to service_role;
+grant select, insert, delete on public.secret_santa_out to authenticated;
 revoke all on function public.team_answer(uuid, text, smallint) from public, anon;
 grant execute on function public.team_answer(uuid, text, smallint) to authenticated, service_role;
 grant execute on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() to authenticated, service_role;
@@ -2382,6 +2393,10 @@ drop policy if exists task_library_owner on public.task_library;
 create policy task_library_owner on public.task_library for all to authenticated
   using (owner_id = (select auth.uid()) and (select public.is_owner()))
   with check (owner_id = (select auth.uid()) and (select public.is_owner()));
+
+drop policy if exists secret_santa_out_staff on public.secret_santa_out;
+create policy secret_santa_out_staff on public.secret_santa_out for all to authenticated
+  using ((select public.is_coach())) with check ((select public.is_coach()));
 
 drop policy if exists team_settings_read on public.team_settings;
 create policy team_settings_read on public.team_settings for select to authenticated

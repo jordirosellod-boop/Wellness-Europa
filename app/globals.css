@@ -4293,3 +4293,12 @@ button.season-label:active { transform: scale(.96); }
 .pcard-team { position: relative; z-index: 4; }
 .pcard-hat { position: absolute; width: 34px; height: 27px; top: -15px; left: 50%; margin-left: -12px; transform: rotate(14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .px-flakes, .sc-gift { animation: none; } .px-flakes { display: none; } }
+.santa-who { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0 0 10px; padding: 9px 12px; border: 1px solid var(--vora); border-radius: 10px; background: #fff; font: inherit; color: var(--text); cursor: pointer; }
+.santa-people { list-style: none; margin: 0 0 12px; padding: 4px; max-height: 260px; overflow: auto; border: 1px solid var(--vora); border-radius: 10px; columns: 2 160px; column-gap: 8px; }
+.santa-people li { break-inside: avoid; }
+.santa-people label { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; padding: 6px 6px; margin: 0; font-weight: 500; border-radius: 8px; cursor: pointer; }
+.santa-people label:hover { background: var(--blau-clar); }
+.santa-people input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--blau); }
+.santa-people label:has(input:not(:checked)) span { text-decoration: line-through; opacity: .55; }
+.santa-people small { margin-left: auto; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--or); }
+.santa-card { background: radial-gradient(120% 80% at 0% 0%, #3a2470, #1d1142 60%, #0d0826); box-shadow: 0 12px 26px rgba(13, 8, 38, .4); }

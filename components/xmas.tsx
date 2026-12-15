@@ -234,7 +234,7 @@ export function NewYear({ today }: { today: string }) {
   );
 }
 
-/* ===================================================================== AMIC INVISIBLE */
+/* ===================================================================== ENEMIC INVISIBLE (amic invisible) */
 
 type SantaInfo = { note: string; drawnAt: string | null };
 async function fetchSanta(): Promise<SantaInfo> {
@@ -244,19 +244,38 @@ async function fetchSanta(): Promise<SantaInfo> {
 }
 const fmtDrawn = (iso: string) => new Intl.DateTimeFormat("ca-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
-/** Staff: normes (pressupost, dia de l'intercanvi) i sorteig. El staff mai veu qui toca a qui. */
+type Person = { id: string; role: "coach" | "player"; display_name: string };
+
+/** Staff: qui hi entra, normes (pressupost, dia de l'intercanvi) i sorteig. El staff mai veu qui toca a qui. */
 export function SantaAdmin({ today }: { today: string }) {
   const [info, setInfo] = useState<SantaInfo | null>(null);
   const [count, setCount] = useState<number | null>(null);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [out, setOut] = useState<Set<string>>(new Set());
+  const [showPeople, setShowPeople] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
     if (!isXmas(today)) return;
+    const sb = supabase();
     fetchSanta().then((x) => { setInfo(x); setNote(x.note); }, () => setInfo(null));
-    supabase().rpc("secret_santa_count").then(({ data }) => setCount((data as number | null) ?? 0));
+    sb.rpc("secret_santa_count").then(({ data }) => setCount((data as number | null) ?? 0));
+    sb.from("profiles").select("id, role, display_name").in("role", ["coach", "player"]).order("role").order("display_name").then(({ data }) => setPeople((data as Person[] | null) ?? []));
+    sb.from("secret_santa_out").select("profile_id").then(({ data }) => setOut(new Set(((data as { profile_id: string }[] | null) ?? []).map((r) => r.profile_id))));
   }, [today]);
   if (!isXmas(today) || !info) return null;
+  const inCount = people.filter((p) => !out.has(p.id)).length;
+  async function toggle(id: string) {
+    const sb = supabase();
+    const was = out.has(id);
+    const next = new Set(out);
+    if (was) next.delete(id); else next.add(id);
+    setOut(next);
+    const { error } = was ? await sb.from("secret_santa_out").delete().eq("profile_id", id) : await sb.from("secret_santa_out").insert({ profile_id: id });
+    if (error) { setOut(out); setMsg({ ok: false, text: friendlyError(error.message) }); }
+    else if (info?.drawnAt) setMsg({ ok: true, text: "Canvi desat. Perquè compti, torna a fer el sorteig." });
+  }
   async function saveNote() {
     setBusy(true); setMsg(null);
     const body = note.trim().slice(0, 200);
@@ -264,31 +283,48 @@ export function SantaAdmin({ today }: { today: string }) {
     setBusy(false);
     if (error) return setMsg({ ok: false, text: friendlyError(error.message) });
     setInfo((i) => i && { ...i, note: body });
-    setMsg({ ok: true, text: "Normes desades. Les jugadores les veuen amb el seu amic invisible." });
+    setMsg({ ok: true, text: "Normes desades. Tothom les veu amb el seu enemic invisible." });
   }
   async function draw() {
-    if (info?.drawnAt && !window.confirm("Ja s’ha fet el sorteig. Si el tornes a fer, a TOTES les jugadores els canviarà a qui fan el regal. Segur?")) return;
+    if (info?.drawnAt && !window.confirm("Ja s’ha fet el sorteig. Si el tornes a fer, a TOTHOM li canviarà a qui fa el regal. Segur?")) return;
     setBusy(true); setMsg(null);
     const { data, error } = await supabase().rpc("secret_santa_draw");
     setBusy(false);
     if (error) return setMsg({ ok: false, text: friendlyError(error.message) });
     setCount(data as number);
     setInfo((i) => i && { ...i, drawnAt: new Date().toISOString() });
-    setMsg({ ok: true, text: `Sorteig fet amb ${data} jugadores! 🎁 Cadascuna ja ho pot descobrir a l’inici de l’app.` });
+    setMsg({ ok: true, text: `Sorteig fet amb ${data} persones! 😈 Cadascú ja ho pot descobrir a l’inici de l’app (tu també).` });
   }
   return (
     <section className="card santa-admin">
-      <h2>🎁 Amic invisible</h2>
+      <h2>😈 Enemic invisible</h2>
       <p className="muted" style={{ margin: "0 0 8px" }}>
-        L’app fa el sorteig entre totes les jugadores. Cadascuna només veu a qui fa el regal: <b>ningú més ho sap, ni el staff</b>.
+        L’app fa el sorteig entre les jugadores i el staff. Cadascú només veu a qui fa el regal: <b>ningú més ho sap, ni el staff</b>.
       </p>
+      <button type="button" className="santa-who" aria-expanded={showPeople} onClick={() => setShowPeople((v) => !v)}>
+        <span>👥 Hi entren <b>{inCount}</b> de {people.length}{out.size ? ` · ${out.size} fora` : ""}</span>
+        <span aria-hidden="true">{showPeople ? "▴" : "▾"}</span>
+      </button>
+      {showPeople && (
+        <ul className="santa-people">
+          {people.map((p) => (
+            <li key={p.id}>
+              <label>
+                <input type="checkbox" checked={!out.has(p.id)} onChange={() => toggle(p.id)} />
+                <span>{p.display_name}</span>
+                {p.role === "coach" && <small>staff</small>}
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
       <label className="santa-label" htmlFor="santa-note">Normes (pressupost, dia de l’intercanvi…)</label>
       <div className="row" style={{ gap: 8 }}>
         <input id="santa-note" maxLength={200} value={note} placeholder="Ex.: Màxim 10 €. Ens els donem el dimarts 22 després de l’entreno." onChange={(e) => setNote(e.target.value)} />
         <button type="button" className="btn ghost" disabled={busy || note.trim() === info.note} onClick={saveNote}>Desar</button>
       </div>
       <div className="santa-state">
-        {info.drawnAt ? <span>✅ Sorteig fet el {fmtDrawn(info.drawnAt)}{count ? ` · ${count} jugadores` : ""}</span> : <span>Encara no s’ha fet el sorteig.</span>}
+        {info.drawnAt ? <span>✅ Sorteig fet el {fmtDrawn(info.drawnAt)}{count ? ` · ${count} persones` : ""}</span> : <span>Encara no s’ha fet el sorteig.</span>}
         <button type="button" className={`btn${info.drawnAt ? " ghost" : ""}`} disabled={busy} onClick={draw}>{busy ? "Sortejant…" : info.drawnAt ? "Tornar a sortejar" : "🎲 Fer el sorteig"}</button>
       </div>
       {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</p>}
@@ -296,7 +332,7 @@ export function SantaAdmin({ today }: { today: string }) {
   );
 }
 
-/** Jugadora: «rasca i descobreix» a qui fa el regal. Després, el nom queda amagat i es veu uns segons tocant «Mostrar». */
+/** Jugadores i staff: «rasca i descobreix» a qui fa el regal. Després, el nom queda amagat i es veu uns segons tocant «Mostrar». */
 export function SantaCard({ today }: { today: string }) {
   const [info, setInfo] = useState<SantaInfo | null>(null);
   const [who, setWho] = useState<string | null>(null);
@@ -367,9 +403,9 @@ export function SantaCard({ today }: { today: string }) {
     <section className="santa-card">
       <span className="sc-ribbon" aria-hidden="true" />
       <div className="sc-head">
-        <span className="sc-gift" aria-hidden="true">🎁</span>
+        <span className="sc-gift" aria-hidden="true">😈</span>
         <div>
-          <b>Amic invisible</b>
+          <b>Enemic invisible</b>
           <small>{scratched ? "És secret: no ho diguis a ningú! 🤫" : "Descobreix a qui fas el regal"}</small>
         </div>
       </div>
