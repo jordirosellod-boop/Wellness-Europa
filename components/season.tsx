@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Confetti } from "@/components/matchday";
-import { NewYear } from "@/components/xmas";
+import { NewYear, blizzard } from "@/components/xmas";
 
 type Season = { key: string; label: string; fx: "snow" | "petals" | "leaves" | "confetti" };
 
@@ -39,7 +39,7 @@ function xmasLabel(md: string): string {
 
 /** Garlanda de llums: cable que penja, bombetes de vidre amb casquet i llum que parpelleja a ritmes diferents. */
 const BULBS = ["#ff3b3b", "#ffc93c", "#27d88a", "#3fb6ff", "#ff7ad9"];
-function Lights() {
+export function Lights() {
   const n = 18;
   return (
     <span className="xmas-lights" aria-hidden="true">
@@ -85,7 +85,11 @@ export function SeasonFx({ today }: { today: string }) {
           {Array.from({ length: n }, (_, i) => <i key={i} />)}
         </span>
       )}
-      <span className={`season-label${xmas ? " xmas" : ""}`}>{s.label}</span>
+      {xmas ? (
+        <button type="button" className="season-label xmas" onClick={blizzard} title="Toca’m!">{s.label}</button>
+      ) : (
+        <span className="season-label">{s.label}</span>
+      )}
       <NewYear today={today} />
     </>
   );
@@ -155,17 +159,33 @@ export function XmasSnow() {
     };
     size();
     window.addEventListener("resize", size);
-    let raf = 0, last = performance.now(), t = 0;
+    let raf = 0, last = performance.now(), t = 0, storm = 0, base = flakes.length;
+    // Nevada forta: el doble i mig de flocs, més ràpids i amb ventada, durant uns 6 segons
+    const onStorm = () => {
+      storm = 6;
+      base = flakes.length;
+      const extra = Math.min(400, Math.round(base * 1.6));
+      for (let i = 0; i < extra; i++) { const f = make(true); f.y = rnd(-H, -10); flakes.push(f); }
+    };
+    window.addEventListener("xmas-blizzard", onStorm);
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+      storm = Math.max(0, storm - dt);
+      const k = Math.min(1, storm / 2); // força de la ventada (s'apaga els últims 2 segons)
       // Vent suau que va canviant (dues ones lentes), més fort als flocs de prop
-      const wind = Math.sin(t * 0.13) * 14 + Math.sin(t * 0.047 + 1.7) * 10;
+      const wind = Math.sin(t * 0.13) * 14 + Math.sin(t * 0.047 + 1.7) * 10 + k * 120;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      for (const f of flakes) {
-        f.y += f.v * dt;
+      for (let i = flakes.length - 1; i >= 0; i--) {
+        const f = flakes[i];
+        f.y += f.v * (1 + k * 1.4) * dt;
         f.x += (wind * (0.4 + f.L * 0.35) + Math.cos(t * f.sw + f.ph) * f.amp * 0.6) * dt;
-        if (f.y > H + 12 || f.x < -40 || f.x > W + 40) Object.assign(f, make(true));
+        if (f.y > H + 12 || f.x < -40 || f.x > W + 40) {
+          // Acabada la nevada, els flocs de més desapareixen quan surten de la pantalla
+          if (!storm && flakes.length > base) { flakes.splice(i, 1); continue; }
+          Object.assign(f, make(true));
+          if (k > 0) f.x = rnd(-W * 0.5, W);
+        }
         const s = f.img.width / dpr;
         ctx.globalAlpha = f.a;
         ctx.drawImage(f.img, (f.x - s / 2) * dpr, (f.y - s / 2) * dpr);
@@ -175,7 +195,7 @@ export function XmasSnow() {
     const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     document.addEventListener("visibilitychange", vis);
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); document.removeEventListener("visibilitychange", vis); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); window.removeEventListener("xmas-blizzard", onStorm); document.removeEventListener("visibilitychange", vis); };
   }, [on]);
   if (!on) return null;
   return <canvas ref={ref} className="xmas-snow" aria-hidden="true" />;

@@ -4239,3 +4239,57 @@ html[data-xmas] .topbar::after, html[data-xmas] .side-nav::after { bottom: -1px;
 @keyframes cs-star { from { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(.3); } 30% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1); } }
 .saved-burst.xmas svg circle { stroke: #d4af37; }
 @media (prefers-reduced-motion: reduce) { .xmas-envelope { animation: none; } .cs-stars { display: none; } }
+
+/* Etiqueta de Nadal: és un botó (toca-la i neva fort) */
+button.season-label { border: 1px solid rgba(255,255,255,.35); color: #fff; font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
+button.season-label:active { transform: scale(.96); }
+
+/* Amic invisible: staff */
+.santa-admin h2 { margin: 0 0 4px; }
+.santa-label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 4px; }
+.santa-admin input { flex: 1; min-width: 0; font: inherit; border: 1px solid var(--vora); border-radius: 10px; padding: 9px 10px; }
+.santa-state { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--vora); font-weight: 600; }
+
+/* Amic invisible: jugadora (rasca i descobreix) */
+.santa-card {
+  position: relative; overflow: hidden; margin: 0 0 14px; padding: 16px; border-radius: 16px; color: #fff;
+  background: radial-gradient(120% 80% at 0% 0%, #2a8a5a, #0d4a32 60%, #072a1d); box-shadow: 0 12px 26px rgba(7, 42, 29, .35);
+  animation: card-in .45s var(--ease) both;
+}
+.sc-ribbon { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(78% - 9px), #c8102e calc(78% - 9px), #e0353f 78%, #c8102e calc(78% + 9px), transparent calc(78% + 9px)); opacity: .9; }
+.sc-head { position: relative; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sc-gift { font-size: 2rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); animation: sc-bob 2.4s ease-in-out infinite; }
+@keyframes sc-bob { 50% { transform: translateY(-3px) rotate(-6deg); } }
+.sc-head b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.35rem; letter-spacing: .4px; text-transform: uppercase; }
+.sc-head small { opacity: .85; }
+.sc-ticket { position: relative; user-select: none; -webkit-user-select: none; display: grid; place-items: center; gap: 2px; min-height: 92px; padding: 12px; border-radius: 12px;
+  background: #fffaf0; color: #3b2a14; box-shadow: inset 0 0 0 2px #d4af37, 0 6px 14px rgba(0,0,0,.25); }
+.sc-to { font-size: .82rem; color: #8a6d3b; }
+.sc-name { font-family: var(--display); font-weight: 400; font-size: 1.9rem; letter-spacing: .5px; text-transform: uppercase; color: #8a1220; text-align: center; line-height: 1.1; }
+.sc-name.hidden { letter-spacing: 6px; color: #c9b48a; }
+.sc-ticket.done .sc-name:not(.hidden) { animation: pop-in .4s var(--ease-back) both; }
+.sc-scratch { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; touch-action: none; cursor: grab; }
+.santa-card .linkbtn { position: relative; color: #fff; margin-top: 8px; }
+.sc-note { position: relative; margin: 10px 0 0; font-size: .9rem; background: rgba(255,255,255,.12); padding: 8px 10px; border-radius: 10px; }
+
+/* Cromo de Nadal: llums a dalt, neu que cau i neu acumulada a baix, barret a l'escut */
+.pcard.xmas { box-shadow: 0 22px 44px rgba(1,20,70,.4), inset 0 0 0 3px #f1d27a, inset 0 0 0 7px rgba(200, 16, 46, .35); }
+.pcard-xmas { position: absolute !important; inset: 0; pointer-events: none; z-index: 3; }
+.pcard-xmas .xmas-lights { top: 2px; right: 72px; }
+.px-drift { position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C 30 4, 50 6, 75 11 S 120 4, 150 9 S 200 15, 230 8 S 280 6, 300 10 V22 H0 Z' fill='%23fff'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 -2px 3px rgba(0,0,0,.25)); }
+.px-flakes i { position: absolute; top: -8px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .85; box-shadow: 0 0 4px rgba(255,255,255,.9); animation: px-fall 5s linear infinite; }
+.px-flakes i:nth-child(odd) { width: 3px; height: 3px; opacity: .6; animation-duration: 7s; }
+@keyframes px-fall { from { transform: translate(0, 0); } to { transform: translate(14px, 420px); } }
+.px-flakes i:nth-child(1) { left: 6%; animation-delay: -.5s; } .px-flakes i:nth-child(2) { left: 14%; animation-delay: -3.1s; }
+.px-flakes i:nth-child(3) { left: 22%; animation-delay: -1.7s; } .px-flakes i:nth-child(4) { left: 30%; animation-delay: -4.2s; }
+.px-flakes i:nth-child(5) { left: 38%; animation-delay: -2.4s; } .px-flakes i:nth-child(6) { left: 46%; animation-delay: -.9s; }
+.px-flakes i:nth-child(7) { left: 54%; animation-delay: -5.6s; } .px-flakes i:nth-child(8) { left: 62%; animation-delay: -3.7s; }
+.px-flakes i:nth-child(9) { left: 70%; animation-delay: -1.2s; } .px-flakes i:nth-child(10) { left: 78%; animation-delay: -4.8s; }
+.px-flakes i:nth-child(11) { left: 85%; animation-delay: -2.9s; } .px-flakes i:nth-child(12) { left: 91%; animation-delay: -.3s; }
+.px-flakes i:nth-child(13) { left: 10%; animation-delay: -6.1s; } .px-flakes i:nth-child(14) { left: 58%; animation-delay: -6.6s; }
+.pcard-team { position: relative; z-index: 4; }
+.pcard-hat { position: absolute; width: 34px; height: 27px; top: -15px; left: 50%; margin-left: -12px; transform: rotate(14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .px-flakes, .sc-gift { animation: none; } .px-flakes { display: none; } }

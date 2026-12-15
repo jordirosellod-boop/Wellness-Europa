@@ -233,3 +233,178 @@ export function NewYear({ today }: { today: string }) {
     </>
   );
 }
+
+/* ===================================================================== AMIC INVISIBLE */
+
+type SantaInfo = { note: string; drawnAt: string | null };
+async function fetchSanta(): Promise<SantaInfo> {
+  const { data, error } = await supabase().from("team_settings").select("santa_note, santa_drawn_at").maybeSingle();
+  if (error) throw new Error(error.message);
+  return { note: (data?.santa_note as string | null) ?? "", drawnAt: (data?.santa_drawn_at as string | null) ?? null };
+}
+const fmtDrawn = (iso: string) => new Intl.DateTimeFormat("ca-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+/** Staff: normes (pressupost, dia de l'intercanvi) i sorteig. El staff mai veu qui toca a qui. */
+export function SantaAdmin({ today }: { today: string }) {
+  const [info, setInfo] = useState<SantaInfo | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    if (!isXmas(today)) return;
+    fetchSanta().then((x) => { setInfo(x); setNote(x.note); }, () => setInfo(null));
+    supabase().rpc("secret_santa_count").then(({ data }) => setCount((data as number | null) ?? 0));
+  }, [today]);
+  if (!isXmas(today) || !info) return null;
+  async function saveNote() {
+    setBusy(true); setMsg(null);
+    const body = note.trim().slice(0, 200);
+    const { error } = await supabase().from("team_settings").update({ santa_note: body || null, updated_at: new Date().toISOString() }).eq("id", true);
+    setBusy(false);
+    if (error) return setMsg({ ok: false, text: friendlyError(error.message) });
+    setInfo((i) => i && { ...i, note: body });
+    setMsg({ ok: true, text: "Normes desades. Les jugadores les veuen amb el seu amic invisible." });
+  }
+  async function draw() {
+    if (info?.drawnAt && !window.confirm("Ja s’ha fet el sorteig. Si el tornes a fer, a TOTES les jugadores els canviarà a qui fan el regal. Segur?")) return;
+    setBusy(true); setMsg(null);
+    const { data, error } = await supabase().rpc("secret_santa_draw");
+    setBusy(false);
+    if (error) return setMsg({ ok: false, text: friendlyError(error.message) });
+    setCount(data as number);
+    setInfo((i) => i && { ...i, drawnAt: new Date().toISOString() });
+    setMsg({ ok: true, text: `Sorteig fet amb ${data} jugadores! 🎁 Cadascuna ja ho pot descobrir a l’inici de l’app.` });
+  }
+  return (
+    <section className="card santa-admin">
+      <h2>🎁 Amic invisible</h2>
+      <p className="muted" style={{ margin: "0 0 8px" }}>
+        L’app fa el sorteig entre totes les jugadores. Cadascuna només veu a qui fa el regal: <b>ningú més ho sap, ni el staff</b>.
+      </p>
+      <label className="santa-label" htmlFor="santa-note">Normes (pressupost, dia de l’intercanvi…)</label>
+      <div className="row" style={{ gap: 8 }}>
+        <input id="santa-note" maxLength={200} value={note} placeholder="Ex.: Màxim 10 €. Ens els donem el dimarts 22 després de l’entreno." onChange={(e) => setNote(e.target.value)} />
+        <button type="button" className="btn ghost" disabled={busy || note.trim() === info.note} onClick={saveNote}>Desar</button>
+      </div>
+      <div className="santa-state">
+        {info.drawnAt ? <span>✅ Sorteig fet el {fmtDrawn(info.drawnAt)}{count ? ` · ${count} jugadores` : ""}</span> : <span>Encara no s’ha fet el sorteig.</span>}
+        <button type="button" className={`btn${info.drawnAt ? " ghost" : ""}`} disabled={busy} onClick={draw}>{busy ? "Sortejant…" : info.drawnAt ? "Tornar a sortejar" : "🎲 Fer el sorteig"}</button>
+      </div>
+      {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</p>}
+    </section>
+  );
+}
+
+/** Jugadora: «rasca i descobreix» a qui fa el regal. Després, el nom queda amagat i es veu uns segons tocant «Mostrar». */
+export function SantaCard({ today }: { today: string }) {
+  const [info, setInfo] = useState<SantaInfo | null>(null);
+  const [who, setWho] = useState<string | null>(null);
+  const [scratched, setScratched] = useState(false);
+  const [peek, setPeek] = useState(false);
+  const cv = useRef<HTMLCanvasElement>(null);
+  const key = info?.drawnAt ? `santa:${info.drawnAt}` : "";
+  useEffect(() => {
+    if (!isXmas(today)) return;
+    fetchSanta().then(async (x) => {
+      if (!x.drawnAt) return;
+      const { data } = await supabase().rpc("secret_santa_mine");
+      if (!data) return;
+      setWho(data as string);
+      setInfo(x);
+      try { if (localStorage.getItem(`santa:${x.drawnAt}`)) setScratched(true); } catch { /* res */ }
+    }, () => {});
+  }, [today]);
+  // Capa daurada per rascar
+  useEffect(() => {
+    const c = cv.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx || scratched || !who) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = c.getBoundingClientRect();
+    c.width = r.width * dpr; c.height = r.height * dpr; ctx.scale(dpr, dpr);
+    const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, "#b8892a"); g.addColorStop(.35, "#f6dc8a"); g.addColorStop(.55, "#d4a640"); g.addColorStop(.8, "#f1d27a"); g.addColorStop(1, "#a97b22");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+    for (let i = 0; i < 260; i++) { ctx.fillStyle = `rgba(255,255,255,${Math.random() * .25})`; ctx.fillRect(Math.random() * r.width, Math.random() * r.height, 1.5, 1.5); }
+    ctx.fillStyle = "rgba(80,50,5,.75)"; ctx.font = "600 15px var(--font-body), system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✨ Rasca aquí amb el dit ✨", r.width / 2, r.height / 2);
+    ctx.globalCompositeOperation = "destination-out";
+    let down = false, last: { x: number; y: number } | null = null, moves = 0;
+    const pos = (e: PointerEvent) => { const b = c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    const scratch = (p: { x: number; y: number }) => {
+      ctx.lineWidth = 34; ctx.lineCap = "round"; ctx.beginPath();
+      ctx.moveTo((last ?? p).x, (last ?? p).y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      last = p;
+      if (++moves % 12 === 0) {
+        // Quan ja s'ha rascat més de la meitat, es destapa tot
+        const px = ctx.getImageData(0, 0, c.width, c.height).data;
+        let clear = 0;
+        for (let i = 3; i < px.length; i += 64) if (px[i] === 0) clear++;
+        if (clear / (px.length / 64) > 0.5) done();
+      }
+    };
+    const done = () => {
+      setScratched(true);
+      setPeek(true);
+      try { localStorage.setItem(key, "1"); } catch { /* res */ }
+      try { navigator.vibrate?.(30); } catch { /* res */ }
+    };
+    const onDown = (e: PointerEvent) => { down = true; last = null; c.setPointerCapture(e.pointerId); scratch(pos(e)); };
+    const onMove = (e: PointerEvent) => { if (down) scratch(pos(e)); };
+    const onUp = () => { down = false; last = null; };
+    c.addEventListener("pointerdown", onDown); c.addEventListener("pointermove", onMove); c.addEventListener("pointerup", onUp); c.addEventListener("pointercancel", onUp);
+    return () => { c.removeEventListener("pointerdown", onDown); c.removeEventListener("pointermove", onMove); c.removeEventListener("pointerup", onUp); c.removeEventListener("pointercancel", onUp); };
+  }, [who, scratched, key]);
+  useEffect(() => {
+    if (!peek) return;
+    const t = setTimeout(() => setPeek(false), 8000);
+    return () => clearTimeout(t);
+  }, [peek]);
+  if (!isXmas(today) || !info || !who) return null;
+  const shown = !scratched || peek;
+  return (
+    <section className="santa-card">
+      <span className="sc-ribbon" aria-hidden="true" />
+      <div className="sc-head">
+        <span className="sc-gift" aria-hidden="true">🎁</span>
+        <div>
+          <b>Amic invisible</b>
+          <small>{scratched ? "És secret: no ho diguis a ningú! 🤫" : "Descobreix a qui fas el regal"}</small>
+        </div>
+      </div>
+      <div className={`sc-ticket${scratched ? " done" : ""}`}>
+        <span className="sc-to">Fas el regal a…</span>
+        <span className={`sc-name${shown ? "" : " hidden"}`}>{shown ? who : "••••••"}</span>
+        {!scratched && <canvas ref={cv} className="sc-scratch" aria-label="Rasca per descobrir el nom" />}
+      </div>
+      {scratched && (
+        <button type="button" className="linkbtn" onClick={() => setPeek((p) => !p)}>{peek ? "🙈 Amagar" : "👀 Mostrar uns segons"}</button>
+      )}
+      {info.note && <p className="sc-note">📌 {info.note}</p>}
+    </section>
+  );
+}
+
+/** Barret de Pare Noel (per posar sobre l'escut). */
+export function SantaHat({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 80 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="hat-red-c" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e8414b" /><stop offset=".55" stopColor="#c41a27" /><stop offset="1" stopColor="#7d0d16" />
+        </linearGradient>
+        <radialGradient id="hat-fur-c" cx=".4" cy=".35" r=".75">
+          <stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f1f3f7" /><stop offset="1" stopColor="#c9cfdb" />
+        </radialGradient>
+      </defs>
+      <path d="M10 48 C 14 26, 30 6, 54 8 C 66 9, 72 18, 70 30 C 66 24, 58 22, 52 27 C 56 34, 60 42, 62 48 Z" fill="url(#hat-red-c)" />
+      <path d="M52 27 C 56 34, 60 42, 62 48 L 54 48 C 52 40, 50 33, 52 27 Z" fill="#5e0a10" opacity=".35" />
+      {[6, 13, 20, 27, 34, 41, 48, 55, 62].map((x, k) => <circle key={x} cx={x + 3} cy={49 + (k % 2 ? 1.5 : -1)} r={6.2} fill="url(#hat-fur-c)" />)}
+      {[[66, 30], [72, 33], [69, 37], [64, 35], [70, 28]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={4.2} fill="url(#hat-fur-c)" />)}
+    </svg>
+  );
+}
+
+/** Nevada forta durant uns segons (en sacsejar el mòbil o tocant l'etiqueta de Nadal). */
+export const blizzard = () => window.dispatchEvent(new Event("xmas-blizzard"));

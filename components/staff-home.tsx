@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CoachToday } from "@/components/coach-today";
 import { DutiesCard } from "@/components/duties";
 import { SeasonFx } from "@/components/season";
-import { XmasCardEditor } from "@/components/xmas";
+import { SantaAdmin, XmasCardEditor } from "@/components/xmas";
 import { Shirt, useDorsals } from "@/components/shirt";
 import { fetchBibs } from "@/lib/bibs";
 import { fetchNotices } from "@/lib/absence";
@@ -161,6 +161,7 @@ export function StaffHome({ meId, name, today, owner }: { meId: string; name: st
         </Link>
       )}
       <XmasCardEditor today={today} />
+      <SantaAdmin today={today} />
       <Link href="/entrenador/informe-rival" className="wk-banner rival">
         <span className="wk-banner-k">📋 Informe del rival</span>
         <b>El proper rival, analitzat: dades, jugadores i claus del partit.</b>

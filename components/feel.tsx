@@ -1,5 +1,7 @@
 "use client";
 
+import { isXmas } from "@/components/season";
+import { blizzard } from "@/components/xmas";
 import { Fragment, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { haptic, setSoundOn, soundOn } from "@/lib/feel";
@@ -178,9 +180,10 @@ export function ShakeCrests() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let last = 0, hits: number[] = [], prev: { x: number; y: number; z: number } | null = null;
+    const xmas = isXmas(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()));
     const onMotion = (e: DeviceMotionEvent) => {
       const p = window.location.pathname;
-      if (p !== "/j" && p !== "/entrenador") return;
+      if (!xmas && p !== "/j" && p !== "/entrenador") return;
       const a = e.accelerationIncludingGravity;
       if (!a || a.x == null || a.y == null || a.z == null) return;
       const cur = { x: a.x, y: a.y, z: a.z };
@@ -189,7 +192,7 @@ export function ShakeCrests() {
         const t = Date.now();
         if (d > 28) {
           hits = [...hits.filter((h) => t - h < 900), t];
-          if (hits.length >= 3 && t - last > 6000) { last = t; hits = []; haptic(); setOn(true); }
+          if (hits.length >= 3 && t - last > 6000) { last = t; hits = []; haptic(); if (xmas) blizzard(); else setOn(true); }
         }
       }
       prev = cur;

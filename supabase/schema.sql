@@ -245,6 +245,18 @@ alter table public.team_settings add column if not exists xmas_message text;
 alter table public.team_settings drop constraint if exists team_settings_xmas_message_len;
 alter table public.team_settings add constraint team_settings_xmas_message_len check (char_length(xmas_message) <= 600);
 
+-- AMIC INVISIBLE: el staff fa el sorteig i cada jugadora només veu a qui fa el regal.
+-- Ningú més (ni el staff) pot llegir les parelles: la taula no té cap política i només s'hi arriba amb les funcions.
+create table if not exists public.secret_santa (
+  giver_id    uuid primary key references public.profiles(id) on delete cascade,
+  receiver_id uuid not null references public.profiles(id) on delete cascade,
+  constraint secret_santa_not_self check (giver_id <> receiver_id)
+);
+alter table public.team_settings add column if not exists santa_note text;
+alter table public.team_settings drop constraint if exists team_settings_santa_note_len;
+alter table public.team_settings add constraint team_settings_santa_note_len check (char_length(santa_note) <= 200);
+alter table public.team_settings add column if not exists santa_drawn_at timestamptz;
+
 -- LLIGA INTERNA: cada mes és una lliga nova (els punts compten només aquell mes).
 -- "prev_rank" és la posició al final del dia anterior, per mostrar qui puja i qui baixa.
 create table if not exists public.league_points (
@@ -1475,6 +1487,44 @@ begin
   insert into public.team_answers (question_id, body, score) values (p_question, p_body, p_score);
 end $$;
 
+-- Amic invisible: sorteig (només staff). Totes les jugadores en una sola cadena a l'atzar: ningú es toca a si mateixa.
+create or replace function public.secret_santa_draw()
+returns integer language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  if not public.is_coach() then raise exception 'Només el staff pot fer el sorteig'; end if;
+  select count(*) into n from public.profiles where role = 'player';
+  if n < 3 then raise exception 'Calen com a mínim 3 jugadores per fer el sorteig'; end if;
+  delete from public.secret_santa where true;
+  with p as (select id, row_number() over (order by random()) as rn from public.profiles where role = 'player')
+  insert into public.secret_santa (giver_id, receiver_id)
+  select a.id, b.id from p a join p b on b.rn = a.rn % n + 1;
+  update public.team_settings set santa_drawn_at = now(), updated_at = now() where id;
+  return n;
+end $$;
+
+-- Amic invisible: el staff veu quantes jugadores hi ha al sorteig (mai qui toca a qui).
+create or replace function public.secret_santa_count()
+returns integer language sql stable security definer set search_path = '' as $$
+  select case when public.is_coach() then (select count(*)::integer from public.secret_santa) end;
+$$;
+
+-- Amic invisible: el nom de la jugadora a qui fa el regal la jugadora que pregunta (només ella mateixa).
+create or replace function public.secret_santa_mine()
+returns text language sql stable security definer set search_path = '' as $$
+  select p.display_name from public.secret_santa s join public.profiles p on p.id = s.receiver_id
+  where s.giver_id = auth.uid() and public.is_player();
+$$;
+
+-- Amic invisible: esborrar el sorteig (només staff).
+create or replace function public.secret_santa_clear()
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_coach() then raise exception 'Només el staff pot esborrar el sorteig'; end if;
+  delete from public.secret_santa where true;
+  update public.team_settings set santa_drawn_at = null, updated_at = now() where id;
+end $$;
+
 -- PETOS: qui els porta cada dia (de p_from a p_to). Ho poden veure el staff i les jugadores.
 create or replace function public.bib_schedule(p_from date, p_to date)
 returns table (day date, player_id uuid, display_name text, dorsal smallint, manual boolean)
@@ -1906,6 +1956,7 @@ alter table public.team_answer_marks  enable row level security;
 alter table public.fcf_league_actas   enable row level security;
 alter table public.scouting_targets   enable row level security;
 alter table public.corrections        enable row level security;
+alter table public.secret_santa       enable row level security;
 
 -- Permisos mínims, explícits (funciona tant si Supabase exposa les taules
 -- automàticament com si no). Els visitants sense sessió iniciada no poden tocar res.
@@ -1917,7 +1968,7 @@ revoke all on public.profiles, public.player_links, public.sessions, public.well
   public.injuries, public.rehab_entries, public.player_positions, public.player_nicknames, public.staff_greetings, public.absence_notices, public.task_library, public.player_photos, public.calendar_tokens, public.google_drive_links, public.oauth_states, public.rival_ref_actas, public.match_minutes, public.training_plans,
   public.analysis_matches, public.analysis_events, public.analysis_buttons, public.rival_scouting, public.corrections, public.tactic_boards,
   public.weekly_plans, public.published_trainings, public.bib_settings, public.bib_overrides, public.bib_numbers, public.team_crests, public.meeting_rounds, public.meeting_slots, public.fcf_cache, public.push_log, public.duty_groups, public.duty_settings,
-  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks from anon, authenticated;
+  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks, public.secret_santa from anon, authenticated;
 grant select                         on public.profiles, public.player_links to authenticated;
 grant select, insert, update, delete on public.sessions                      to authenticated;
 grant select, insert, update         on public.wellness, public.rpe          to authenticated;
@@ -1927,7 +1978,7 @@ grant select, insert, update, delete on public.push_subscriptions            to 
 grant select, update                 on public.auto_fine_settings            to authenticated;
 grant select                         on public.fcf_config, public.fcf_matches, public.fcf_appearances to authenticated;
 grant select, update (profile_id)    on public.fcf_players                   to authenticated;
-grant select, update (commitment_level, league_min_trainings, xmas_message, updated_at) on public.team_settings to authenticated;
+grant select, update (commitment_level, league_min_trainings, xmas_message, santa_note, updated_at) on public.team_settings to authenticated;
 -- (league_points: sense permisos directes; tot passa per league_table/league_add/league_set)
 grant all on public.profiles, public.player_links, public.sessions, public.wellness, public.rpe, public.session_rules, public.fine_rules, public.fines,
   public.push_subscriptions, public.auto_fine_settings, public.auto_fine_log, public.app_secrets,
@@ -1980,6 +2031,9 @@ grant execute on function public.duty_week(date) to authenticated, service_role;
 revoke all on function public.has_meeting_in(uuid), public.meeting_round_published(uuid) from public, anon;
 grant execute on function public.has_meeting_in(uuid), public.meeting_round_published(uuid) to authenticated, service_role;
 revoke all on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() from public, anon;
+revoke all on function public.secret_santa_draw(), public.secret_santa_count(), public.secret_santa_mine(), public.secret_santa_clear() from public, anon;
+grant execute on function public.secret_santa_draw(), public.secret_santa_count(), public.secret_santa_mine(), public.secret_santa_clear() to authenticated, service_role;
+grant all on public.secret_santa to service_role;
 revoke all on function public.team_answer(uuid, text, smallint) from public, anon;
 grant execute on function public.team_answer(uuid, text, smallint) to authenticated, service_role;
 grant execute on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() to authenticated, service_role;

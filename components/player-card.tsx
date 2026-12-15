@@ -1,5 +1,7 @@
 "use client";
 
+import { isXmas, Lights } from "@/components/season";
+import { SantaHat } from "@/components/xmas";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { fetchLeague, ranks, sortLeague } from "@/components/league";
 import { fetchAttendance, fetchSessionsBetween, summarize } from "@/lib/attendance";
@@ -185,15 +187,23 @@ export function PlayerCard({ meId, name, today }: { meId: string; name: string; 
         role="button" tabIndex={0} aria-pressed={flipped} aria-label={flipped ? "Girar el cromo (davant)" : "Girar el cromo (la temporada)"}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped((f) => !f); } }}>
       <div className="pcard-inner">
-      <div ref={ref} className={`pcard ${tier} ${kitFont.variable}${d ? "" : " loading"}${cutout ? " has-photo" : ""}${isMvp ? " is-mvp" : ""}`} onPointerDown={askGyro} onPointerMove={tilt} onPointerLeave={reset} onPointerUp={reset} onPointerCancel={reset}>
+      <div ref={ref} className={`pcard ${tier} ${kitFont.variable}${d ? "" : " loading"}${cutout ? " has-photo" : ""}${isMvp ? " is-mvp" : ""}${isXmas(today) ? " xmas" : ""}`} onPointerDown={askGyro} onPointerMove={tilt} onPointerLeave={reset} onPointerUp={reset} onPointerCancel={reset}>
         <div className="pcard-holo" aria-hidden="true" />
         {isMvp && <span className="mvp-badge" title="MVP de l’últim partit">👑 MVP</span>}
         <div className="pcard-glare" aria-hidden="true" />
+        {isXmas(today) && (
+          <span className="pcard-xmas" aria-hidden="true">
+            <Lights />
+            <span className="px-drift" />
+            <span className="px-flakes">{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</span>
+          </span>
+        )}
         <div className="pcard-top">
           <span className="pcard-num">{d?.dorsal ?? "–"}</span>
           <span className="pcard-team">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/escut.png" alt="CE Europa" width={34} height={34} />
+            {isXmas(today) && <SantaHat className="pcard-hat" />}
             <small>Juv. C<br />{season(today)}</small>
           </span>
         </div>

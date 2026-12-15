@@ -1056,3 +1056,29 @@ reset role; select set_config('request.jwt.claim.sub','', false); set role anon;
 select pg_temp.expect_error($$select * from public.team_answers$$, 'Anònim no veu respostes');
 select pg_temp.expect_error($$select public.team_answer('99999999-0000-0000-0000-0000000000d1', 'x', null)$$, 'Anònim no pot respondre');
 reset role;
+
+-- AMIC INVISIBLE
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b2', false); set role authenticated;
+select pg_temp.expect_error($$select public.secret_santa_draw()$$, 'Una jugadora no pot fer el sorteig');
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
+select pg_temp.check(public.secret_santa_draw() = (select count(*) from public.profiles where role = 'player'), 'El staff fa el sorteig amb totes les jugadores');
+select pg_temp.check(public.secret_santa_count() = (select count(*) from public.profiles where role = 'player'), 'El staff veu quantes jugadores hi ha al sorteig');
+select pg_temp.expect_error($$select * from public.secret_santa$$, 'El staff no pot veure qui toca a qui');
+select pg_temp.check(public.secret_santa_mine() is null, 'El staff no té amic invisible');
+select pg_temp.check((select santa_drawn_at from public.team_settings) is not null, 'Queda apuntat quan s''ha fet el sorteig');
+with u as (update public.team_settings set santa_note = 'Màxim 10 €, el 22/12' returning 1) select pg_temp.check(count(*) = 1, 'El staff escriu les normes de l''amic invisible') from u;
+select pg_temp.expect_error($$update public.team_settings set santa_drawn_at = null$$, 'La data del sorteig no es toca a mà');
+reset role; select pg_temp.check((select count(*) from public.secret_santa where giver_id = receiver_id) = 0
+  and (select count(distinct receiver_id) from public.secret_santa) = (select count(*) from public.secret_santa), 'Ningú es toca a si mateixa i cadascuna rep un sol regal');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b2', false); set role authenticated;
+select pg_temp.check(public.secret_santa_mine() is not null and public.secret_santa_mine() <> 'Berta', 'Una jugadora veu a qui fa el regal (i no és ella)');
+select pg_temp.expect_error($$select * from public.secret_santa$$, 'Una jugadora no veu les altres parelles');
+select pg_temp.check((select santa_note from public.team_settings) = 'Màxim 10 €, el 22/12', 'Una jugadora llegeix les normes');
+select pg_temp.expect_error($$select public.secret_santa_clear()$$, 'Una jugadora no pot esborrar el sorteig');
+select pg_temp.check(public.secret_santa_count() is null, 'Una jugadora no veu el recompte');
+reset role; select set_config('request.jwt.claim.sub','', false); set role anon;
+select pg_temp.expect_error($$select public.secret_santa_mine()$$, 'Anònim no veu l''amic invisible');
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
+select public.secret_santa_clear();
+select pg_temp.check(public.secret_santa_count() = 0 and (select santa_drawn_at from public.team_settings) is null, 'El staff pot esborrar el sorteig');
+reset role;
