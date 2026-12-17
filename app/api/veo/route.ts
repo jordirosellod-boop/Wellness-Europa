@@ -39,20 +39,33 @@ function findVideos(x: unknown, out: Video[] = [], ctx: { w: number; pano: boole
   return out;
 }
 
-/** Vídeo a partir de la pàgina pública del partit (etiquetes og:). Es comprova que el vídeo existeix. */
+const decodeAttr = (v: string) => v.replace(/&amp;/g, "&").replace(/&#x2F;/gi, "/").replace(/&quot;/g, '"');
+
+/** Vídeo a partir de la pàgina pública del partit (etiquetes og:). Es comprova que el vídeo existeix.
+ *  La imatge del partit és al costat del vídeo (…/thumbnail.jpg → …/video.mp4). Des de desembre de 2026 Veo
+ *  hi afegeix una signatura (?…&Signature=…): es prova primer amb la signatura i, si no, sense. */
 async function videoFromPage(page: URL): Promise<{ url: string; title: string | null } | null> {
   const res = await fetch(page, { headers: { "User-Agent": UA, Accept: "text/html" }, cache: "no-store" });
   if (!res.ok) return null;
   const html = await res.text();
-  const meta = (p: string) => html.match(new RegExp(`<meta[^>]+property="${p}"[^>]+content="([^"]+)"`, "i"))?.[1] ?? null;
-  const img = meta("og:image");
-  const m = img?.match(/^(https:\/\/c\.veocdn\.com\/[0-9a-f-]+\/standard\/[a-z]+\/[0-9a-f-]+\/)thumbnail\.jpg$/i);
+  const meta = (p: string) => {
+    const raw = html.match(new RegExp(`<meta[^>]+property="${p}"[^>]+content="([^"]+)"`, "i"))?.[1]
+      ?? html.match(new RegExp(`<meta[^>]+content="([^"]+)"[^>]+property="${p}"`, "i"))?.[1];
+    return raw ? decodeAttr(raw) : null;
+  };
+  const url = await videoFromThumb(meta("og:image"));
+  return url ? { url, title: meta("og:title")?.replace(/^Veo \|\s*/, "") ?? null } : null;
+}
+
+/** La imatge d'un partit de Veo → el vídeo del mateix lloc (si existeix). */
+async function videoFromThumb(img: string | null | undefined): Promise<string | null> {
+  const m = img?.match(/^(https:\/\/c\.veocdn\.com\/[0-9a-f-]+\/[a-z]+\/[a-z]+\/[0-9a-f-]+\/)thumbnail\.jpg(\?[^\s"]*)?$/i);
   if (!m) return null;
-  const url = `${m[1]}video.mp4`;
-  const head = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA }, cache: "no-store" });
-  if (!head.ok) return null;
-  const title = meta("og:title")?.replace(/^Veo \|\s*/, "") ?? null;
-  return { url, title };
+  for (const url of [`${m[1]}video.mp4${m[2] ?? ""}`, `${m[1]}video.mp4`]) {
+    const ok = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA }, cache: "no-store" }).then((r) => r.ok, () => false);
+    if (ok) return url;
+  }
+  return null;
 }
 
 export async function GET(req: Request) {
@@ -88,7 +101,11 @@ export async function GET(req: Request) {
     if (!videos.length) findVideos(match, videos);
     // Si Veo no deixa llegir la fitxa, es mira la pàgina pública del partit (la de la vista prèvia dels enllaços):
     // la imatge del partit és al costat del vídeo (…/thumbnail.jpg → …/video.mp4)
-    if (!videos.length && (!mRes.ok || !vRes.ok)) {
+    if (!videos.length && typeof match.thumbnail === "string") {
+      const fromThumb = await videoFromThumb(match.thumbnail).catch(() => null);
+      if (fromThumb) return Response.json({ video_url: fromThumb, title: typeof match.title === "string" ? match.title : null, link: page.toString() });
+    }
+    if (!videos.length) {
       const fromPage = await videoFromPage(page).catch(() => null);
       if (fromPage) return Response.json({ video_url: fromPage.url, title: fromPage.title, link: page.toString() });
     }
