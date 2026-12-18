@@ -35,7 +35,12 @@ const ME_KEY = 'abp-jo';
 let ME = '';
 try { ME = localStorage.getItem(ME_KEY) || ''; } catch { /* sense emmagatzematge */ }
 const meOf = (d) => people(d).find((p) => p.keys[0] === ME) || null;
-const dorsalsHtml = (p, me) => (p.dorsals || []).map((x, k) => `<span class="dn${me && me.n != null && +x.n === +me.n ? ' me' : ''}" data-k="${k}" style="left:${+x.x}%;top:${+x.y}%">${digits(x.n)}</span>`).join('');
+// Cada posició del dibuix pot tenir més d'un dorsal (totes les que la poden fer). Sempre de menor a major:
+// no es mostra mai qui és titular i qui no.
+const nsOf = (x) => [...new Set((Array.isArray(x.ns) ? x.ns : x.n != null ? [x.n] : []).map(Number))].sort((a, b) => a - b);
+const spotOf = (p, n) => (n == null ? null : (p.dorsals || []).find((x) => nsOf(x).includes(+n)) || null);
+const dorsalsHtml = (p, me) => (p.dorsals || []).map((x, k) => { const ns = nsOf(x); return `<span class="dn${ns.length > 2 ? ' n3' : ns.length > 1 ? ' n2' : ''}${me && me.n != null && ns.includes(+me.n) ? ' me' : ''}" data-k="${k}" style="left:${+x.x}%;top:${+x.y}%">${ns.map(digits).join('<i class="sep">/</i>')}</span>`; }).join('');
+const whoIn = (d, n) => (d.squad || []).find((q) => +q.n === +n)?.name || '';
 
 function numbering(d) {
   const seen = {};
@@ -64,7 +69,7 @@ function mePage(d, N) {
     d.responsibilities.forEach(([a, b]) => { if (matches(p, b)) zones.set(a, d.position_meaning[a] || ''); });
     Object.entries(d.responsibility_of_position).forEach(([q, s]) => { if (matches(p, s) && ![...zones.keys()].some((z) => norm(z) === norm(q))) zones.set(q, d.position_meaning[q] || ''); });
     const bar = d.barrier.findIndex((s) => matches(p, s));
-    const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl, (pl.dorsals || []).find((x) => +x.n === +p.n)]).filter(([, , x]) => x);
+    const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl, spotOf(pl, p.n)]).filter(([, , x]) => x);
     const sec = (k, html) => `<div class="me-sec"><div class="k">${k}</div>${html}</div>`;
     body = `<div class="me-card">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div></div>`
       + sec('EL MEU ROL', rs.length ? `<div class="roles">${rs.map((r) => `<div class="role"><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p></div>`).join('')}</div>` : '<p class="hint">Encara no tens cap rol assignat.</p>')
@@ -105,14 +110,13 @@ function pagesHtml(d) {
       } else {
         box = `<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>${up(p.signal || '—')}</b></div></div>`;
       }
-      const mine = me && me.n != null && (p.dorsals || []).find((x) => +x.n === +me.n);
-      const tasks = (p.dorsals || []).filter((x) => String(x.task || '').trim()).sort((a, b) => a.n - b.n);
-      const whoN = (n) => (d.squad || []).find((q) => +q.n === +n)?.name || '';
+      const mine = me && spotOf(p, me.n);
+      const tasks = (p.dorsals || []).filter((x) => String(x.task || '').trim() && nsOf(x).length).sort((a, b) => nsOf(a)[0] - nsOf(b)[0]);
       out.push(`<section class="page play" id="jugada-${k}"><div class="in"><div class="head"><div><div class="k">${esc(N[k - 1].label)}</div><h2>${up(p.name)}</h2></div><div class="num" aria-hidden="true">${esc(N[k - 1].code)}</div></div>
               <button class="dia" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004">${dorsalsHtml(p, me)}</button>
               ${mine ? `<p class="me-tag">★ HI SURTS AMB EL ${num(me.n)} · ${mine.task ? esc(mine.task) : 'el teu dorsal brilla al dibuix'}</p>` : ''}
               ${box}
-              ${tasks.length ? `<div class="tasks"><div class="k">QUI FA QUÈ</div><ul>${tasks.map((x) => `<li${mine && +x.n === +me.n ? ' class="me"' : ''}>${num(x.n)}<div>${whoN(x.n) ? `<b>${up(whoN(x.n))}</b>` : ''}<span>${esc(x.task)}</span></div></li>`).join('')}</ul></div>` : ''}</div></section>`);
+              ${tasks.length ? `<div class="tasks"><div class="k">QUI FA QUÈ</div><ul>${tasks.map((x) => { const ns = nsOf(x); return `<li${mine === x ? ' class="me"' : ''}><span class="tn">${ns.map((n) => num(n)).join('<i class="sep">/</i>')}</span><div>${ns.some((n) => whoIn(d, n)) ? `<b>${ns.map((n, j) => esc((whoIn(d, n) || n).toString().toUpperCase()) + (j ? '' : '')).join(' / ')}</b>` : ''}<span>${esc(x.task)}</span></div></li>`; }).join('')}</ul></div>` : ''}</div></section>`);
     });
   });
   out.push(`<section class="page back" id="final"><div class="in"><img src="escut.png" alt=""><h2>JUNTES,<br><em>A PILOTA ATURADA</em></h2><p>Repassa les senyals abans de cada partit.</p><button class="btn" type="button" data-first>TORNAR A L'INICI</button></div></section>`);
@@ -262,15 +266,16 @@ function openEditor(start, notice) {
     const sqNums = [...new Set(d.squad.map((x) => x.n).filter((n) => n != null))].sort((a, b) => a - b);
     if (placing != null) {
       const p = d.plays[placing]; p.dorsals ||= [];
-      const used = new Set(p.dorsals.map((x) => +x.n));
-      const who = (n) => d.squad.find((x) => +x.n === +n)?.name || '';
+      const used = new Set(p.dorsals.flatMap(nsOf));
+      const who = (n) => whoIn(d, n);
       body = `<div class="ed-box"><div class="ed-row"><button type="button" data-act="place-done">← Tornar</button><b class="ed-code">${esc(N[placing].code)}</b><b>${up(p.name)}</b></div>
-        <p class="ed-note"><b>1.</b> Tria el dorsal. <b>2.</b> Toca el cercle de la jugadora al dibuix (el número s'hi centra sol). <b>3.</b> A sota, escriu què fa en aquesta jugada.</p>
+        <p class="ed-note"><b>1.</b> Tria el dorsal. <b>2.</b> Toca el cercle al dibuix (el número s'hi centra sol). Si toques un cercle que ja té dorsal, el nou s'hi <b>afegeix</b>: vol dir que aquesta posició la pot fer més d'una jugadora. <b>3.</b> A sota, escriu què es fa en aquesta posició.</p>
         <div class="ed-nums">${sqNums.map((n) => `<button type="button" data-act="pick-n" data-n="${n}" aria-pressed="${sel === n}"${used.has(n) ? ' class="used"' : ''} title="${esc(who(n))}">${n}</button>`).join('')}
           <label class="ed-other">${sqNums.length ? 'Un altre' : 'Dorsal'}<input type="number" min="0" max="99" inputmode="numeric" data-other value="${sel != null && !sqNums.includes(sel) ? sel : ''}"></label></div>
         ${sel != null ? `<p class="ed-note">Dorsal triat: <b>${sel}</b>${who(sel) ? ` · ${esc(who(sel))}` : ''}</p>` : ''}
         <div class="ed-place" data-place><img src="${src(p.img)}" alt="">${dorsalsHtml(p, null)}</div>
-        ${p.dorsals.length ? `<h3>Què fa cadascuna en aquesta jugada</h3>${[...p.dorsals.keys()].sort((a, b) => p.dorsals[a].n - p.dorsals[b].n).map((k) => { const x = p.dorsals[k]; return `<div class="ed-task"><b class="ed-code">${esc(x.n)}</b><label>${esc(who(x.n) || 'Dorsal ' + x.n)}<input type="text" data-task="${k}" value="${esc(x.task || '')}" placeholder="Ex.: Bloqueja la portera" maxlength="90"></label><button type="button" class="ed-del" data-act="dn-del" data-k="${k}" aria-label="Treure el dorsal ${esc(x.n)}">✕</button></div>`; }).join('')}` : ''}
+        ${p.dorsals.length ? `<h3>Què es fa a cada posició</h3><p class="ed-note">La × treu un dorsal d'aquesta posició.</p>${[...p.dorsals.keys()].sort((a, b) => (nsOf(p.dorsals[a])[0] ?? 999) - (nsOf(p.dorsals[b])[0] ?? 999)).map((k) => { const x = p.dorsals[k], ns = nsOf(x); return `<div class="ed-spot"><div class="ed-chips">${ns.map((n, j) => `<span>${esc(n)}${who(n) ? ' · ' + esc(who(n)) : ''}<button type="button" data-act="ns-del" data-k="${k}" data-j="${j}" aria-label="Treure el ${esc(n)}">×</button></span>`).join('')}</div>
+          <div class="ed-task"><label>Feina<input type="text" data-task="${k}" value="${esc(x.task || '')}" placeholder="Ex.: Bloqueja la portera" maxlength="90"></label><button type="button" class="ed-del" data-act="dn-del" data-k="${k}" aria-label="Treure aquesta posició">✕</button></div></div>`; }).join('')}` : ''}
         <div class="ed-row"><button type="button" class="ed-del" data-act="place-clear" ${p.dorsals.length ? '' : 'disabled'}>Treure tots els dorsals d'aquesta jugada</button></div></div>`;
     } else if (tab === 'dorsals') {
       const extra = people(d).filter((x) => x.extra);
@@ -295,7 +300,7 @@ function openEditor(start, notice) {
           <div class="ed-row ed-btns">
             <button type="button" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Pujar">↑</button>
             <button type="button" data-act="down" data-i="${i}" ${i === d.plays.length - 1 ? 'disabled' : ''} aria-label="Baixar">↓</button>
-            <button type="button" data-act="place" data-i="${i}">Dorsals${(p.dorsals || []).length ? ` (${p.dorsals.length})` : ''}</button>
+            <button type="button" data-act="place" data-i="${i}">Dorsals${(p.dorsals || []).length ? ` (${(p.dorsals || []).flatMap(nsOf).length})` : ''}</button>
             <button type="button" class="ed-del" data-act="play-del" data-i="${i}">Treure</button>
           </div>
         </div></div>`).join('')
@@ -377,15 +382,16 @@ function openEditor(start, notice) {
     const pl = e.target.closest('[data-place]');
     if (pl && placing != null) {
       const p = d.plays[placing];
-      const dn = e.target.closest('.dn');
-      if (dn) { const inp = ed.querySelector(`[data-task="${dn.dataset.k}"]`); inp?.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp?.focus({ preventScroll: true }); return; }
       if (sel == null) { say('Primer tria quin dorsal vols posar.', 'warn'); return; }
       const r = pl.querySelector('img').getBoundingClientRect();
       let [x, y] = await snap(src(p.img), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
       x = Math.round(Math.min(1, Math.max(0, x)) * 1000) / 10; y = Math.round(Math.min(1, Math.max(0, y)) * 1000) / 10;
-      const prevTask = p.dorsals.find((q) => +q.n === +sel)?.task || '';
-      p.dorsals = p.dorsals.filter((q) => +q.n !== +sel); p.dorsals.push({ n: sel, x, y, task: prevTask });
-      const used = new Set(p.dorsals.map((q) => +q.n));
+      p.dorsals.forEach((q) => { if (!q.ns) { q.ns = nsOf(q); delete q.n; } });
+      // Si es toca un cercle que ja té dorsal, el nou s'hi afegeix (més d'una jugadora pot fer aquesta posició).
+      const near = p.dorsals.find((q) => Math.hypot((q.x - x) * r.width, (q.y - y) * r.height) / 100 < r.width * 0.03);
+      if (near) { if (near.ns.includes(+sel)) { say(`El ${sel} ja és en aquesta posició.`, 'warn'); return; } near.ns = nsOf({ ns: [...near.ns, +sel] }); }
+      else p.dorsals.push({ ns: [+sel], x, y });
+      const used = new Set(p.dorsals.flatMap(nsOf));
       sel = sqNumsOf().find((n) => !used.has(n)) ?? null;
       say(''); render(); return;
     }
@@ -403,10 +409,15 @@ function openEditor(start, notice) {
       if (act === 'img') d.plays[i].img = img;
       else { d.plays.push({ cat: 'C', name: 'Jugada nova', signal: '', img }); say('Jugada afegida al final: posa-li el nom, el tipus i la senyal.', ''); }
     }
-    else if (act === 'place') { placing = i; const used = new Set((d.plays[i].dorsals || []).map((q) => +q.n)); sel = sqNumsOf().find((n) => !used.has(n)) ?? null; say(''); }
+    else if (act === 'place') { placing = i; const used = new Set((d.plays[i].dorsals || []).flatMap(nsOf)); sel = sqNumsOf().find((n) => !used.has(n)) ?? null; say(''); }
     else if (act === 'place-done') { placing = null; tab = 'jugades'; }
     else if (act === 'pick-n') sel = +b.dataset.n;
     else if (act === 'dn-del') d.plays[placing].dorsals.splice(+b.dataset.k, 1);
+    else if (act === 'ns-del') {
+      const q = d.plays[placing].dorsals[+b.dataset.k], ns = nsOf(q);
+      ns.splice(+b.dataset.j, 1); q.ns = ns; delete q.n;
+      if (!ns.length) d.plays[placing].dorsals.splice(+b.dataset.k, 1);
+    }
     else if (act === 'place-clear') { if (!confirm('Segur que vols treure tots els dorsals d’aquesta jugada?')) return; d.plays[placing].dorsals = []; }
     else if (act === 'sq-add') d.squad.push({ n: null, name: '', aka: [] });
     else if (act === 'sq-del') d.squad.splice(i, 1);
@@ -434,7 +445,7 @@ function openEditor(start, notice) {
   }
 
   async function save() {
-    d.plays.forEach((p) => { p.name = p.name.trim(); if (p.signal != null) p.signal = p.signal.trim(); (p.dorsals || []).forEach((x) => { x.task = String(x.task || '').trim(); if (!x.task) delete x.task; }); });
+    d.plays.forEach((p) => { p.name = p.name.trim(); if (p.signal != null) p.signal = p.signal.trim(); p.dorsals = (p.dorsals || []).map((x) => { const o = { ns: nsOf(x), x: x.x, y: x.y }; const t = String(x.task || '').trim(); if (t) o.task = t; return o; }).filter((x) => x.ns.length); });
     d.roles.forEach((r) => { r.name = r.name.trim(); r.what = r.what.trim(); });
     d.responsibilities = d.responsibilities.map(([a, b]) => [a.trim(), b.trim()]).filter(([a, b]) => a || b);
     d.barrier = d.barrier.map((n) => n.trim()).filter(Boolean);

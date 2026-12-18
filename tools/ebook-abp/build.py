@@ -33,19 +33,30 @@ def box(k):
     if sig is None: return pos_html(k)
     return f'<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>{e(sig.upper())}</b></div></div>'
 ROLES = [(r["name"], r["icon"], r["what"], r["players"]) for r in _d["roles"]]
+def ns_of(x):
+    return sorted({int(n) for n in (x.get("ns") if isinstance(x.get("ns"), list) else ([x["n"]] if x.get("n") is not None else []))})
+def digits(n):
+    return "".join(f'<img src="img/xifra-{c}.png" alt="">' for c in str(n) if c.isdigit())
 def tasks(k):
     sq = {x.get("n"): x.get("name", "") for x in _d.get("squad") or []}
-    ts = sorted([x for x in _d["plays"][k-1].get("dorsals") or [] if str(x.get("task", "")).strip()], key=lambda x: x["n"])
+    ts = sorted([x for x in _d["plays"][k-1].get("dorsals") or [] if str(x.get("task", "")).strip() and ns_of(x)], key=lambda x: ns_of(x)[0])
     if not ts: return ""
-    li = "".join(f'<li><span class="tn">{"".join(f"<img src=\"img/xifra-{c}.png\" alt=\"\">" for c in str(x["n"]) if c.isdigit())}</span>'
-                 f'<span>{f"<b>{e(sq[x[chr(110)]].upper())}</b> " if sq.get(x["n"]) else ""}{e(x["task"])}</span></li>' for x in ts)
-    return f'<div class="tasks"><div class="k">QUI FA QUÈ</div><ul>{li}</ul></div>'
+    li = []
+    for x in ts:
+        ns = ns_of(x)
+        nums = '<i class="sep">/</i>'.join(digits(n) for n in ns)
+        names = " / ".join(e(str(sq.get(n) or n).upper()) for n in ns) if any(sq.get(n) for n in ns) else ""
+        li.append(f'<li><span class="tn">{nums}</span><span>{f"<b>{names}</b> " if names else ""}{e(x["task"])}</span></li>')
+    return f'<div class="tasks"><div class="k">QUI FA QUÈ</div><ul>{"".join(li)}</ul></div>'
 def dors(k):
     # Dorsals posats al dibuix, amb les xifres del document de dorsals del club (img/xifra-N.png).
     out = []
     for x in _d["plays"][k-1].get("dorsals") or []:
-        ds = "".join(f'<img src="img/xifra-{c}.png" alt="">' for c in str(x["n"]) if c.isdigit())
-        out.append(f'<span class="dn" style="left:{float(x["x"])}%;top:{float(x["y"])}%">{ds}</span>')
+        ns = ns_of(x)
+        if not ns: continue
+        cls = " n3" if len(ns) > 2 else " n2" if len(ns) > 1 else ""
+        ds = '<i class="sep">/</i>'.join(digits(n) for n in ns)
+        out.append(f'<span class="dn{cls}" style="left:{float(x["x"])}%;top:{float(x["y"])}%">{ds}</span>')
     return "".join(out)
 e = html.escape
 
@@ -149,6 +160,9 @@ table.sig .s { text-align: right; color: #2a3558; }
 .dia { position: relative; container-type: inline-size; }
 .dn { position: absolute; transform: translate(-50%, -46%); display: flex; gap: .12cqw; height: 2.9cqw; pointer-events: none; }
 .dn img { height: 100%; width: auto; display: block; }
+.dn.n2 { height: 2.2cqw; } .dn.n3 { height: 1.7cqw; }
+.dn .sep, .tn .sep { font-family: var(--display); font-style: normal; color: #d6121e; line-height: 1; display: flex; align-items: center; padding: 0 .1em; }
+.dn .sep { font-size: 2.2cqw; } .dn.n3 .sep { font-size: 1.7cqw; }
 
 .signal { margin-top: 5mm; display: grid; grid-template-columns: auto 1fr; gap: 4mm; align-items: center; background: var(--navy); color: #fff; border-radius: 3mm; padding: 3.5mm 4mm; }
 .signal .k { font-size: 8.5pt; }
@@ -275,6 +289,9 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .dia { position: relative; container-type: inline-size; }
 .dn { position: absolute; transform: translate(-50%, -46%); display: flex; gap: .12cqw; height: 2.9cqw; pointer-events: none; }
 .dn img { height: 100%; width: auto; display: block; }
+.dn.n2 { height: 2.2cqw; } .dn.n3 { height: 1.7cqw; }
+.dn .sep, .tn .sep { font-family: var(--display); font-style: normal; color: #d6121e; line-height: 1; display: flex; align-items: center; padding: 0 .1em; }
+.dn .sep { font-size: 2.2cqw; } .dn.n3 .sep { font-size: 1.7cqw; }
 .dn.me::before { content: ""; position: absolute; left: 50%; top: 42%; width: 7.6cqw; height: 7.6cqw; transform: translate(-50%, -50%); border-radius: 50%; border: .7cqw solid var(--goldl); box-shadow: 0 0 2.4cqw var(--gold), inset 0 0 1.2cqw rgba(246,215,122,.7); animation: me-pulse 1.4s ease-in-out infinite; }
 @keyframes me-pulse { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: .75; } }
 .dz { position: relative; container-type: inline-size; width: min(100%, calc((100vh - 60px) * 1.594)); }
@@ -302,7 +319,8 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .tasks .k { color: #8a6412; }
 .tasks ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
 .tasks li { display: flex; gap: 12px; align-items: center; font-size: 15px; color: #2a3558; border-radius: 10px; padding: 4px 6px; }
-.tasks li .num-d { height: 30px; font-size: 26px; flex: none; min-width: 40px; justify-content: center; background: none; padding: 0; }
+.tasks li .tn { display: flex; align-items: center; flex: none; min-width: 40px; justify-content: center; font-size: 22px; }
+.tasks li .num-d { height: 30px; background: none; padding: 0; }
 .tasks li b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--navy); letter-spacing: .02em; }
 .tasks li.me { background: rgba(246,215,122,.35); box-shadow: inset 0 0 0 2px var(--gold); }
 .me-tag { margin: 12px 0 0; font-family: var(--display); letter-spacing: .06em; font-size: 18px; color: var(--ink); background: linear-gradient(135deg, #f6e3a8, var(--gold)); border-radius: 12px; padding: 8px 12px; max-width: none; }
@@ -426,8 +444,9 @@ EDITOR_CSS = """
 .ed input[type=number] { font: inherit; font-size: 16px; color: var(--ink); padding: 9px 10px; border: 1px solid #c9d1e8; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box; }
 .ed-place { position: relative; container-type: inline-size; border-radius: 12px; overflow: hidden; cursor: crosshair; margin: 8px 0; touch-action: manipulation; }
 .ed-place > img { display: block; width: 100%; height: auto; }
-.ed-place .dn { pointer-events: auto; cursor: pointer; }
-.ed-task { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: end; margin-top: 6px; }
+.ed-place .dn { pointer-events: none; }
+.ed-spot { border-top: 1px solid #eef1f8; padding-top: 10px; margin-top: 10px; }
+.ed-task { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: end; margin-top: 6px; }
 .ed-task .ed-del { margin: 0; min-height: 40px; border-radius: 10px; border: 1px solid #f0c5c1; background: #fff; cursor: pointer; font: inherit; }
 .ed-sq { display: grid; grid-template-columns: 72px 1fr 1.3fr 44px; gap: 6px; align-items: center; margin-top: 6px; }
 .ed-sq .ed-del { margin: 0; min-height: 40px; border-radius: 10px; border: 1px solid #f0c5c1; background: #fff; cursor: pointer; font: inherit; }
