@@ -33,6 +33,13 @@ def box(k):
     if sig is None: return pos_html(k)
     return f'<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>{e(sig.upper())}</b></div></div>'
 ROLES = [(r["name"], r["icon"], r["what"], r["players"]) for r in _d["roles"]]
+def tasks(k):
+    sq = {x.get("n"): x.get("name", "") for x in _d.get("squad") or []}
+    ts = sorted([x for x in _d["plays"][k-1].get("dorsals") or [] if str(x.get("task", "")).strip()], key=lambda x: x["n"])
+    if not ts: return ""
+    li = "".join(f'<li><span class="tn">{"".join(f"<img src=\"img/xifra-{c}.png\" alt=\"\">" for c in str(x["n"]) if c.isdigit())}</span>'
+                 f'<span>{f"<b>{e(sq[x[chr(110)]].upper())}</b> " if sq.get(x["n"]) else ""}{e(x["task"])}</span></li>' for x in ts)
+    return f'<div class="tasks"><div class="k">QUI FA QUÈ</div><ul>{li}</ul></div>'
 def dors(k):
     # Dorsals posats al dibuix, amb les xifres del document de dorsals del club (img/xifra-N.png).
     out = []
@@ -155,6 +162,13 @@ table.sig .s { text-align: right; color: #2a3558; }
 .resp { display: grid; gap: 5mm; margin-top: 4mm; }
 .resp table.sig td { padding: 1.8mm 2mm; }
 .pos + .notes { display: none; }
+.tasks { margin-top: 3mm; }
+.tasks ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4mm 4mm; margin-top: 1.5mm; }
+.tasks li { display: flex; gap: 2mm; align-items: center; font-size: 8pt; color: #2a3558; }
+.tasks .tn { display: flex; gap: .3mm; height: 4.2mm; flex: none; min-width: 6mm; }
+.tasks .tn img { height: 100%; width: auto; }
+.tasks b { font-family: var(--display); font-weight: 400; font-size: 9.5pt; color: var(--navy); }
+.tasks + .notes i:nth-child(n+4) { display: none; }
 .resp table.sig { margin-top: 2mm; }
 .resp table.sig .c { width: 30mm; font-size: 12pt; }
 ol.barrera { list-style: none; margin-top: 2mm; display: grid; gap: 1.5mm; }
@@ -198,7 +212,7 @@ ol.barrera li span { width: 7mm; height: 7mm; border-radius: 50%; background: va
         for k, (ss, n, sig, img) in plays:
             pages.append(f"""<section class="pg play"><div class="pad"><div class="head"><div><div class="k">{label(k)}</div><h2>{e(n.upper())}</h2></div><div class="num">{code(k)}</div></div>
               <div class="dia"><img src="{img if img.startswith('data:') else 'img/' + img}" alt="Dibuix de la jugada {e(n)}">{dors(k)}</div>
-              {box(k)}
+              {box(k)}{tasks(k)}
               <div class="notes"><div class="k">NOTES</div><i></i><i></i><i></i><i></i></div></div>{band()}</section>""")
     pages.append("""<section class="pg back"><div class="c"><img src="escut.png" alt=""><p>JUNTES,<br><em>A PILOTA ATURADA</em></p><small>CE EUROPA · 2026/27 · DOCUMENT INTERN</small></div></section>""")
     doc = f'<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>Llibre d\'ABP</title><style>{css}</style></head><body>{"".join(pages)}</body></html>'
@@ -283,6 +297,14 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .me-plays { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
 .me-plays a { display: flex; gap: 12px; align-items: baseline; font-family: var(--display); font-size: 26px; color: #fff; text-decoration: none; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 12px; }
 .me-plays span { color: var(--goldl); font-size: 17px; }
+.me-plays small { display: block; font-family: var(--body); font-size: 14px; color: #d8e1ff; letter-spacing: 0; margin-top: 2px; }
+.tasks { margin-top: 14px; background: #fff; color: var(--ink); border-radius: 16px; padding: 14px 16px; }
+.tasks .k { color: #8a6412; }
+.tasks ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.tasks li { display: flex; gap: 12px; align-items: center; font-size: 15px; color: #2a3558; border-radius: 10px; padding: 4px 6px; }
+.tasks li .num-d { height: 30px; font-size: 26px; flex: none; min-width: 40px; justify-content: center; background: none; padding: 0; }
+.tasks li b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--navy); letter-spacing: .02em; }
+.tasks li.me { background: rgba(246,215,122,.35); box-shadow: inset 0 0 0 2px var(--gold); }
 .me-tag { margin: 12px 0 0; font-family: var(--display); letter-spacing: .06em; font-size: 18px; color: var(--ink); background: linear-gradient(135deg, #f6e3a8, var(--gold)); border-radius: 12px; padding: 8px 12px; max-width: none; }
 .names span.me { background: var(--goldl); box-shadow: 0 0 0 2px #fff; }
 table.sig tr.me td { background: rgba(246,215,122,.18); }
@@ -405,6 +427,8 @@ EDITOR_CSS = """
 .ed-place { position: relative; container-type: inline-size; border-radius: 12px; overflow: hidden; cursor: crosshair; margin: 8px 0; touch-action: manipulation; }
 .ed-place > img { display: block; width: 100%; height: auto; }
 .ed-place .dn { pointer-events: auto; cursor: pointer; }
+.ed-task { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: end; margin-top: 6px; }
+.ed-task .ed-del { margin: 0; min-height: 40px; border-radius: 10px; border: 1px solid #f0c5c1; background: #fff; cursor: pointer; font: inherit; }
 .ed-sq { display: grid; grid-template-columns: 72px 1fr 1.3fr 44px; gap: 6px; align-items: center; margin-top: 6px; }
 .ed-sq .ed-del { margin: 0; min-height: 40px; border-radius: 10px; border: 1px solid #f0c5c1; background: #fff; cursor: pointer; font: inherit; }
 .ed-chipadd { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 99px; border: 1px dashed var(--royal); background: #fff; color: var(--royal); cursor: pointer; }
