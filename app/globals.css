@@ -706,6 +706,10 @@ body:has(.bottom-nav) footer.foot { padding-bottom: calc(84px + env(safe-area-in
   color: #fff; background: var(--navy); border: 1px solid rgba(255,255,255,.55); box-shadow: 0 2px 5px rgba(0,0,0,.3);
 }
 .pl-label b { color: var(--or); font-weight: 400; margin-right: 2px; }
+.pl-label { z-index: 1; overflow: hidden; text-overflow: ellipsis; }
+.pl-label .pl-short, .pl-label[data-fit="1"] .pl-full, .pl-label[data-fit="2"] .pl-full { display: none; }
+.pl-label[data-fit="1"] .pl-short, .pl-label[data-fit="2"] .pl-short { display: inline; }
+.pl-label[data-fit="2"] { font-size: 2.6cqw; padding: .3cqw .9cqw; }
 .pl:not(.filled) .pl-label { background: rgba(11,24,70,.55); border-style: dashed; color: rgba(255,255,255,.85); }
 
 /* =====================================================================
@@ -4319,3 +4323,6 @@ button.season-label:active { transform: scale(.96); }
 .mc .list li > span { min-width: 0; }
 .mc .list li .btn { flex: none; }
 .mc-day { display: inline-block; min-width: 46px; margin-right: 8px; padding: 2px 6px; border-radius: 6px; background: var(--blau); color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
+
+/* Noms de l'onze sempre en una sola línia («text-wrap: balance» de .esc els partia i tapaven les samarretes de sota) */
+.pitch .pl-label { white-space: nowrap; text-wrap: nowrap; }

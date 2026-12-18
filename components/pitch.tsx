@@ -1,7 +1,7 @@
 "use client";
 
 import { Crest } from "@/components/crest";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FORMATION_NAMES, FORMATIONS, hhmm, kitOf, type Convocation, type RosterRow } from "@/lib/convo";
 import { escapulada } from "@/lib/fonts";
 import { deliverPdf, sheetPdf } from "@/lib/plan-pdf";
@@ -21,26 +21,45 @@ const KIT_NUM: Record<Kit, string> = { home: "1a", away: "2a", third: "3a" };
 const px = (x: number) => 9 + x * 0.82;
 const py = (y: number) => 92 - y * 0.95;
 
+type Box = { l: number; r: number; t: number; b: number };
+const overlap = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+
 /**
- * Amplada màxima (en % de l'amplada del camp) de l'etiqueta d'una jugadora perquè no toqui la
- * de cap altra que estigui a la mateixa alçada.
+ * Col·loca els noms perquè no es toquin entre ells ni tapin cap samarreta. Es mesura de debò
+ * (la lletra i la mida del camp canvien segons la pantalla i el PDF). Per cada nom que xoca:
+ * 1) només el nom sense cognom, 2) lletra una mica més petita, 3) s'escurça amb «…».
  */
-function labelRoom(spots: { x: number; y: number }[], i: number): number {
-  let room = 34;
-  spots.forEach((o, j) => {
-    if (j !== i && Math.abs(o.y - spots[i].y) < 7) room = Math.min(room, Math.abs(px(o.x) - px(spots[i].x)) - 1.5);
+function fitLabels(pitch: HTMLElement) {
+  const W = pitch.clientWidth, H = pitch.clientHeight;
+  if (!W || !H) return;
+  const btns = [...pitch.querySelectorAll<HTMLElement>(".pl")];
+  const labels = btns.map((b) => b.querySelector<HTMLElement>(".pl-label")!);
+  const centers = btns.map((b) => ({ x: (parseFloat(b.style.left) / 100) * W, y: (parseFloat(b.style.top) / 100) * H }));
+  // Zona visible de la samarreta (la imatge té una mica de vora transparent).
+  const shirts: Box[] = btns.map((b, i) => {
+    const img = b.querySelector<HTMLImageElement>(".pl-shirt")!;
+    const w = img.offsetWidth, h = img.complete && img.offsetHeight ? img.offsetHeight : w * 1.15;
+    const { x, y } = centers[i];
+    return { l: x - w * 0.4, r: x + w * 0.4, t: y - h * 0.6, b: y + h * 0.32 };
   });
-  return room;
+  labels.forEach((l) => { l.dataset.fit = "0"; l.style.maxWidth = ""; });
+  const box = (i: number): Box => {
+    const l = labels[i], w = l.offsetWidth, { x, y } = centers[i];
+    return { l: x - w / 2 - 1, r: x + w / 2 + 1, t: y + l.offsetTop - 1, b: y + l.offsetTop + l.offsetHeight + 1 };
+  };
+  const clash = (i: number) => {
+    const a = box(i);
+    return a.l < 0 || a.r > W || shirts.some((s, j) => j !== i && overlap(a, s)) || labels.some((_, j) => j !== i && overlap(a, box(j)));
+  };
+  for (const level of ["1", "2"]) labels.forEach((l, i) => { if (clash(i)) l.dataset.fit = level; });
+  labels.forEach((l, i) => {
+    let w = l.offsetWidth;
+    while (clash(i) && w > W * 0.1) { w = Math.floor(w * 0.88); l.style.maxWidth = `${w}px`; }
+  });
 }
 
-// Amplada aproximada d'una etiqueta (lletra Escapulada a 3.1% de l'amplada del camp).
-const labelWidth = (text: string) => (text.length + 1) * 1.5 + 3;
-
-/** Nom sencer si hi cap; si no, només el nom (sense el cognom). */
-function fitName(name: string, dorsal: number | null, room: number): string {
-  const pre = dorsal == null ? "· " : `${dorsal} `;
-  return labelWidth(pre + name) <= room ? name : name.trim().split(/\s+/)[0];
-}
+/** Primer nom (sense cognoms). */
+const firstName = (name: string) => name.trim().split(/\s+/)[0];
 
 /**
  * Pissarra de l'onze inicial (NOMÉS staff): camp vist de dalt, tots els sistemes i les
@@ -218,6 +237,24 @@ type SheetProps = {
 /** El full de l'onze (el que es veu a la pissarra i el que surt al PDF per penjar al vestidor). */
 export function LineupSheet({ ref, c, formation, kit, spots, slots, byId, bench, noneCalled, picking, onPick }: SheetProps) {
   const lineup = { formation, kit };
+  const pitchRef = useRef<HTMLDivElement>(null);
+  const names = spots.map((_, i) => byId.get(slots[String(i)])?.display_name ?? "").join("|");
+  useLayoutEffect(() => {
+    const pitch = pitchRef.current;
+    if (!pitch) return;
+    const fit = () => fitLabels(pitch);
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(pitch);
+    // El PDF canvia la mida de les samarretes («pdf-mode»): es torna a col·locar abans de la foto.
+    const sheet = pitch.closest(".print-lineup");
+    const mo = new MutationObserver(fit);
+    if (sheet) mo.observe(sheet, { attributes: true, attributeFilter: ["class"] });
+    const imgs = [...pitch.querySelectorAll("img")];
+    imgs.forEach((im) => im.addEventListener("load", fit));
+    return () => { ro.disconnect(); mo.disconnect(); imgs.forEach((im) => im.removeEventListener("load", fit)); };
+  }, [formation, kit, names]);
   return (
     <div className="print-lineup" ref={ref}>
       <div className="print-head">
@@ -246,7 +283,7 @@ export function LineupSheet({ ref, c, formation, kit, spots, slots, byId, bench,
       </div>
 
       <div className="stadium">
-        <div className="pitch">
+        <div className="pitch" ref={pitchRef}>
           <svg className="pitch-lines" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
             <g fill="none" stroke="rgba(255,255,255,.9)" strokeWidth=".45">
               <rect x="1" y="1" width="66" height="103" />
@@ -284,7 +321,7 @@ export function LineupSheet({ ref, c, formation, kit, spots, slots, byId, bench,
                 <span className="pl-label esc">
                   {p ? (
                     <>
-                      <b>{p.dorsal ?? "·"}</b> {fitName(p.display_name, p.dorsal, labelRoom(spots, i))}
+                      <b>{p.dorsal ?? "·"}</b> <span className="pl-full">{p.display_name}</span><span className="pl-short">{firstName(p.display_name)}</span>
                     </>
                   ) : (
                     <>+ {s.label}</>
