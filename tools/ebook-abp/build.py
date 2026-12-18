@@ -33,6 +33,13 @@ def box(k):
     if sig is None: return pos_html(k)
     return f'<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>{e(sig.upper())}</b></div></div>'
 ROLES = [(r["name"], r["icon"], r["what"], r["players"]) for r in _d["roles"]]
+def dors(k):
+    # Dorsals posats al dibuix, amb les xifres del document de dorsals del club (img/xifra-N.png).
+    out = []
+    for x in _d["plays"][k-1].get("dorsals") or []:
+        ds = "".join(f'<img src="img/xifra-{c}.png" alt="">' for c in str(x["n"]) if c.isdigit())
+        out.append(f'<span class="dn" style="left:{float(x["x"])}%;top:{float(x["y"])}%">{ds}</span>')
+    return "".join(out)
 e = html.escape
 
 PATTERN = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16'%3E%3Cpath d='M0 3 L7 9 L14 3 L21 9 L28 3' "
@@ -131,6 +138,11 @@ table.sig .s { text-align: right; color: #2a3558; }
 .play h2 { font-size: 34pt; margin-top: 1mm; }
 .play .dia { margin-top: 5mm; border-radius: 3mm; overflow: hidden; box-shadow: 0 2mm 5mm rgba(6,24,71,.25); border: .8mm solid var(--navy); }
 .play .dia img { display: block; width: 100%; }
+/* dorsals al dibuix (xifres del document de dorsals del club) */
+.dia { position: relative; container-type: inline-size; }
+.dn { position: absolute; transform: translate(-50%, -46%); display: flex; gap: .12cqw; height: 2.9cqw; pointer-events: none; }
+.dn img { height: 100%; width: auto; display: block; }
+
 .signal { margin-top: 5mm; display: grid; grid-template-columns: auto 1fr; gap: 4mm; align-items: center; background: var(--navy); color: #fff; border-radius: 3mm; padding: 3.5mm 4mm; }
 .signal .k { font-size: 8.5pt; }
 .signal b { font-family: var(--display); font-weight: 400; font-size: 20pt; color: var(--goldl); letter-spacing: .02em; display: block; line-height: 1; margin-top: 1mm; }
@@ -185,7 +197,7 @@ ol.barrera li span { width: 7mm; height: 7mm; border-radius: 50%; background: va
             pages.append(f"""<section class="pg"><div class="pad"><div class="k">ABP DEFENSIVA</div><h2>QUI DEFENSA<br><em>CADA ZONA</em></h2>{resp_html()}</div>{band()}</section>""")
         for k, (ss, n, sig, img) in plays:
             pages.append(f"""<section class="pg play"><div class="pad"><div class="head"><div><div class="k">{label(k)}</div><h2>{e(n.upper())}</h2></div><div class="num">{code(k)}</div></div>
-              <div class="dia"><img src="{img if img.startswith('data:') else 'img/' + img}" alt="Dibuix de la jugada {e(n)}"></div>
+              <div class="dia"><img src="{img if img.startswith('data:') else 'img/' + img}" alt="Dibuix de la jugada {e(n)}">{dors(k)}</div>
               {box(k)}
               <div class="notes"><div class="k">NOTES</div><i></i><i></i><i></i><i></i></div></div>{band()}</section>""")
     pages.append("""<section class="pg back"><div class="c"><img src="escut.png" alt=""><p>JUNTES,<br><em>A PILOTA ATURADA</em></p><small>CE EUROPA · 2026/27 · DOCUMENT INTERN</small></div></section>""")
@@ -245,6 +257,37 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .play .num { font-family: var(--display); font-size: 64px; line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--goldl); }
 .dia { display: block; width: 100%; margin-top: 16px; padding: 0; border: 3px solid #fff; border-radius: 16px; overflow: hidden; background: var(--green); cursor: zoom-in; box-shadow: 0 20px 40px rgba(0,0,0,.45); }
 .dia img { display: block; width: 100%; height: auto; }
+/* dorsals al dibuix (xifres del document de dorsals del club) */
+.dia { position: relative; container-type: inline-size; }
+.dn { position: absolute; transform: translate(-50%, -46%); display: flex; gap: .12cqw; height: 2.9cqw; pointer-events: none; }
+.dn img { height: 100%; width: auto; display: block; }
+.dn.me::before { content: ""; position: absolute; left: 50%; top: 42%; width: 7.6cqw; height: 7.6cqw; transform: translate(-50%, -50%); border-radius: 50%; border: .7cqw solid var(--goldl); box-shadow: 0 0 2.4cqw var(--gold), inset 0 0 1.2cqw rgba(246,215,122,.7); animation: me-pulse 1.4s ease-in-out infinite; }
+@keyframes me-pulse { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: .75; } }
+.dz { position: relative; container-type: inline-size; width: min(100%, calc((100vh - 60px) * 1.594)); }
+.dz > img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.num-d { display: inline-flex; gap: 2px; height: 1.05em; vertical-align: -.12em; background: #fff; border-radius: 6px; padding: 2px 5px; }
+.num-d img { height: 100%; width: auto; }
+.me-pick { display: grid; gap: 6px; margin-top: 18px; }
+.me-pick span { font-family: var(--display); letter-spacing: .2em; color: var(--gold); font-size: 13px; }
+.me-pick select { font: inherit; font-size: 18px; font-family: var(--display); letter-spacing: .04em; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--gold); background: #fff; color: var(--ink); max-width: 420px; }
+.me-card { display: flex; align-items: center; gap: 16px; margin-top: 18px; background: #fff; color: var(--ink); border-radius: 18px; padding: 14px 16px; border-left: 6px solid var(--gold); }
+.me-card b { display: block; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1; }
+.me-card span { font-family: var(--display); letter-spacing: .2em; color: #8a6412; font-size: 13px; }
+.me-num { display: flex; gap: 3px; height: 62px; flex: none; }
+.me-num img { height: 100%; width: auto; }
+.me-sec { margin-top: 20px; }
+.me-sec .roles { margin-top: 8px; }
+.me-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.me-list li { display: flex; gap: 12px; align-items: baseline; background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; color: #d8e1ff; font-size: 14px; }
+.me-list b { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--goldl); min-width: 96px; letter-spacing: .02em; }
+.me-plays { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.me-plays a { display: flex; gap: 12px; align-items: baseline; font-family: var(--display); font-size: 26px; color: #fff; text-decoration: none; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 12px; }
+.me-plays span { color: var(--goldl); font-size: 17px; }
+.me-tag { margin: 12px 0 0; font-family: var(--display); letter-spacing: .06em; font-size: 18px; color: var(--ink); background: linear-gradient(135deg, #f6e3a8, var(--gold)); border-radius: 12px; padding: 8px 12px; max-width: none; }
+.names span.me { background: var(--goldl); box-shadow: 0 0 0 2px #fff; }
+table.sig tr.me td { background: rgba(246,215,122,.18); }
+ol.barrera li.me { background: rgba(246,215,122,.25); box-shadow: inset 0 0 0 2px var(--goldl); }
+@media (prefers-reduced-motion: reduce) { .dn.me::before { animation: none; } }
 .signal { margin-top: 14px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; background: #fff; color: var(--ink); border-radius: 16px; padding: 14px 16px; }
 .signal .hand { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #f6e3a8, var(--gold)); display: grid; place-items: center; font-size: 26px; }
 .signal .k { color: #8a6412; }
@@ -278,7 +321,7 @@ ol.barrera li span { width: 34px; height: 34px; border-radius: 50%; background: 
 .nav .bar i { display: block; height: 100%; width: 0; background: var(--goldl); transition: width .25s; }
 /* zoom */
 .zoom { position: fixed; inset: 0; z-index: 10; background: rgba(3,10,36,.96); display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); cursor: zoom-out; }
-.zoom img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+.zoom > img { max-width: 100%; max-height: 100%; border-radius: 10px; }
 .zoom span { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 18px; font-family: var(--display); color: var(--goldl); letter-spacing: .1em; }
 @media (orientation: landscape) and (max-height: 520px) { .play .in { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0 18px; align-items: start; } .play .head, .play .signal, .play .hint { grid-column: 2; } .play .dia { grid-column: 1; grid-row: 1 / span 4; } }
 @media (prefers-reduced-motion: reduce) { .book { scroll-behavior: auto; } .cover img { animation: none; } .nav .bar i { transition: none; } }
@@ -292,7 +335,7 @@ ol.barrera li span { width: 34px; height: 34px; border-radius: 50%; background: 
 <style id="css">{css}</style>
 <main class="book" id="book"></main>
 <nav class="nav" aria-label="Pàgines"><button id="prev" type="button" aria-label="Pàgina anterior">←</button>
-<div class="mid"><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>
+<div class="mid"><button id="me" type="button">JO</button><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>
 <button id="next" type="button" aria-label="Pàgina següent">→</button></nav>
 <script type="application/json" id="abp-data">{data}</script>
 <script id="app">{js}</script>"""
@@ -353,6 +396,19 @@ EDITOR_CSS = """
 .ed-msg.ok { color: #9be3b1; } .ed-msg.err { color: #ffb4ab; } .ed-msg.warn { color: var(--goldl); }
 .ed-cancel { font: inherit; font-size: 15px; padding: 10px 16px; border-radius: 99px; border: 1px solid rgba(255,255,255,.35); background: none; color: #fff; cursor: pointer; }
 .ed button:focus-visible, .ed input:focus-visible, .ed select:focus-visible, .ed-open:focus-visible { outline: 3px solid var(--royal); outline-offset: 2px; }
+.ed-nums { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; margin: 8px 0; }
+.ed-nums button { font: inherit; font-family: var(--display); font-size: 20px; min-width: 48px; min-height: 44px; border-radius: 10px; border: 1px solid #c9d1e8; background: #fff; color: var(--navy); cursor: pointer; }
+.ed-nums button.used { background: #e7ecf7; color: #8a94b4; }
+.ed-nums button[aria-pressed="true"] { background: var(--navy); color: var(--goldl); border-color: var(--navy); }
+.ed-other { width: 110px; }
+.ed input[type=number] { font: inherit; font-size: 16px; color: var(--ink); padding: 9px 10px; border: 1px solid #c9d1e8; border-radius: 10px; background: #fff; width: 100%; box-sizing: border-box; }
+.ed-place { position: relative; container-type: inline-size; border-radius: 12px; overflow: hidden; cursor: crosshair; margin: 8px 0; touch-action: manipulation; }
+.ed-place > img { display: block; width: 100%; height: auto; }
+.ed-place .dn { pointer-events: auto; cursor: pointer; }
+.ed-sq { display: grid; grid-template-columns: 72px 1fr 1.3fr 44px; gap: 6px; align-items: center; margin-top: 6px; }
+.ed-sq .ed-del { margin: 0; min-height: 40px; border-radius: 10px; border: 1px solid #f0c5c1; background: #fff; cursor: pointer; font: inherit; }
+.ed-chipadd { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 99px; border: 1px dashed var(--royal); background: #fff; color: var(--royal); cursor: pointer; }
+@media (max-width: 560px) { .ed-sq { grid-template-columns: 64px 1fr 44px; } .ed-sq input[data-sq="aka"] { grid-column: 1 / -1; grid-row: 2; } }
 @media (max-width: 560px) { .ed-play { grid-template-columns: 1fr; } .ed-pos { grid-template-columns: 1fr; } .ed-pos b { padding: 0; } }
 """
 

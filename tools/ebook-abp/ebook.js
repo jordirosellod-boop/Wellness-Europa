@@ -13,6 +13,30 @@ const up = (s) => esc(String(s ?? '').toUpperCase());
 const src = (img) => (/^data:image\/(jpeg|png|webp);base64,/.test(img) ? img : 'img/' + encodeURIComponent(img));
 const isDef = (d, cat) => d.defensive_cats.includes(cat);
 
+/* ---------------- Dorsals i «què em toca» ---------------- */
+// Les xifres són les del document de dorsals del club (img/xifra-0.png … xifra-9.png).
+const digits = (n) => String(n).replace(/\D/g, '').split('').map((c) => `<img src="img/xifra-${c}.png" alt="">`).join('');
+const num = (n, cls = 'num-d') => `<span class="${cls}" role="img" aria-label="Dorsal ${esc(n)}">${digits(n)}</span>`;
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+const rawTokens = (s) => String(s ?? '').split(/\s*(?:\/|,|\s+i\s+)\s*/).map((t) => t.trim()).filter(Boolean);
+const tokens = (s) => rawTokens(s).map(norm).filter(Boolean);
+const allNames = (d) => [...d.roles.flatMap((r) => r.players), ...d.responsibilities.map((r) => r[1]), ...Object.values(d.responsibility_of_position), ...d.barrier];
+/** Les jugadores: primer les de la plantilla (amb dorsal), després els noms del llibre que no hi són. */
+function people(d) {
+  const sq = (d.squad || []).filter((p) => String(p.name || '').trim()).map((p) => ({ n: p.n ?? null, name: p.name.trim(), keys: [...new Set([norm(p.name), ...(p.aka || []).map(norm)].filter(Boolean))] }))
+    .sort((a, b) => (a.n ?? 999) - (b.n ?? 999));
+  const known = new Set(sq.flatMap((p) => p.keys));
+  const extra = new Map();
+  allNames(d).forEach((raw) => rawTokens(raw).forEach((t) => { const k = norm(t); if (k && !known.has(k) && !extra.has(k)) extra.set(k, { n: null, name: t, keys: [k], extra: true }); }));
+  return [...sq, ...[...extra.values()].sort((a, b) => a.keys[0].localeCompare(b.keys[0]))];
+}
+const matches = (p, s) => !!p && tokens(s).some((k) => p.keys.includes(k));
+const ME_KEY = 'abp-jo';
+let ME = '';
+try { ME = localStorage.getItem(ME_KEY) || ''; } catch { /* sense emmagatzematge */ }
+const meOf = (d) => people(d).find((p) => p.keys[0] === ME) || null;
+const dorsalsHtml = (p, me) => (p.dorsals || []).map((x, k) => `<span class="dn${me && me.n != null && +x.n === +me.n ? ' me' : ''}" data-k="${k}" style="left:${+x.x}%;top:${+x.y}%">${digits(x.n)}</span>`).join('');
+
 function numbering(d) {
   const seen = {};
   return d.plays.map((p) => {
@@ -25,23 +49,49 @@ function numbering(d) {
 const LEGEND = `<div class="legend">
   <div><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M2 8 H50" stroke="#fff" stroke-width="3"/><path d="M44 3 L52 8 L44 13" fill="none" stroke="#fff" stroke-width="3"/></svg><span><b>PILOTA</b> Línia blanca contínua: el camí de la pilota.</span></div>
   <div><svg viewBox="0 0 60 16" aria-hidden="true"><path d="M2 8 H50" stroke="#0b1846" stroke-width="3" stroke-dasharray="3 3"/><path d="M44 3 L52 8 L44 13" fill="none" stroke="#0b1846" stroke-width="3"/></svg><span><b>MOVIMENT</b> Línia de punts blau marí: on corre la jugadora.</span></div>
-  <div><svg viewBox="0 0 60 30" aria-hidden="true"><circle cx="30" cy="15" r="12" fill="#fff" stroke="#0b1846" stroke-width="2"/><path d="M24 4 L30 10 L36 4" fill="none" stroke="#0b1846" stroke-width="3"/></svg><span><b>JUGADORA</b> Cada cercle és una de nosaltres.</span></div>
+  <div><svg viewBox="0 0 60 30" aria-hidden="true"><circle cx="30" cy="15" r="12" fill="#fff" stroke="#0b1846" stroke-width="2"/><path d="M24 4 L30 10 L36 4" fill="none" stroke="#0b1846" stroke-width="3"/></svg><span><b>JUGADORA</b> Cada cercle és una de nosaltres. El número és el dorsal de qui hi va.</span></div>
 </div>`;
+
+function mePage(d, N) {
+  const ps = people(d), p = meOf(d);
+  const opts = '<option value="">— Tria el teu nom —</option>' + ps.map((x) => `<option value="${esc(x.keys[0])}"${p && x.keys[0] === p.keys[0] ? ' selected' : ''}>${x.n != null ? esc(x.n) + ' · ' : ''}${esc(x.name)}</option>`).join('');
+  let body;
+  if (!ps.length) body = '<p>Encara no hi ha jugadores al llibre.</p>';
+  else if (!p) body = '<p>Tria el teu nom: et diem quin rol tens, on defenses i et marquem el dorsal a cada dibuix on surts.</p>';
+  else {
+    const rs = d.roles.filter((r) => r.players.some((s) => matches(p, s)));
+    const zones = new Map();
+    d.responsibilities.forEach(([a, b]) => { if (matches(p, b)) zones.set(a, d.position_meaning[a] || ''); });
+    Object.entries(d.responsibility_of_position).forEach(([q, s]) => { if (matches(p, s) && ![...zones.keys()].some((z) => norm(z) === norm(q))) zones.set(q, d.position_meaning[q] || ''); });
+    const bar = d.barrier.findIndex((s) => matches(p, s));
+    const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl]).filter(([, pl]) => (pl.dorsals || []).some((x) => +x.n === +p.n));
+    const sec = (k, html) => `<div class="me-sec"><div class="k">${k}</div>${html}</div>`;
+    body = `<div class="me-card">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div></div>`
+      + sec('EL MEU ROL', rs.length ? `<div class="roles">${rs.map((r) => `<div class="role"><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p></div>`).join('')}</div>` : '<p class="hint">Encara no tens cap rol assignat.</p>')
+      + sec('A DEFENSA', zones.size || bar >= 0 ? `<ul class="me-list">${[...zones].map(([z, m]) => `<li><b>${esc(z)}</b><span>${esc(m)}</span></li>`).join('')}${bar >= 0 ? `<li><b>BARRERA ${bar + 1}</b><span>Ets la número ${bar + 1} de la barrera a les faltes directes.</span></li>` : ''}</ul>` : '<p class="hint">No tens cap zona ni posició fixa a defensa.</p>')
+      + sec('JUGADES ON SURTS', plays.length ? `<ul class="me-plays">${plays.map(([i, pl]) => `<li><a href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span>${esc(N[i].code)}</span>${up(pl.name)}</a></li>`).join('')}</ul><p class="hint">Al dibuix, el teu dorsal brilla en daurat.</p>`
+        : `<p class="hint">${p.n == null ? 'Encara no tens dorsal a la plantilla del llibre.' : 'Encara no surts amb el dorsal a cap dibuix.'}</p>`);
+  }
+  return `<section class="page" id="jo"><div class="in"><div class="k">NOMÉS PER A TU</div><h2>QUÈ EM<br><em>TOCA FER</em></h2>
+    <label class="me-pick"><span>QUI ETS?</span><select id="me-sel">${opts}</select></label>${body}</div></section>`;
+}
 
 function pagesHtml(d) {
   const N = numbering(d);
+  const me = meOf(d);
   const out = [];
   out.push(`<section class="page cover" id="inici"><div class="in"><img src="escut.png" alt="Escut del CE Europa"><div class="k" style="margin-top:22px">FUTBOL FEMENÍ · 2a RFEF</div>
       <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div><button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button></div></section>`);
   out.push(`<section class="page" id="com-llegir"><div class="in"><div class="k">ABANS DE COMENÇAR</div><h2>COM LLEGIR<br><em>ELS DIBUIXOS</em></h2>
       <p>Aquí tens totes les nostres jugades d'ABP: còrners i faltes laterals en atac, i com ens col·loquem en defensa. Cada jugada té un nom i una senyal: quan la llançadora la fa, totes sabem què toca. Passa les pàgines amb el dit i toca un dibuix per veure'l en gran.</p>${LEGEND}</div></section>`);
-  const roles = d.roles.map((r) => `<div class="role "><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p><div class="names">${r.players.map((p) => `<span>${up(p)}</span>`).join('')}</div></div>`).join('');
+  out.push(mePage(d, N));
+  const roles = d.roles.map((r) => `<div class="role "><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p><div class="names">${r.players.map((p) => `<span${matches(me, p) ? ' class="me"' : ''}>${up(p)}</span>`).join('')}</div></div>`).join('');
   out.push(`<section class="page" id="rols"><div class="in"><div class="k">QUI FA QUÈ</div><h2>ELS NOSTRES<br><em>ROLS</em></h2><div class="roles">${roles}</div></div></section>`);
   const sig = d.plays.map((p, i) => (p.signal == null || isDef(d, p.cat) ? '' : `<tr><td class="c">${esc(N[i].code)}</td><td class="n"><a href="#jugada-${i + 1}" data-go="jugada-${i + 1}">${up(p.name)}</a></td><td class="s">${esc(p.signal)}</td></tr>`)).join('');
   out.push(`<section class="page" id="senyals"><div class="in"><div class="k">LA CHULETA</div><h2>TOTES LES<br><em>SENYALS</em></h2>
       <table class="sig">${sig}</table><p class="hint">Toca el nom d'una jugada per anar-hi.</p></div></section>`);
-  const resp = () => `<div class="resp "><div><div class="k">RESPONSABILITATS · REFERÈNCIES</div><table class="sig">${d.responsibilities.map(([a, b]) => `<tr><td class="c">${esc(a)}</td><td class="n">${up(b)}</td></tr>`).join('')}</table></div>`
-    + `<div><div class="k">BARRERA · ORDRE A LES FALTES DIRECTES</div><ol class="barrera">${d.barrier.map((n, i) => `<li><span>${i + 1}</span>${up(n)}</li>`).join('')}</ol></div></div>`;
+  const resp = () => `<div class="resp "><div><div class="k">RESPONSABILITATS · REFERÈNCIES</div><table class="sig">${d.responsibilities.map(([a, b]) => `<tr${matches(me, b) ? ' class="me"' : ''}><td class="c">${esc(a)}</td><td class="n">${up(b)}</td></tr>`).join('')}</table></div>`
+    + `<div><div class="k">BARRERA · ORDRE A LES FALTES DIRECTES</div><ol class="barrera">${d.barrier.map((n, i) => `<li${matches(me, n) ? ' class="me"' : ''}><span>${i + 1}</span>${up(n)}</li>`).join('')}</ol></div></div>`;
   d.sections.forEach((s, si) => {
     const plays = d.plays.map((p, i) => [i + 1, p]).filter(([, p]) => s.cats.includes(p.cat));
     const lis = plays.map(([k, p]) => `<li><a href="#jugada-${k}" data-go="jugada-${k}"><span>${esc(N[k - 1].code)}</span>${up(p.name)}</a></li>`).join('');
@@ -55,8 +105,10 @@ function pagesHtml(d) {
       } else {
         box = `<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>${up(p.signal || '—')}</b></div></div>`;
       }
+      const mine = me && me.n != null && (p.dorsals || []).some((x) => +x.n === +me.n);
       out.push(`<section class="page play" id="jugada-${k}"><div class="in"><div class="head"><div><div class="k">${esc(N[k - 1].label)}</div><h2>${up(p.name)}</h2></div><div class="num" aria-hidden="true">${esc(N[k - 1].code)}</div></div>
-              <button class="dia" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004"></button>
+              <button class="dia" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004">${dorsalsHtml(p, me)}</button>
+              ${mine ? `<p class="me-tag">★ HI SURTS AMB EL ${num(me.n)} · el teu dorsal brilla al dibuix</p>` : ''}
               ${box}</div></section>`);
     });
   });
@@ -80,8 +132,16 @@ const update = () => {
 let t; book.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(update, 60); });
 prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
 document.getElementById('toc').onclick = () => go(pages.findIndex((p) => p.id === 'senyals'));
+const meBtn = document.getElementById('me'); if (meBtn) meBtn.onclick = () => go(pages.findIndex((p) => p.id === 'jo'));
+book.addEventListener('change', (e) => {
+  if (e.target.id !== 'me-sel') return;
+  ME = e.target.value;
+  try { if (ME) localStorage.setItem(ME_KEY, ME); else localStorage.removeItem(ME_KEY); } catch { /* res */ }
+  const at = cur; book.innerHTML = pagesHtml(DATA); pages = [...book.querySelectorAll('.page')]; go(at, false); update();
+  document.getElementById('me-sel')?.focus();
+});
 document.addEventListener('keydown', (e) => {
-  if (document.querySelector('.ed')) return;
+  if (document.querySelector('.ed') || e.target.closest?.('select, input')) return;
   if (document.querySelector('.zoom')) { if (e.key === 'Escape') closeZoom(); return; }
   if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1);
 });
@@ -89,13 +149,14 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('.ed')) return;
   const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(pages.findIndex((p) => p.id === a.dataset.go)); return; }
   if (e.target.closest('[data-next]')) go(1); if (e.target.closest('[data-first]')) go(0);
-  const d = e.target.closest('.dia'); if (d) openZoom(d.querySelector('img'));
+  const d = e.target.closest('.dia'); if (d) openZoom(d);
 });
-function openZoom(img) {
+function openZoom(dia) {
+  const img = dia.querySelector('img');
   const z = document.createElement('div'); z.className = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', img.alt);
-  const i = document.createElement('img'); i.src = img.src; i.alt = img.alt;
+  const w = document.createElement('div'); w.className = 'dz'; w.innerHTML = dia.innerHTML;
   const s = document.createElement('span'); s.textContent = 'TANCAR ✕';
-  z.append(i, s); z.onclick = closeZoom; document.body.appendChild(z);
+  z.append(w, s); z.onclick = closeZoom; document.body.appendChild(z);
 }
 function closeZoom() { document.querySelector('.zoom')?.remove(); }
 const fromHash = () => { const i = pages.findIndex((p) => '#' + p.id === location.hash); if (i >= 0) { go(i, false); setTimeout(update, 80); } };
@@ -112,7 +173,7 @@ function pageDoc(d) {
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
   return SKELETON + `<title>Llibre d'ABP</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style id="css">${CSS}</style>\n`
     + `<main class="book" id="book"></main>\n<nav class="nav" aria-label="Pàgines"><button id="prev" type="button" aria-label="Pàgina anterior">←</button>\n`
-    + `<div class="mid"><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>\n`
+    + `<div class="mid"><button id="me" type="button">JO</button><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>\n`
     + `<button id="next" type="button" aria-label="Pàgina següent">→</button></nav>\n`
     + `<script type="application/json" id="abp-data">${json}<\/script>\n<script id="app">${APP}<\/script></body></html>`;
 }
@@ -150,9 +211,37 @@ function readImage(file) {
   });
 }
 
+/** Centre del cercle blanc més proper al lloc on s'ha tocat (x i y de 0 a 1). Si no n'hi ha, el lloc tocat. */
+const pixCache = new Map();
+async function snap(url, x, y) {
+  try {
+    let c = pixCache.get(url);
+    if (!c) {
+      const im = new Image(); im.src = url; await im.decode();
+      const cv = document.createElement('canvas'); cv.width = 400; cv.height = Math.round(400 * im.naturalHeight / im.naturalWidth);
+      const g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height);
+      c = { w: cv.width, h: cv.height, px: g.getImageData(0, 0, cv.width, cv.height).data }; pixCache.set(url, c);
+    }
+    let cx = x * c.w, cy = y * c.h; const R = c.w * 0.034;
+    for (let it = 0; it < 4; it++) {
+      let sx = 0, sy = 0, k = 0;
+      for (let yy = Math.floor(cy - R); yy <= cy + R; yy++) for (let xx = Math.floor(cx - R); xx <= cx + R; xx++) {
+        if (xx < 0 || yy < 0 || xx >= c.w || yy >= c.h || (xx - cx) ** 2 + (yy - cy) ** 2 > R * R) continue;
+        const o = (yy * c.w + xx) * 4;
+        if (c.px[o] > 222 && c.px[o + 1] > 222 && c.px[o + 2] > 222) { sx += xx; sy += yy; k++; }
+      }
+      if (k < R * R * 0.9) return it ? [cx / c.w, cy / c.h] : [x, y];
+      cx = sx / k; cy = sy / k;
+    }
+    return [cx / c.w, cy / c.h];
+  } catch { return [x, y]; }
+}
+
 function openEditor(start, notice) {
   const d = structuredClone(start || DATA);
+  d.squad ||= [];
   let tab = 'jugades';
+  let placing = null, sel = null; // jugada on es posen dorsals i dorsal triat
   const ed = document.createElement('div');
   ed.className = 'ed'; ed.setAttribute('role', 'dialog'); ed.setAttribute('aria-label', 'Editar l’e-book');
   document.body.appendChild(ed);
@@ -161,13 +250,36 @@ function openEditor(start, notice) {
 
   function chips(list, key) {
     return `<div class="ed-chips">${list.map((n, i) => `<span>${esc(n)}<button type="button" data-act="chip-del" data-key="${key}" data-i="${i}" aria-label="Treure ${esc(n)}">×</button></span>`).join('')}
-      <input type="text" placeholder="Escriu i prem Intro…" data-add="${key}" aria-label="Afegir"></div>`;
+      <input type="text" placeholder="Escriu i prem Intro…" data-add="${key}" aria-label="Afegir"${key.startsWith('role') ? ' list="ed-names"' : ''}></div>`;
   }
 
   function render() {
     const N = numbering(d);
     let body = '';
-    if (tab === 'jugades') {
+    const sqNums = [...new Set(d.squad.map((x) => x.n).filter((n) => n != null))].sort((a, b) => a - b);
+    if (placing != null) {
+      const p = d.plays[placing]; p.dorsals ||= [];
+      const used = new Set(p.dorsals.map((x) => +x.n));
+      const who = (n) => d.squad.find((x) => +x.n === +n)?.name || '';
+      body = `<div class="ed-box"><div class="ed-row"><button type="button" data-act="place-done">← Tornar</button><b class="ed-code">${esc(N[placing].code)}</b><b>${up(p.name)}</b></div>
+        <p class="ed-note"><b>1.</b> Tria el dorsal. <b>2.</b> Toca el cercle de la jugadora al dibuix (el número s'hi centra sol). Per treure un dorsal, toca'l.</p>
+        <div class="ed-nums">${sqNums.map((n) => `<button type="button" data-act="pick-n" data-n="${n}" aria-pressed="${sel === n}"${used.has(n) ? ' class="used"' : ''} title="${esc(who(n))}">${n}</button>`).join('')}
+          <label class="ed-other">${sqNums.length ? 'Un altre' : 'Dorsal'}<input type="number" min="0" max="99" inputmode="numeric" data-other value="${sel != null && !sqNums.includes(sel) ? sel : ''}"></label></div>
+        ${sel != null ? `<p class="ed-note">Dorsal triat: <b>${sel}</b>${who(sel) ? ` · ${esc(who(sel))}` : ''}</p>` : ''}
+        <div class="ed-place" data-place><img src="${src(p.img)}" alt="">${dorsalsHtml(p, null)}</div>
+        <div class="ed-row"><button type="button" class="ed-del" data-act="place-clear" ${p.dorsals.length ? '' : 'disabled'}>Treure tots els dorsals d'aquesta jugada</button></div></div>`;
+    } else if (tab === 'dorsals') {
+      const extra = people(d).filter((x) => x.extra);
+      body = `<div class="ed-box"><h3>Plantilla i dorsals</h3>
+        <p class="ed-note">Posa el dorsal i el nom de cada jugadora. A «També la dius» escriu els altres noms amb què surt al llibre (rols, defensa, barrera), separats per comes. Així cada jugadora es troba a «Què em toca fer».</p>
+        ${d.squad.map((x, i) => `<div class="ed-sq"><input type="number" min="0" max="99" inputmode="numeric" class="ed-n" data-sq="n" data-i="${i}" value="${x.n ?? ''}" aria-label="Dorsal">
+          <input type="text" data-sq="name" data-i="${i}" value="${esc(x.name)}" placeholder="Nom" maxlength="40" aria-label="Nom">
+          <input type="text" data-sq="aka" data-i="${i}" value="${esc((x.aka || []).join(', '))}" placeholder="També la dius…" maxlength="120" aria-label="Altres noms">
+          <button type="button" class="ed-del" data-act="sq-del" data-i="${i}" aria-label="Treure">✕</button></div>`).join('')}
+        <button type="button" class="ed-add" data-act="sq-add">+ Afegir jugadora</button></div>`
+        + (extra.length ? `<div class="ed-box"><h3>Noms del llibre que no són a la plantilla</h3><p class="ed-note">Toca'n un per afegir-lo com a jugadora nova (després li poses el dorsal). Si és una que ja hi és amb un altre nom, escriu-lo a «També la dius».</p>
+          <div class="ed-chips">${extra.map((x) => `<button type="button" class="ed-chipadd" data-act="sq-from" data-name="${esc(x.name)}">+ ${esc(x.name)}</button>`).join('')}</div></div>` : '');
+    } else if (tab === 'jugades') {
       body = d.plays.map((p, i) => `<div class="ed-play">
         <button type="button" class="ed-thumb" data-act="img" data-i="${i}" title="Canvia el dibuix"><img src="${src(p.img)}" alt=""><span>Canvia el dibuix</span></button>
         <div class="ed-fields">
@@ -179,6 +291,7 @@ function openEditor(start, notice) {
           <div class="ed-row ed-btns">
             <button type="button" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Pujar">↑</button>
             <button type="button" data-act="down" data-i="${i}" ${i === d.plays.length - 1 ? 'disabled' : ''} aria-label="Baixar">↓</button>
+            <button type="button" data-act="place" data-i="${i}">Dorsals${(p.dorsals || []).length ? ` (${p.dorsals.length})` : ''}</button>
             <button type="button" class="ed-del" data-act="play-del" data-i="${i}">Treure</button>
           </div>
         </div></div>`).join('')
@@ -190,6 +303,7 @@ function openEditor(start, notice) {
           <button type="button" class="ed-del" data-act="role-del" data-i="${i}">Treure</button></div>
         <label>Què fan<input type="text" data-r="what" data-i="${i}" value="${esc(r.what)}" maxlength="120"></label>
         <span class="ed-lbl">Jugadores</span>${chips(r.players, 'role:' + i)}</div>`).join('')
+        + `<datalist id="ed-names">${people(d).map((x) => `<option value="${esc(x.name)}">`).join('')}</datalist>`
         + `<button type="button" class="ed-add" data-act="role-add">+ Afegir rol</button>`;
     } else {
       const allPos = [...new Set([...(d.positions.D || []), ...(d.positions.E || [])])];
@@ -212,7 +326,7 @@ function openEditor(start, notice) {
     ed.innerHTML = `<div class="ed-in">
       <header class="ed-h"><div><div class="k">MODE EDICIÓ · NOMÉS TU HO VEUS</div><h2>EDITAR L’<em>E-BOOK</em></h2></div>
         <button type="button" class="ed-x" data-act="close" aria-label="Tancar">✕</button></header>
-      <div class="ed-tabs" role="tablist">${[['jugades', 'Jugades'], ['rols', 'Rols'], ['defensa', 'Defensa']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
+      <div class="ed-tabs" role="tablist">${[['jugades', 'Jugades'], ['dorsals', 'Dorsals'], ['rols', 'Rols'], ['defensa', 'Defensa']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k && placing == null}" data-tab="${k}">${l}</button>`).join('')}</div>
       <div class="ed-body">${body}</div></div>
       <footer class="ed-f"><p class="ed-msg ${msgKind}" ${msg ? '' : 'hidden'}>${esc(msg)}</p>
         <button type="button" class="ed-cancel" data-act="close">Descarta</button>
@@ -232,6 +346,10 @@ function openEditor(start, notice) {
     else if ('bar' in el.dataset) d.barrier[i] = el.value;
     else if (el.dataset.mean) d.position_meaning[el.dataset.mean] = el.value;
     else if (el.dataset.who) { if (el.value.trim()) d.responsibility_of_position[el.dataset.who] = el.value; else delete d.responsibility_of_position[el.dataset.who]; }
+    else if (el.dataset.sq === 'n') d.squad[i].n = el.value === '' ? null : Math.max(0, Math.min(99, parseInt(el.value, 10) || 0));
+    else if (el.dataset.sq === 'name') d.squad[i].name = el.value;
+    else if (el.dataset.sq === 'aka') d.squad[i].aka = el.value.split(',').map((t) => t.trim()).filter(Boolean);
+    else if ('other' in el.dataset) { sel = el.value === '' ? null : Math.max(0, Math.min(99, parseInt(el.value, 10) || 0)); ed.querySelectorAll('[data-act="pick-n"]').forEach((b) => b.setAttribute('aria-pressed', 'false')); }
   });
   ed.addEventListener('change', (e) => {
     const el = e.target;
@@ -250,7 +368,21 @@ function openEditor(start, notice) {
     ed.querySelector(`[data-add="${el.dataset.add}"]`)?.focus();
   });
   ed.addEventListener('click', async (e) => {
-    const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; render(); return; }
+    const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; placing = null; render(); return; }
+    const pl = e.target.closest('[data-place]');
+    if (pl && placing != null) {
+      const p = d.plays[placing];
+      const dn = e.target.closest('.dn');
+      if (dn) { p.dorsals.splice(+dn.dataset.k, 1); render(); return; }
+      if (sel == null) { say('Primer tria quin dorsal vols posar.', 'warn'); return; }
+      const r = pl.querySelector('img').getBoundingClientRect();
+      let [x, y] = await snap(src(p.img), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      x = Math.round(Math.min(1, Math.max(0, x)) * 1000) / 10; y = Math.round(Math.min(1, Math.max(0, y)) * 1000) / 10;
+      p.dorsals = p.dorsals.filter((q) => +q.n !== +sel); p.dorsals.push({ n: sel, x, y });
+      const used = new Set(p.dorsals.map((q) => +q.n));
+      sel = sqNumsOf().find((n) => !used.has(n)) ?? null;
+      say(''); render(); return;
+    }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const i = +b.dataset.i, act = b.dataset.act;
     const swap = (arr, a, c) => { [arr[a], arr[c]] = [arr[c], arr[a]]; };
@@ -265,6 +397,13 @@ function openEditor(start, notice) {
       if (act === 'img') d.plays[i].img = img;
       else { d.plays.push({ cat: 'C', name: 'Jugada nova', signal: '', img }); say('Jugada afegida al final: posa-li el nom, el tipus i la senyal.', ''); }
     }
+    else if (act === 'place') { placing = i; const used = new Set((d.plays[i].dorsals || []).map((q) => +q.n)); sel = sqNumsOf().find((n) => !used.has(n)) ?? null; say(''); }
+    else if (act === 'place-done') { placing = null; tab = 'jugades'; }
+    else if (act === 'pick-n') sel = +b.dataset.n;
+    else if (act === 'place-clear') { if (!confirm('Segur que vols treure tots els dorsals d’aquesta jugada?')) return; d.plays[placing].dorsals = []; }
+    else if (act === 'sq-add') d.squad.push({ n: null, name: '', aka: [] });
+    else if (act === 'sq-del') d.squad.splice(i, 1);
+    else if (act === 'sq-from') d.squad.push({ n: null, name: b.dataset.name, aka: [] });
     else if (act === 'role-del') { if (!confirm(`Segur que vols treure el rol «${d.roles[i].name}»?`)) return; d.roles.splice(i, 1); }
     else if (act === 'role-add') d.roles.push({ name: 'Rol nou', icon: '⭐', what: '', players: [] });
     else if (act === 'chip-del') {
@@ -279,6 +418,8 @@ function openEditor(start, notice) {
     render();
   });
 
+  function sqNumsOf() { return [...new Set(d.squad.map((x) => x.n).filter((n) => n != null))].sort((a, b) => a - b); }
+
   function close() {
     if (JSON.stringify(d) !== JSON.stringify(start || DATA) && !confirm('Tens canvis sense desar. Els vols descartar?')) return;
     try { sessionStorage.removeItem(DRAFT); } catch { /* res */ }
@@ -290,6 +431,11 @@ function openEditor(start, notice) {
     d.roles.forEach((r) => { r.name = r.name.trim(); r.what = r.what.trim(); });
     d.responsibilities = d.responsibilities.map(([a, b]) => [a.trim(), b.trim()]).filter(([a, b]) => a || b);
     d.barrier = d.barrier.map((n) => n.trim()).filter(Boolean);
+    d.squad = d.squad.map((x) => ({ n: x.n ?? null, name: String(x.name || '').trim(), aka: (x.aka || []).filter(Boolean) })).filter((x) => x.name || x.n != null);
+    const nums = d.squad.map((x) => x.n).filter((n) => n != null);
+    const dup = nums.find((n, k) => nums.indexOf(n) !== k);
+    if (dup != null) { tab = 'dorsals'; placing = null; render(); say(`El dorsal ${dup} surt repetit a la plantilla.`, 'err'); return; }
+    if (d.squad.some((x) => !x.name)) { tab = 'dorsals'; placing = null; render(); say('Hi ha un dorsal sense nom a la plantilla.', 'err'); return; }
     const bad = d.plays.findIndex((p) => !p.name || (!isDef(d, p.cat) && !p.signal));
     if (bad >= 0) { tab = 'jugades'; render(); say(`A la jugada ${bad + 1} li falta el nom o la senyal.`, 'err'); return; }
     if (d.roles.some((r) => !r.name)) { tab = 'rols'; render(); say('Hi ha un rol sense nom.', 'err'); return; }
