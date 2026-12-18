@@ -89,9 +89,9 @@ export function newTask(): Task {
   };
 }
 
-export async function fetchPlans(): Promise<Pick<Plan, "id" | "plan_date" | "start_time" | "rival" | "session_no" | "updated_at">[]> {
+export async function fetchPlans(): Promise<Pick<Plan, "id" | "plan_date" | "start_time" | "rival" | "session_no" | "jornada" | "microcycle" | "updated_at">[]> {
   const sb = supabase();
   return fetchAll((f, t) =>
-    sb.from("training_plans").select("id, plan_date, start_time, rival, session_no, updated_at").order("plan_date", { ascending: false }).order("id").range(f, t),
+    sb.from("training_plans").select("id, plan_date, start_time, rival, session_no, jornada, microcycle, updated_at").order("plan_date", { ascending: false }).order("id").range(f, t),
   );
 }

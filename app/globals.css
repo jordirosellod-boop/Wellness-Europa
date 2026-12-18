@@ -4303,3 +4303,19 @@ button.season-label:active { transform: scale(.96); }
 .santa-people label:has(input:not(:checked)) span { text-decoration: line-through; opacity: .55; }
 .santa-people small { margin-left: auto; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--or); }
 .santa-card { background: radial-gradient(120% 80% at 0% 0%, #3a2470, #1d1142 60%, #0d0826); box-shadow: 0 12px 26px rgba(13, 8, 38, .4); }
+
+/* Plantilles agrupades per microcicle */
+.mc-list { display: grid; gap: 8px; }
+.mc { border: 1px solid var(--vora); border-radius: 12px; background: #fff; overflow: hidden; }
+.mc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; }
+.mc > summary::-webkit-details-marker { display: none; }
+.mc > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid var(--blau); border-bottom: 2px solid var(--blau); transform: rotate(45deg) translateY(-3px); transition: transform .2s var(--ease); }
+.mc[open] > summary::after { transform: rotate(-135deg) translateY(-3px); }
+.mc[open] > summary { border-bottom: 1px solid var(--vora); background: var(--blau-clar); }
+.mc-title { display: grid; gap: 2px; }
+.mc-title b { color: var(--blau); }
+.mc .list { margin: 0; padding: 4px 14px 8px; }
+.mc .list li { flex-wrap: nowrap; gap: 10px; }
+.mc .list li > span { min-width: 0; }
+.mc .list li .btn { flex: none; }
+.mc-day { display: inline-block; min-width: 46px; margin-right: 8px; padding: 2px 6px; border-radius: 6px; background: var(--blau); color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }

@@ -17,6 +17,7 @@ import { safeName } from "@/lib/share-file";
 import { activeOn, fetchInjuries } from "@/lib/rehab";
 import { fetchAll, supabase } from "@/lib/supabase";
 import { fmtDate, todayMadrid, type Profile } from "@/lib/wellness";
+import { fmtShort, startOfWeek } from "@/lib/dates";
 import { Loading } from "@/components/loading";
 import { LibraryPicker, SaveToLibrary } from "@/components/task-library";
 import { taskMinutes } from "@/lib/task-library";
@@ -150,23 +151,62 @@ function PlanList({ onOpen }: { onOpen: (id: string) => void }) {
       </section>
       {error && <p className="msg error">{error}</p>}
       {!plans && !error && <Loading />}
-      {plans && plans.length > 0 && (
-        <section className="card">
-          <h2>Les meves plantilles</h2>
-          <ul className="list">
-            {plans.map((p) => (
-              <li key={p.id} className="row between">
-                <span>
-                  <b>{fmtDate(p.plan_date)}</b>
-                  <span className="muted small">{p.session_no ? ` · Sessió ${p.session_no}` : ""}{p.rival ? <> · vs <span className="team-inline"><Crest name={p.rival} size={16} />{p.rival}</span></> : ""}</span>
-                </span>
-                <button className="btn small" onClick={() => onOpen(p.id)}>Obrir</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {plans && plans.length > 0 && <Microcycles plans={plans} onOpen={onOpen} />}
     </>
+  );
+}
+
+type PlanRow = Awaited<ReturnType<typeof fetchPlans>>[number];
+
+/** Les sessions agrupades per microcicle: totes les que preparen el mateix partit (jornada i rival).
+ *  Si una sessió no té partit (pretemporada, aturada…), s'agrupa per setmana. El més recent, a dalt i obert. */
+function Microcycles({ plans, onOpen }: { plans: PlanRow[]; onOpen: (id: string) => void }) {
+  const groups: { key: string; jornada: string | null; rival: string | null; week: string | null; items: PlanRow[] }[] = [];
+  const byKey = new Map<string, (typeof groups)[number]>();
+  for (const p of plans) {
+    const week = startOfWeek(p.plan_date);
+    const key = p.jornada || p.rival ? `m:${p.jornada ?? ""}|${p.rival ?? ""}` : `w:${week}`;
+    let g = byKey.get(key);
+    if (!g) { g = { key, jornada: p.jornada, rival: p.rival, week: p.jornada || p.rival ? null : week, items: [] }; byKey.set(key, g); groups.push(g); }
+    g.items.push(p);
+  }
+  return (
+    <section className="card">
+      <h2>Les meves plantilles</h2>
+      <div className="mc-list">
+        {groups.map((g, gi) => {
+          const items = [...g.items].sort((a, b) => a.plan_date.localeCompare(b.plan_date) || (a.start_time ?? "").localeCompare(b.start_time ?? ""));
+          const first = items[0].plan_date, last = items[items.length - 1].plan_date;
+          return (
+            <details key={g.key} className="mc" open={gi === 0}>
+              <summary>
+                <span className="mc-title">
+                  {g.week ? <b>Setmana del {fmtShort(g.week)}</b> : (
+                    <b>
+                      Microcicle{g.jornada ? ` ${g.jornada}` : ""}
+                      {g.rival && <span className="team-inline">&nbsp;· vs <Crest name={g.rival} size={16} />{g.rival}</span>}
+                    </b>
+                  )}
+                  <small className="muted">{first === last ? fmtShort(first) : `${fmtShort(first)} – ${fmtShort(last)}`} · {items.length} {items.length === 1 ? "sessió" : "sessions"}</small>
+                </span>
+              </summary>
+              <ul className="list">
+                {items.map((p) => (
+                  <li key={p.id} className="row between">
+                    <span>
+                      {p.microcycle && <span className="mc-day">{p.microcycle}</span>}
+                      <b>{fmtDate(p.plan_date)}</b>
+                      <span className="muted small">{p.session_no ? ` · Sessió ${p.session_no}` : ""}</span>
+                    </span>
+                    <button className="btn small" onClick={() => onOpen(p.id)}>Obrir</button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
