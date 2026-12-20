@@ -352,16 +352,21 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 /* fotos retallades de les jugadores (opcionals) */
 .wl-p b i { display: none; }
 .wl-grid.cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
-.wl-grid.cards .wl-p { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 0; padding: 0; aspect-ratio: 3 / 4; min-height: 0; overflow: hidden; border: 0; border-radius: 14px;
-  background: radial-gradient(120% 80% at 50% 18%, #1f4fbf 0%, #0b2a6e 45%, #04123a 100%); color: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(246,215,122,.85), inset 0 0 0 4px rgba(6,24,71,.9), inset 0 0 0 5px rgba(246,215,122,.35), 0 8px 18px rgba(0,0,0,.35); }
-.wl-grid.cards .wl-p::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(60% 40% at 50% 30%, rgba(246,215,122,.22), transparent 70%); }
-.wl-grid.cards .wl-num { position: absolute; left: 8px; top: 8px; height: 30%; z-index: 3; gap: 1px; filter: brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
-.wl-grid.cards .wl-ph { position: absolute; right: -9%; bottom: 22px; height: 78%; width: auto; z-index: 2; filter: drop-shadow(0 8px 12px rgba(0,0,0,.5)); }
-.wl-grid.cards .wl-p b { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; padding: 7px 4px 5px; line-height: 1;
-  background: linear-gradient(135deg, #f6e3a8, var(--gold) 60%, #b8913f); color: var(--ink); }
-.wl-grid.cards .wl-p b i { display: none; }
-.wl-grid.cards .wl-p:not(:has(.wl-ph)) .wl-num { opacity: .9; filter: brightness(0) invert(1); height: 40%; top: 20%; }
+.wl-grid.cards .wl-p { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 0; padding: 0; aspect-ratio: 3 / 4; min-height: 0; overflow: hidden; border: 0; border-radius: 14px; color: #fff;
+  background:
+    radial-gradient(55% 38% at 64% 30%, rgba(120,170,255,.38), transparent 70%),
+    repeating-linear-gradient(-58deg, rgba(255,255,255,.045) 0 10px, transparent 10px 24px),
+    linear-gradient(160deg, #16409e 0%, #0b2a6e 45%, #051640 100%);
+  box-shadow: inset 0 0 0 1px rgba(246,215,122,.9), inset 0 0 0 3px #061847, inset 0 0 0 4px rgba(246,215,122,.4), 0 10px 22px rgba(0,0,0,.4); }
+.wl-grid.cards .wl-p::before { content: ""; position: absolute; right: 7px; top: 7px; width: 26%; aspect-ratio: 1; z-index: 1; background: url(escut.png) center / contain no-repeat; opacity: .14; filter: grayscale(1) brightness(2); }
+.wl-grid.cards .wl-num { position: absolute; left: 8px; top: 8px; height: 30%; z-index: 3; display: flex; gap: 1px; filter: drop-shadow(0 0 1px #061847) drop-shadow(0 0 1px #061847) drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+.wl-grid.cards .wl-num i { display: block; height: 100%; aspect-ratio: 63 / 120; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+  background: linear-gradient(170deg, #fff6d6 0%, #f6d77a 30%, #d9b25a 55%, #a8812e 78%, #f3d98f 100%); }
+.wl-grid.cards .wl-ph { position: absolute; right: -9%; bottom: 24px; height: 78%; width: auto; z-index: 2; filter: drop-shadow(0 8px 12px rgba(0,0,0,.5)); }
+.wl-grid.cards .wl-p b { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; font-size: 15px; letter-spacing: .08em; padding: 8px 4px 6px; line-height: 1;
+  background: linear-gradient(180deg, #0a2160, #061847); color: var(--goldl); border-top: 1.5px solid var(--gold); }
+.wl-grid.cards .wl-p b::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 34px; background: linear-gradient(transparent, rgba(6,24,71,.92)); pointer-events: none; }
+.wl-grid.cards .wl-p:not(:has(.wl-ph)) .wl-num { height: 40%; top: 20%; left: 50%; transform: translateX(-50%); }
 .me-card.has-ph { position: relative; min-height: 132px; padding-right: 128px; background: linear-gradient(120deg, #fff 55%, #e9eefb); }
 .me-ph { position: absolute; right: 6px; bottom: 0; height: 150%; max-height: 190px; width: auto; filter: drop-shadow(0 6px 12px rgba(6,24,71,.35)); }
 .me-card.has-ph.shine { overflow: visible; margin-top: 64px; }
