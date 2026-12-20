@@ -355,7 +355,6 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .wl-grid.cards .wl-p { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 0; padding: 0; aspect-ratio: 3 / 4; min-height: 0; overflow: hidden; border: 0; border-radius: 14px; color: #fff;
   background:
     radial-gradient(55% 38% at 64% 30%, rgba(120,170,255,.38), transparent 70%),
-    repeating-linear-gradient(-58deg, rgba(255,255,255,.045) 0 10px, transparent 10px 24px),
     linear-gradient(160deg, #16409e 0%, #0b2a6e 45%, #051640 100%);
   box-shadow: inset 0 0 0 1px rgba(246,215,122,.9), inset 0 0 0 3px #061847, inset 0 0 0 4px rgba(246,215,122,.4), 0 10px 22px rgba(0,0,0,.4); }
 .wl-grid.cards .wl-p::before { content: ""; position: absolute; right: 7px; top: 7px; width: 26%; aspect-ratio: 1; z-index: 1; background: url(escut.png) center / contain no-repeat; opacity: .14; filter: grayscale(1) brightness(2); }
