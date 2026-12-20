@@ -33,8 +33,8 @@ function people(d) {
 const matches = (p, s) => !!p && tokens(s).some((k) => p.keys.includes(k));
 const ME_KEY = 'abp-jo';
 const MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Repàs «abans del partit» (encara en prova: només surt si el llibre es construeix amb ABP_PREMATCH=on).
-const PREMATCH = '__PREMATCH__' === 'on';
+// Repàs «abans del partit» (es pot amagar construint el llibre amb ABP_PREMATCH=off).
+const PREMATCH = '__PREMATCH__' !== 'off';
 let ME = '';
 try { ME = localStorage.getItem(ME_KEY) || ''; } catch { /* sense emmagatzematge */ }
 const meOf = (d) => people(d).find((p) => p.keys[0] === ME) || null;

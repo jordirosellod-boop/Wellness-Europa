@@ -429,7 +429,7 @@ ol.barrera li span { width: 34px; height: 34px; border-radius: 50%; background: 
 @media (prefers-reduced-motion: reduce) { .book { scroll-behavior: auto; } .cover img { animation: none; } .nav .bar i { transition: none; } }
 """
     css += EDITOR_CSS
-    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ebook.js"), encoding="utf-8").read().replace("'__SKELETON__'", json.dumps(SKELETON)).replace("'__PREMATCH__'", json.dumps(os.environ.get("ABP_PREMATCH", "off")))
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ebook.js"), encoding="utf-8").read().replace("'__SKELETON__'", json.dumps(SKELETON)).replace("'__PREMATCH__'", json.dumps(os.environ.get("ABP_PREMATCH", "on")))
     data = json.dumps({k: v for k, v in _d.items() if not k.startswith("_")}, ensure_ascii=False).replace("<", "\\u003c")
     # La pàgina es dibuixa amb ebook.js a partir de les dades; així el mode edició la pot tornar a publicar sola.
     doc = f"""<title>Llibre d'ABP</title>
