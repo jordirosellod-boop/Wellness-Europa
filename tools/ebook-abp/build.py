@@ -357,7 +357,6 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
     radial-gradient(55% 38% at 64% 30%, rgba(120,170,255,.38), transparent 70%),
     linear-gradient(160deg, #16409e 0%, #0b2a6e 45%, #051640 100%);
   box-shadow: inset 0 0 0 1px rgba(246,215,122,.9), inset 0 0 0 3px #061847, inset 0 0 0 4px rgba(246,215,122,.4), 0 10px 22px rgba(0,0,0,.4); }
-.wl-grid.cards .wl-p::before { content: ""; position: absolute; right: 7px; top: 7px; width: 26%; aspect-ratio: 1; z-index: 1; background: url(escut.png) center / contain no-repeat; opacity: .14; filter: grayscale(1) brightness(2); }
 .wl-grid.cards .wl-num { position: absolute; left: 8px; top: 8px; height: 30%; z-index: 3; display: flex; gap: 1px; filter: drop-shadow(0 0 1px #061847) drop-shadow(0 0 1px #061847) drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
 .wl-grid.cards .wl-num i { display: block; height: 100%; aspect-ratio: 63 / 120; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
   background: linear-gradient(170deg, #fff6d6 0%, #f6d77a 30%, #d9b25a 55%, #a8812e 78%, #f3d98f 100%); }
