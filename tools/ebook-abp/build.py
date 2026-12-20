@@ -349,6 +349,19 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .wl-p:focus-visible, .wl-skip:focus-visible { outline: 3px solid var(--goldl); outline-offset: 2px; }
 .wl-skip { margin-top: 18px; font: inherit; font-size: 15px; color: #c9d5ff; background: none; border: 1px solid rgba(255,255,255,.3); border-radius: 99px; padding: 10px 22px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .welcome { transition: none; } .wl-crest { animation: none; } }
+/* fotos retallades de les jugadores (opcionals) */
+.wl-grid.cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.wl-grid.cards .wl-p { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 0; padding: 0; aspect-ratio: 3 / 4; min-height: 0; overflow: hidden; border-left: 0; border: 2px solid var(--gold);
+  background: radial-gradient(90% 60% at 50% 30%, #2a5bd0, #0b2a6e 60%, #061847); color: #fff; }
+.wl-grid.cards .wl-num { position: absolute; left: 8px; top: 8px; height: 26%; z-index: 1; opacity: .95; }
+.wl-grid.cards .wl-ph { position: absolute; left: 50%; bottom: 0; height: 88%; width: auto; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.wl-grid.cards .wl-p b { position: relative; z-index: 3; display: block; text-align: center; font-size: 16px; padding: 18px 4px 6px; background: linear-gradient(transparent, rgba(6,24,71,.95) 55%); color: #fff; }
+.me-card.has-ph { position: relative; min-height: 132px; padding-right: 128px; background: linear-gradient(120deg, #fff 55%, #e9eefb); }
+.me-ph { position: absolute; right: 6px; bottom: 0; height: 150%; max-height: 190px; width: auto; filter: drop-shadow(0 6px 12px rgba(6,24,71,.35)); }
+.me-card.has-ph.shine { overflow: visible; margin-top: 64px; }
+.cover .cover-me .cv-ph { height: 62px; width: 62px; filter: none; animation: none; object-fit: cover; object-position: top; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #2a5bd0, #0b2a6e); border: 2px solid var(--gold); flex: none; }
+.cover-me.has-ph .me-num { height: 44px; }
+.st-ph { height: 64px; width: 64px; object-fit: cover; object-position: top; border-radius: 50%; background: #0b2a6e; border: 2px solid var(--gold); flex: none; }
 /* portada amb el nom de la jugadora */
 .cover-me { display: flex; align-items: center; gap: 14px; margin-top: 22px; background: #fff; color: var(--ink); border-radius: 18px; padding: 10px 18px 10px 12px; border-left: 6px solid var(--gold); text-align: left; animation: pop .9s .25s cubic-bezier(.3,1.5,.5,1) both; }
 .cover-me .me-num { height: 54px; }

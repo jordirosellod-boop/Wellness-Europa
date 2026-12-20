@@ -23,13 +23,15 @@ const tokens = (s) => rawTokens(s).map(norm).filter(Boolean);
 const allNames = (d) => [...d.roles.flatMap((r) => r.players), ...d.responsibilities.map((r) => r[1]), ...Object.values(d.responsibility_of_position), ...d.barrier];
 /** Les jugadores: primer les de la plantilla (amb dorsal), després els noms del llibre que no hi són. */
 function people(d) {
-  const sq = (d.squad || []).filter((p) => String(p.name || '').trim()).map((p) => ({ n: p.n ?? null, name: p.name.trim(), keys: [...new Set([norm(p.name), ...(p.aka || []).map(norm)].filter(Boolean))] }))
+  const sq = (d.squad || []).filter((p) => String(p.name || '').trim()).map((p) => ({ n: p.n ?? null, name: p.name.trim(), photo: p.photo || '', keys: [...new Set([norm(p.name), ...(p.aka || []).map(norm)].filter(Boolean))] }))
     .sort((a, b) => (a.n ?? 999) - (b.n ?? 999));
   const known = new Set(sq.flatMap((p) => p.keys));
   const extra = new Map();
   allNames(d).forEach((raw) => rawTokens(raw).forEach((t) => { const k = norm(t); if (k && !known.has(k) && !extra.has(k)) extra.set(k, { n: null, name: t, keys: [k], extra: true }); }));
   return [...sq, ...[...extra.values()].sort((a, b) => a.keys[0].localeCompare(b.keys[0]))];
 }
+// Foto retallada de la jugadora (opcional): img/<fitxer> dins de l'e-book.
+const face = (p, cls) => (p && /^[\w.-]+\.(webp|png|jpe?g)$/i.test(p.photo || '') ? `<img class="${cls}" src="img/${encodeURIComponent(p.photo)}" alt="" loading="lazy">` : '');
 const matches = (p, s) => !!p && tokens(s).some((k) => p.keys.includes(k));
 const ME_KEY = 'abp-jo';
 const MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,7 +80,7 @@ function mePage(d, N) {
     const bar = d.barrier.findIndex((s) => matches(p, s));
     const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl, spotsOf(pl, p.n)]).filter(([, , xs]) => xs.length);
     const sec = (k, html) => `<div class="me-sec"><div class="k">${k}</div>${html}</div>`;
-    body = `<div class="me-card shine">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div></div>`
+    body = `<div class="me-card shine${p.photo ? ' has-ph' : ''}">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div>${face(p, 'me-ph')}</div>`
       + sec('EL MEU ROL', rs.length ? `<div class="roles">${rs.map((r) => `<div class="role"><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p></div>`).join('')}</div>` : '<p class="hint">Encara no tens cap rol assignat.</p>')
       + sec('A DEFENSA', zones.size || bar >= 0 ? `<ul class="me-list">${[...zones].map(([z, m]) => `<li><b>${esc(z)}</b><span>${esc(m)}</span></li>`).join('')}${bar >= 0 ? `<li><b>BARRERA ${bar + 1}</b><span>Ets la número ${bar + 1} de la barrera a les faltes directes.</span></li>` : ''}</ul>` : '<p class="hint">No tens cap zona ni posició fixa a defensa.</p>')
       + sec('JUGADES ON SURTS', plays.length ? `<ul class="me-plays">${plays.map(([i, pl, xs]) => `<li><a class="shine" href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span>${esc(N[i].code)}</span><div>${up(pl.name)}${xs.filter((x) => x.task).map((x) => `<small>${xs.length > 1 ? '· ' : ''}${esc(x.task)}</small>`).join('')}</div></a></li>`).join('')}</ul><p class="hint">Al dibuix, el teu dorsal brilla en daurat.</p>`
@@ -93,7 +95,7 @@ function pagesHtml(d) {
   const me = meOf(d);
   const out = [];
   out.push(`<section class="page cover" id="inici"><canvas class="sparks" aria-hidden="true"></canvas><div class="in"><span class="crest"><img src="escut.png" alt="Escut del CE Europa"></span><div class="k" style="margin-top:22px">FUTBOL FEMENÍ · 2a RFEF</div>
-      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div>${me && me.n != null ? `<div class="cover-me shine">${num(me.n, 'me-num')}<div><span>AQUEST LLIBRE ÉS DE</span><b>${up(me.name)}</b></div></div>` : ''}<button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button>${PREMATCH ? '<button class="btn-ghost" type="button" data-story>⚡ REPÀS ABANS DEL PARTIT</button>' : ''}</div></section>`);
+      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div>${me && me.n != null ? `<div class="cover-me shine${me.photo ? ' has-ph' : ''}">${face(me, 'cv-ph')}${num(me.n, 'me-num')}<div><span>AQUEST LLIBRE ÉS DE</span><b>${up(me.name)}</b></div></div>` : ''}<button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button>${PREMATCH ? '<button class="btn-ghost" type="button" data-story>⚡ REPÀS ABANS DEL PARTIT</button>' : ''}</div></section>`);
   out.push(`<section class="page" id="com-llegir"><div class="in"><div class="k">ABANS DE COMENÇAR</div><h2>COM LLEGIR<br><em>ELS DIBUIXOS</em></h2>
       <p>Aquí tens totes les nostres jugades d'ABP: còrners i faltes laterals en atac, i com ens col·loquem en defensa. Cada jugada té un nom i una senyal: quan la llançadora la fa, totes sabem què toca. Passa les pàgines amb el dit i toca un dibuix per veure'l en gran.</p>${LEGEND}</div></section>`);
   out.push(mePage(d, N));
@@ -263,7 +265,7 @@ const SKIP_KEY = 'abp-jo-ara-no';
   const el = document.createElement('div'); el.className = 'welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Qui ets?');
   el.innerHTML = `<div class="wl-in"><img class="wl-crest" src="escut.png" alt=""><div class="k">BENVINGUDA AL LLIBRE D'ABP</div><h2>QUI<br><em>ETS?</em></h2>
     <p>Toca el teu nom i el llibre serà teu: el teu dorsal a les jugades i el que et toca fer.</p>
-    <div class="wl-grid">${sq.map((x) => `<button type="button" class="wl-p shine" data-me="${esc(x.keys[0])}">${num(x.n, 'wl-num')}<b>${up(x.name)}</b></button>`).join('')}</div>
+    <div class="wl-grid${sq.some((x) => x.photo) ? ' cards' : ''}">${sq.map((x) => `<button type="button" class="wl-p shine" data-me="${esc(x.keys[0])}">${num(x.n, 'wl-num')}${face(x, 'wl-ph')}<b>${up(x.name)}</b></button>`).join('')}</div>
     <button type="button" class="wl-skip" data-me="">Ara no</button></div>`;
   document.body.appendChild(el);
   el.addEventListener('click', (e) => {
@@ -304,7 +306,7 @@ function storyShow(k) {
     <h2>${up(p.name)}</h2>
     <div class="st-dia dia"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}">${myDorsalsHtml(p, me)}</div>
     ${isDef(d, p.cat) ? '<div class="st-sig"><span>DEFENSA</span><b>MIRA LA TEVA POSICIÓ</b></div>' : `<div class="st-sig"><span>✋ SENYAL</span><b>${up(p.signal || '—')}</b></div>`}
-    ${mine.length ? `<div class="st-me">${num(me.n, 'me-num sm')}<div>${mine.filter((x) => x.task).map((x) => `<b>${esc(x.task)}</b>`).join('') || '<b>Hi surts: mira el teu dorsal</b>'}</div></div>` : ''}`;
+    ${mine.length ? `<div class="st-me">${face(me, 'st-ph') || num(me.n, 'me-num sm')}<div>${mine.filter((x) => x.task).map((x) => `<b>${esc(x.task)}</b>`).join('') || '<b>Hi surts: mira el teu dorsal</b>'}</div></div>` : ''}`;
 }
 function storyTick(t) {
   const s = story; if (!s) return;
@@ -596,7 +598,7 @@ function openEditor(start, notice) {
     d.roles.forEach((r) => { r.name = r.name.trim(); r.what = r.what.trim(); });
     d.responsibilities = d.responsibilities.map(([a, b]) => [a.trim(), b.trim()]).filter(([a, b]) => a || b);
     d.barrier = d.barrier.map((n) => n.trim()).filter(Boolean);
-    d.squad = d.squad.map((x) => ({ n: x.n ?? null, name: String(x.name || '').trim(), aka: (x.aka || []).filter(Boolean) })).filter((x) => x.name || x.n != null);
+    d.squad = d.squad.map((x) => ({ n: x.n ?? null, name: String(x.name || '').trim(), aka: (x.aka || []).filter(Boolean), ...(x.photo ? { photo: x.photo } : {}) })).filter((x) => x.name || x.n != null);
     const nums = d.squad.map((x) => x.n).filter((n) => n != null);
     const dup = nums.find((n, k) => nums.indexOf(n) !== k);
     if (dup != null) { tab = 'dorsals'; placing = null; render(); say(`El dorsal ${dup} surt repetit a la plantilla.`, 'err'); return; }
