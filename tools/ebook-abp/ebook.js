@@ -38,8 +38,12 @@ const meOf = (d) => people(d).find((p) => p.keys[0] === ME) || null;
 // Cada posició del dibuix pot tenir més d'un dorsal (totes les que la poden fer). Sempre de menor a major:
 // no es mostra mai qui és titular i qui no.
 const nsOf = (x) => [...new Set((Array.isArray(x.ns) ? x.ns : x.n != null ? [x.n] : []).map(Number))].sort((a, b) => a - b);
-const spotOf = (p, n) => (n == null ? null : (p.dorsals || []).find((x) => nsOf(x).includes(+n)) || null);
-const dorsalsHtml = (p, me) => (p.dorsals || []).map((x, k) => { const ns = nsOf(x); return `<span class="dn${ns.length > 2 ? ' n3' : ns.length > 1 ? ' n2' : ''}${me && me.n != null && ns.includes(+me.n) ? ' me' : ''}" data-k="${k}" style="left:${+x.x}%;top:${+x.y}%">${ns.map(digits).join('<i class="sep">/</i>')}</span>`; }).join('');
+const spotsOf = (p, n) => (n == null ? [] : (p.dorsals || []).filter((x) => nsOf(x).includes(+n)));
+// Les jugadores només veuen el seu dorsal, a les posicions que pot fer; la resta no surt.
+const myDorsalsHtml = (p, me) => (me && me.n != null ? (p.dorsals || []).filter((x) => nsOf(x).includes(+me.n)).map((x) => `<span class="dn me" style="left:${+x.x}%;top:${+x.y}%">${digits(me.n)}</span>`).join('') : '');
+// Al mode edició (només el míster) es veuen tots.
+// Al mode edició: un sol dorsal es veu tal qual; si una posició en té més, una bombolla amb quantes en té (la llista és a sota).
+const dorsalsHtml = (p) => (p.dorsals || []).map((x, k) => { const ns = nsOf(x); return ns.length > 1 ? `<span class="dn cnt" data-k="${k}" style="left:${+x.x}%;top:${+x.y}%" title="${ns.join(', ')}">${ns.length}</span>` : `<span class="dn" data-k="${k}" style="left:${+x.x}%;top:${+x.y}%">${ns.map(digits).join('')}</span>`; }).join('');
 const whoIn = (d, n) => (d.squad || []).find((q) => +q.n === +n)?.name || '';
 
 function numbering(d) {
@@ -69,12 +73,12 @@ function mePage(d, N) {
     d.responsibilities.forEach(([a, b]) => { if (matches(p, b)) zones.set(a, d.position_meaning[a] || ''); });
     Object.entries(d.responsibility_of_position).forEach(([q, s]) => { if (matches(p, s) && ![...zones.keys()].some((z) => norm(z) === norm(q))) zones.set(q, d.position_meaning[q] || ''); });
     const bar = d.barrier.findIndex((s) => matches(p, s));
-    const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl, spotOf(pl, p.n)]).filter(([, , x]) => x);
+    const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl, spotsOf(pl, p.n)]).filter(([, , xs]) => xs.length);
     const sec = (k, html) => `<div class="me-sec"><div class="k">${k}</div>${html}</div>`;
     body = `<div class="me-card">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div></div>`
       + sec('EL MEU ROL', rs.length ? `<div class="roles">${rs.map((r) => `<div class="role"><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p></div>`).join('')}</div>` : '<p class="hint">Encara no tens cap rol assignat.</p>')
       + sec('A DEFENSA', zones.size || bar >= 0 ? `<ul class="me-list">${[...zones].map(([z, m]) => `<li><b>${esc(z)}</b><span>${esc(m)}</span></li>`).join('')}${bar >= 0 ? `<li><b>BARRERA ${bar + 1}</b><span>Ets la número ${bar + 1} de la barrera a les faltes directes.</span></li>` : ''}</ul>` : '<p class="hint">No tens cap zona ni posició fixa a defensa.</p>')
-      + sec('JUGADES ON SURTS', plays.length ? `<ul class="me-plays">${plays.map(([i, pl, x]) => `<li><a href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span>${esc(N[i].code)}</span><div>${up(pl.name)}${x.task ? `<small>${esc(x.task)}</small>` : ''}</div></a></li>`).join('')}</ul><p class="hint">Al dibuix, el teu dorsal brilla en daurat.</p>`
+      + sec('JUGADES ON SURTS', plays.length ? `<ul class="me-plays">${plays.map(([i, pl, xs]) => `<li><a href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span>${esc(N[i].code)}</span><div>${up(pl.name)}${xs.filter((x) => x.task).map((x) => `<small>${xs.length > 1 ? '· ' : ''}${esc(x.task)}</small>`).join('')}</div></a></li>`).join('')}</ul><p class="hint">Al dibuix, el teu dorsal brilla en daurat.</p>`
         : `<p class="hint">${p.n == null ? 'Encara no tens dorsal a la plantilla del llibre.' : 'Encara no surts amb el dorsal a cap dibuix.'}</p>`);
   }
   return `<section class="page" id="jo"><div class="in"><div class="k">NOMÉS PER A TU</div><h2>QUÈ EM<br><em>TOCA FER</em></h2>
@@ -110,13 +114,12 @@ function pagesHtml(d) {
       } else {
         box = `<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>${up(p.signal || '—')}</b></div></div>`;
       }
-      const mine = me && spotOf(p, me.n);
-      const tasks = (p.dorsals || []).filter((x) => String(x.task || '').trim() && nsOf(x).length).sort((a, b) => nsOf(a)[0] - nsOf(b)[0]);
+      const mine = me ? spotsOf(p, me.n) : [];
       out.push(`<section class="page play" id="jugada-${k}"><div class="in"><div class="head"><div><div class="k">${esc(N[k - 1].label)}</div><h2>${up(p.name)}</h2></div><div class="num" aria-hidden="true">${esc(N[k - 1].code)}</div></div>
-              <button class="dia" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004">${dorsalsHtml(p, me)}</button>
-              ${mine ? `<p class="me-tag">★ HI SURTS AMB EL ${num(me.n)} · ${mine.task ? esc(mine.task) : 'el teu dorsal brilla al dibuix'}</p>` : ''}
+              <button class="dia" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004">${myDorsalsHtml(p, me)}</button>
               ${box}
-              ${tasks.length ? `<div class="tasks"><div class="k">QUI FA QUÈ</div><ul>${tasks.map((x) => { const ns = nsOf(x); return `<li${mine === x ? ' class="me"' : ''}><span class="tn">${ns.map((n) => num(n)).join('<i class="sep">/</i>')}</span><div>${ns.some((n) => whoIn(d, n)) ? `<b>${ns.map((n, j) => esc((whoIn(d, n) || n).toString().toUpperCase()) + (j ? '' : '')).join(' / ')}</b>` : ''}<span>${esc(x.task)}</span></div></li>`; }).join('')}</ul></div>` : ''}</div></section>`);
+              ${mine.length ? `<div class="tasks"><div class="k">EL QUE POTS FER TU</div><div class="mine-h">${num(me.n, 'me-num sm')}<span>El teu dorsal brilla al dibuix${mine.length > 1 ? ` (${mine.length} posicions)` : ''}.</span></div>${mine.some((x) => x.task) ? `<ul>${mine.filter((x) => x.task).map((x) => `<li>${esc(x.task)}</li>`).join('')}</ul>` : ''}</div>`
+                : me && me.n != null && (p.dorsals || []).length ? '<p class="hint">En aquesta jugada no tens cap posició assignada.</p>' : ''}</div></section>`);
     });
   });
   out.push(`<section class="page back" id="final"><div class="in"><img src="escut.png" alt=""><h2>JUNTES,<br><em>A PILOTA ATURADA</em></h2><p>Repassa les senyals abans de cada partit.</p><button class="btn" type="button" data-first>TORNAR A L'INICI</button></div></section>`);

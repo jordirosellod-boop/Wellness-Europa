@@ -225,8 +225,8 @@ ol.barrera li span { width: 7mm; height: 7mm; border-radius: 50%; background: va
             pages.append(f"""<section class="pg"><div class="pad"><div class="k">ABP DEFENSIVA</div><h2>QUI DEFENSA<br><em>CADA ZONA</em></h2>{resp_html()}</div>{band()}</section>""")
         for k, (ss, n, sig, img) in plays:
             pages.append(f"""<section class="pg play"><div class="pad"><div class="head"><div><div class="k">{label(k)}</div><h2>{e(n.upper())}</h2></div><div class="num">{code(k)}</div></div>
-              <div class="dia"><img src="{img if img.startswith('data:') else 'img/' + img}" alt="Dibuix de la jugada {e(n)}">{dors(k)}</div>
-              {box(k)}{tasks(k)}
+              <div class="dia"><img src="{img if img.startswith('data:') else 'img/' + img}" alt="Dibuix de la jugada {e(n)}"></div>
+              {box(k)}
               <div class="notes"><div class="k">NOTES</div><i></i><i></i><i></i><i></i></div></div>{band()}</section>""")
     pages.append("""<section class="pg back"><div class="c"><img src="escut.png" alt=""><p>JUNTES,<br><em>A PILOTA ATURADA</em></p><small>CE EUROPA · 2026/27 · DOCUMENT INTERN</small></div></section>""")
     doc = f'<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>Llibre d\'ABP</title><style>{css}</style></head><body>{"".join(pages)}</body></html>'
@@ -319,10 +319,10 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .tasks .k { color: #8a6412; }
 .tasks ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
 .tasks li { display: flex; gap: 12px; align-items: center; font-size: 15px; color: #2a3558; border-radius: 10px; padding: 4px 6px; }
-.tasks li .tn { display: flex; align-items: center; flex: none; min-width: 40px; justify-content: center; font-size: 22px; }
-.tasks li .num-d { height: 30px; background: none; padding: 0; }
-.tasks li b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--navy); letter-spacing: .02em; }
-.tasks li.me { background: rgba(246,215,122,.35); box-shadow: inset 0 0 0 2px var(--gold); }
+.tasks { border-left: 6px solid var(--gold); }
+.mine-h { display: flex; gap: 12px; align-items: center; margin-top: 8px; font-size: 14px; color: #2a3558; }
+.me-num.sm { height: 40px; }
+.tasks li { font-family: var(--display); font-size: 21px; color: var(--navy); letter-spacing: .02em; background: var(--ice); padding: 8px 12px; }
 .me-tag { margin: 12px 0 0; font-family: var(--display); letter-spacing: .06em; font-size: 18px; color: var(--ink); background: linear-gradient(135deg, #f6e3a8, var(--gold)); border-radius: 12px; padding: 8px 12px; max-width: none; }
 .names span.me { background: var(--goldl); box-shadow: 0 0 0 2px #fff; }
 table.sig tr.me td { background: rgba(246,215,122,.18); }
@@ -445,6 +445,7 @@ EDITOR_CSS = """
 .ed-place { position: relative; container-type: inline-size; border-radius: 12px; overflow: hidden; cursor: crosshair; margin: 8px 0; touch-action: manipulation; }
 .ed-place > img { display: block; width: 100%; height: auto; }
 .ed-place .dn { pointer-events: none; }
+.ed-place .dn.cnt { height: auto; width: 2.4cqw; min-width: 20px; aspect-ratio: 1; border-radius: 50%; background: var(--gold); color: var(--navy); font: 400 13px/1 var(--display); display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
 .ed-spot { border-top: 1px solid #eef1f8; padding-top: 10px; margin-top: 10px; }
 .ed-task { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: end; margin-top: 6px; }
 .ed-task .ed-del { margin: 0; min-height: 40px; border-radius: 10px; border: 1px solid #f0c5c1; background: #fff; cursor: pointer; font: inherit; }
