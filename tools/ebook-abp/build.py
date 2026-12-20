@@ -351,14 +351,15 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .welcome { transition: none; } .wl-crest { animation: none; } }
 /* fotos retallades de les jugadores (opcionals) */
 .wl-p b i { display: none; }
-.wl-grid.cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.wl-grid.cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .wl-grid.cards .wl-p { position: relative; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 0; padding: 0; aspect-ratio: 3 / 4; min-height: 0; overflow: hidden; border: 0; border-radius: 14px;
   background: radial-gradient(120% 80% at 50% 18%, #1f4fbf 0%, #0b2a6e 45%, #04123a 100%); color: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(246,215,122,.85), inset 0 0 0 4px rgba(6,24,71,.9), inset 0 0 0 5px rgba(246,215,122,.35), 0 8px 18px rgba(0,0,0,.35); }
 .wl-grid.cards .wl-p::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(60% 40% at 50% 30%, rgba(246,215,122,.22), transparent 70%); }
-.wl-grid.cards .wl-num { position: absolute; left: 9px; top: 9px; height: 22%; z-index: 3; gap: 1px; filter: brightness(0) invert(1) drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
-.wl-grid.cards .wl-ph { position: absolute; right: -9%; bottom: 22px; height: 78%; width: auto; z-index: 2; filter: drop-shadow(0 8px 12px rgba(0,0,0,.5)); }
-.wl-grid.cards .wl-p b { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; padding: 7px 4px 5px; line-height: 1;
+.wl-grid.cards .wl-num { position: absolute; left: 11px; top: 10px; height: 25%; z-index: 3; gap: 2px; filter: brightness(0) invert(1) drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+.wl-grid.cards .wl-ph { position: absolute; right: -16%; bottom: 30px; height: 77%; width: auto; z-index: 2; filter: drop-shadow(-6px 10px 14px rgba(0,0,0,.55));
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%); mask-image: linear-gradient(90deg, transparent 0, #000 26%); }
+.wl-grid.cards .wl-p b { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; letter-spacing: .06em; padding: 9px 6px 7px; line-height: 1;
   background: linear-gradient(135deg, #f6e3a8, var(--gold) 60%, #b8913f); color: var(--ink); }
 .wl-grid.cards .wl-p b i { display: none; }
 .wl-grid.cards .wl-p:not(:has(.wl-ph)) .wl-num { opacity: .9; filter: brightness(0) invert(1); height: 40%; top: 20%; }
