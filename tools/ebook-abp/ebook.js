@@ -253,6 +253,28 @@ document.addEventListener('animationend', (e) => { if (e.animationName === 'swee
   setTimeout(check, 50);
 })();
 
+/* ---------------- Benvinguda: la primera vegada, cada jugadora tria qui és ---------------- */
+const SKIP_KEY = 'abp-jo-ara-no';
+(() => {
+  let skip = false;
+  try { skip = !!localStorage.getItem(SKIP_KEY); } catch { /* sense emmagatzematge */ }
+  const sq = people(DATA).filter((x) => !x.extra && x.n != null);
+  if (ME || skip || !sq.length) return;
+  const el = document.createElement('div'); el.className = 'welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Qui ets?');
+  el.innerHTML = `<div class="wl-in"><img class="wl-crest" src="escut.png" alt=""><div class="k">BENVINGUDA AL LLIBRE D'ABP</div><h2>QUI<br><em>ETS?</em></h2>
+    <p>Toca el teu nom i el llibre serà teu: el teu dorsal a les jugades i el que et toca fer.</p>
+    <div class="wl-grid">${sq.map((x) => `<button type="button" class="wl-p shine" data-me="${esc(x.keys[0])}">${num(x.n, 'wl-num')}<b>${up(x.name)}</b></button>`).join('')}</div>
+    <button type="button" class="wl-skip" data-me="">Ara no</button></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-me]'); if (!b) return;
+    const v = b.dataset.me;
+    try { if (v) localStorage.setItem(ME_KEY, v); else localStorage.setItem(SKIP_KEY, '1'); } catch { /* res */ }
+    if (v) { ME = v; book.innerHTML = pagesHtml(DATA); pages = [...book.querySelectorAll('.page')]; go(0, false); update(); }
+    el.classList.add('out'); setTimeout(() => el.remove(), MOTION ? 450 : 0);
+  });
+})();
+
 /* ---------------- Repàs abans del partit (com unes stories) ---------------- */
 const STORY_MS = 6000;
 let story = null;

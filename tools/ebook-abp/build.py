@@ -333,6 +333,22 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .st-prev { left: 0; } .st-next { right: 0; }
 .st-prev:focus-visible, .st-next:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { .crest, .crest::after, .st-body { animation: none; } }
+/* benvinguda: qui ets? */
+.welcome { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: radial-gradient(120% 70% at 50% 0%, #12307a, #050f33 60%, #020818); color: #fff; transition: opacity .4s, transform .4s; }
+.welcome.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.wl-in { max-width: 640px; margin: 0 auto; text-align: center; padding: calc(28px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); }
+.wl-crest { width: 92px; filter: drop-shadow(0 10px 20px rgba(0,0,0,.5)); animation: pop .9s cubic-bezier(.3,1.5,.5,1) both; }
+.welcome .k { margin-top: 14px; }
+.welcome h2 { font-size: clamp(54px, 16vw, 86px); }
+.welcome p { margin: 10px auto 0; font-size: 15px; }
+.wl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 20px; text-align: left; }
+.wl-p { display: flex; align-items: center; gap: 10px; font: inherit; background: #fff; color: var(--ink); border: 0; border-radius: 14px; padding: 10px 12px; cursor: pointer; min-height: 56px; border-left: 5px solid var(--gold); }
+.wl-p b { font-family: var(--display); font-weight: 400; font-size: 19px; letter-spacing: .02em; line-height: 1; }
+.wl-num { display: flex; gap: 2px; height: 30px; flex: none; }
+.wl-num img { height: 100%; width: auto; }
+.wl-p:focus-visible, .wl-skip:focus-visible { outline: 3px solid var(--goldl); outline-offset: 2px; }
+.wl-skip { margin-top: 18px; font: inherit; font-size: 15px; color: #c9d5ff; background: none; border: 1px solid rgba(255,255,255,.3); border-radius: 99px; padding: 10px 22px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .welcome { transition: none; } .wl-crest { animation: none; } }
 /* portada amb el nom de la jugadora */
 .cover-me { display: flex; align-items: center; gap: 14px; margin-top: 22px; background: #fff; color: var(--ink); border-radius: 18px; padding: 10px 18px 10px 12px; border-left: 6px solid var(--gold); text-align: left; animation: pop .9s .25s cubic-bezier(.3,1.5,.5,1) both; }
 .cover-me .me-num { height: 54px; }
