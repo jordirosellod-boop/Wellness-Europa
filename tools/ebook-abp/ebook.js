@@ -265,7 +265,7 @@ const SKIP_KEY = 'abp-jo-ara-no';
   const el = document.createElement('div'); el.className = 'welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Qui ets?');
   el.innerHTML = `<div class="wl-in"><img class="wl-crest" src="escut.png" alt=""><div class="k">BENVINGUDA AL LLIBRE D'ABP</div><h2>QUI<br><em>ETS?</em></h2>
     <p>Toca el teu nom i el llibre serà teu: el teu dorsal a les jugades i el que et toca fer.</p>
-    <div class="wl-grid${sq.some((x) => x.photo) ? ' cards' : ''}">${sq.map((x) => `<button type="button" class="wl-p shine" data-me="${esc(x.keys[0])}">${num(x.n, 'wl-num')}${face(x, 'wl-ph')}<b>${up(x.name)}</b></button>`).join('')}</div>
+    <div class="wl-grid${sq.some((x) => x.photo) ? ' cards' : ''}">${sq.map((x) => `<button type="button" class="wl-p shine" data-me="${esc(x.keys[0])}">${num(x.n, 'wl-num')}${face(x, 'wl-ph')}<b><i>${esc(x.n)}</i>${up(x.name)}</b></button>`).join('')}</div>
     <button type="button" class="wl-skip" data-me="">Ara no</button></div>`;
   document.body.appendChild(el);
   el.addEventListener('click', (e) => {
