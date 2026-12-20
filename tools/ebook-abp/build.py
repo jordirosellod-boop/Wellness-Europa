@@ -301,6 +301,36 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .me-pick { display: grid; gap: 6px; margin-top: 18px; }
 .me-pick span { font-family: var(--display); letter-spacing: .2em; color: var(--gold); font-size: 13px; }
 .me-pick select { font: inherit; font-size: 18px; font-family: var(--display); letter-spacing: .04em; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--gold); background: #fff; color: var(--ink); max-width: 420px; }
+/* portada amb el nom de la jugadora */
+.cover-me { display: flex; align-items: center; gap: 14px; margin-top: 22px; background: #fff; color: var(--ink); border-radius: 18px; padding: 10px 18px 10px 12px; border-left: 6px solid var(--gold); text-align: left; animation: pop .9s .25s cubic-bezier(.3,1.5,.5,1) both; }
+.cover-me .me-num { height: 54px; }
+.cover-me span { display: block; font-family: var(--display); letter-spacing: .2em; color: #8a6412; font-size: 12px; }
+.cover-me b { display: block; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; margin-top: 2px; }
+/* índex visual */
+.ix { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+.ix-card { display: flex; flex-direction: column; text-decoration: none; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; }
+.ix-img { position: relative; display: block; background: var(--green); }
+.ix-img img { display: block; width: 100%; height: auto; }
+.ix-img i { position: absolute; left: 6px; top: 6px; font-style: normal; font-family: var(--display); font-size: 16px; color: var(--ink); background: linear-gradient(135deg, #f6e3a8, var(--gold)); border-radius: 8px; padding: 3px 7px 1px; }
+.ix-img em { position: absolute; right: 6px; top: 6px; font-style: normal; font-family: var(--display); font-size: 11px; letter-spacing: .1em; color: var(--ink); background: #fff; border-radius: 8px; padding: 3px 6px 1px; box-shadow: 0 0 0 2px var(--goldl); }
+.ix-card b { font-family: var(--display); font-weight: 400; font-size: 20px; letter-spacing: .02em; padding: 8px 10px 0; line-height: 1; }
+.ix-card small { font-size: 13px; color: #c9d5ff; padding: 4px 10px 10px; }
+/* dibuix que es dibuixa */
+.dia img { transition: clip-path 1.5s cubic-bezier(.45,.05,.2,1), filter 1.5s; }
+.dia.wait img { clip-path: circle(0% at 6% 8%); filter: saturate(.3); }
+.dia .dn { transition: opacity .4s 1.2s, transform .5s 1.2s cubic-bezier(.3,1.6,.5,1); }
+.dia.wait .dn { opacity: 0; transform: translate(-50%, -46%) scale(.3); }
+.dia.draw img { clip-path: circle(150% at 6% 8%); }
+/* brillantor de cromo */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), rgba(246,215,122,.45), rgba(246,215,122,.12) 40%, transparent 70%),
+    linear-gradient(115deg, transparent 35%, rgba(255,240,200,.55) 48%, transparent 60%) no-repeat;
+  background-size: 100% 100%, 260% 100%; background-position: 0 0, 160% 0; box-shadow: inset 0 0 0 1.5px rgba(246,215,122,.7); }
+@media (hover: hover) { .shine:hover::after { opacity: 1; } }
+.shine.sweep::after { opacity: 1; animation: sweep .9s ease-out; }
+@keyframes sweep { from { background-position: 0 0, 160% 0; } to { background-position: 0 0, -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .shine.sweep::after { animation: none; } .cover-me { animation: none; } }
 .me-card { display: flex; align-items: center; gap: 16px; margin-top: 18px; background: #fff; color: var(--ink); border-radius: 18px; padding: 14px 16px; border-left: 6px solid var(--gold); }
 .me-card b { display: block; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1; }
 .me-card span { font-family: var(--display); letter-spacing: .2em; color: #8a6412; font-size: 13px; }
@@ -375,7 +405,7 @@ ol.barrera li span { width: 34px; height: 34px; border-radius: 50%; background: 
 <style id="css">{css}</style>
 <main class="book" id="book"></main>
 <nav class="nav" aria-label="Pàgines"><button id="prev" type="button" aria-label="Pàgina anterior">←</button>
-<div class="mid"><button id="me" type="button">JO</button><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>
+<div class="mid"><button id="me" type="button">JO</button><button id="toc" type="button">ÍNDEX</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>
 <button id="next" type="button" aria-label="Pàgina següent">→</button></nav>
 <script type="application/json" id="abp-data">{data}</script>
 <script id="app">{js}</script>"""

@@ -32,6 +32,7 @@ function people(d) {
 }
 const matches = (p, s) => !!p && tokens(s).some((k) => p.keys.includes(k));
 const ME_KEY = 'abp-jo';
+const MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let ME = '';
 try { ME = localStorage.getItem(ME_KEY) || ''; } catch { /* sense emmagatzematge */ }
 const meOf = (d) => people(d).find((p) => p.keys[0] === ME) || null;
@@ -75,10 +76,10 @@ function mePage(d, N) {
     const bar = d.barrier.findIndex((s) => matches(p, s));
     const plays = p.n == null ? [] : d.plays.map((pl, i) => [i, pl, spotsOf(pl, p.n)]).filter(([, , xs]) => xs.length);
     const sec = (k, html) => `<div class="me-sec"><div class="k">${k}</div>${html}</div>`;
-    body = `<div class="me-card">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div></div>`
+    body = `<div class="me-card shine">${p.n != null ? num(p.n, 'me-num') : ''}<div><b>${up(p.name)}</b>${p.n != null ? `<span>DORSAL ${esc(p.n)}</span>` : ''}</div></div>`
       + sec('EL MEU ROL', rs.length ? `<div class="roles">${rs.map((r) => `<div class="role"><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p></div>`).join('')}</div>` : '<p class="hint">Encara no tens cap rol assignat.</p>')
       + sec('A DEFENSA', zones.size || bar >= 0 ? `<ul class="me-list">${[...zones].map(([z, m]) => `<li><b>${esc(z)}</b><span>${esc(m)}</span></li>`).join('')}${bar >= 0 ? `<li><b>BARRERA ${bar + 1}</b><span>Ets la número ${bar + 1} de la barrera a les faltes directes.</span></li>` : ''}</ul>` : '<p class="hint">No tens cap zona ni posició fixa a defensa.</p>')
-      + sec('JUGADES ON SURTS', plays.length ? `<ul class="me-plays">${plays.map(([i, pl, xs]) => `<li><a href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span>${esc(N[i].code)}</span><div>${up(pl.name)}${xs.filter((x) => x.task).map((x) => `<small>${xs.length > 1 ? '· ' : ''}${esc(x.task)}</small>`).join('')}</div></a></li>`).join('')}</ul><p class="hint">Al dibuix, el teu dorsal brilla en daurat.</p>`
+      + sec('JUGADES ON SURTS', plays.length ? `<ul class="me-plays">${plays.map(([i, pl, xs]) => `<li><a class="shine" href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span>${esc(N[i].code)}</span><div>${up(pl.name)}${xs.filter((x) => x.task).map((x) => `<small>${xs.length > 1 ? '· ' : ''}${esc(x.task)}</small>`).join('')}</div></a></li>`).join('')}</ul><p class="hint">Al dibuix, el teu dorsal brilla en daurat.</p>`
         : `<p class="hint">${p.n == null ? 'Encara no tens dorsal a la plantilla del llibre.' : 'Encara no surts amb el dorsal a cap dibuix.'}</p>`);
   }
   return `<section class="page" id="jo"><div class="in"><div class="k">NOMÉS PER A TU</div><h2>QUÈ EM<br><em>TOCA FER</em></h2>
@@ -90,15 +91,16 @@ function pagesHtml(d) {
   const me = meOf(d);
   const out = [];
   out.push(`<section class="page cover" id="inici"><div class="in"><img src="escut.png" alt="Escut del CE Europa"><div class="k" style="margin-top:22px">FUTBOL FEMENÍ · 2a RFEF</div>
-      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div><button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button></div></section>`);
+      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div>${me && me.n != null ? `<div class="cover-me shine">${num(me.n, 'me-num')}<div><span>AQUEST LLIBRE ÉS DE</span><b>${up(me.name)}</b></div></div>` : ''}<button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button></div></section>`);
   out.push(`<section class="page" id="com-llegir"><div class="in"><div class="k">ABANS DE COMENÇAR</div><h2>COM LLEGIR<br><em>ELS DIBUIXOS</em></h2>
       <p>Aquí tens totes les nostres jugades d'ABP: còrners i faltes laterals en atac, i com ens col·loquem en defensa. Cada jugada té un nom i una senyal: quan la llançadora la fa, totes sabem què toca. Passa les pàgines amb el dit i toca un dibuix per veure'l en gran.</p>${LEGEND}</div></section>`);
   out.push(mePage(d, N));
-  const roles = d.roles.map((r) => `<div class="role "><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p><div class="names">${r.players.map((p) => `<span${matches(me, p) ? ' class="me"' : ''}>${up(p)}</span>`).join('')}</div></div>`).join('');
+  const roles = d.roles.map((r) => `<div class="role shine"><div class="role-h"><span class="role-i" aria-hidden="true">${esc(r.icon)}</span><b>${up(r.name)}</b></div><p>${esc(r.what)}</p><div class="names">${r.players.map((p) => `<span${matches(me, p) ? ' class="me"' : ''}>${up(p)}</span>`).join('')}</div></div>`).join('');
   out.push(`<section class="page" id="rols"><div class="in"><div class="k">QUI FA QUÈ</div><h2>ELS NOSTRES<br><em>ROLS</em></h2><div class="roles">${roles}</div></div></section>`);
-  const sig = d.plays.map((p, i) => (p.signal == null || isDef(d, p.cat) ? '' : `<tr><td class="c">${esc(N[i].code)}</td><td class="n"><a href="#jugada-${i + 1}" data-go="jugada-${i + 1}">${up(p.name)}</a></td><td class="s">${esc(p.signal)}</td></tr>`)).join('');
-  out.push(`<section class="page" id="senyals"><div class="in"><div class="k">LA CHULETA</div><h2>TOTES LES<br><em>SENYALS</em></h2>
-      <table class="sig">${sig}</table><p class="hint">Toca el nom d'una jugada per anar-hi.</p></div></section>`);
+  const ix = d.plays.map((p, i) => `<a class="ix-card shine" href="#jugada-${i + 1}" data-go="jugada-${i + 1}"><span class="ix-img"><img src="${src(p.img)}" alt="" loading="lazy" width="400" height="251"><i>${esc(N[i].code)}</i>${me && spotsOf(p, me.n).length ? '<em>HI SURTS</em>' : ''}</span>
+      <b>${up(p.name)}</b><small>${isDef(d, p.cat) ? 'Defensa' : '✋ ' + esc(p.signal || '—')}</small></a>`).join('');
+  out.push(`<section class="page" id="senyals"><div class="in"><div class="k">L'ÍNDEX I LES SENYALS</div><h2>TOTES LES<br><em>JUGADES</em></h2>
+      <div class="ix">${ix}</div><p class="hint">Toca una jugada per anar-hi.</p></div></section>`);
   const resp = () => `<div class="resp "><div><div class="k">RESPONSABILITATS · REFERÈNCIES</div><table class="sig">${d.responsibilities.map(([a, b]) => `<tr${matches(me, b) ? ' class="me"' : ''}><td class="c">${esc(a)}</td><td class="n">${up(b)}</td></tr>`).join('')}</table></div>`
     + `<div><div class="k">BARRERA · ORDRE A LES FALTES DIRECTES</div><ol class="barrera">${d.barrier.map((n, i) => `<li${matches(me, n) ? ' class="me"' : ''}><span>${i + 1}</span>${up(n)}</li>`).join('')}</ol></div></div>`;
   d.sections.forEach((s, si) => {
@@ -112,13 +114,13 @@ function pagesHtml(d) {
         const rows = (d.positions[p.cat] || []).map((q) => `<li><b>${esc(q)}</b><span>${esc(d.position_meaning[q] || '')}${d.responsibility_of_position[q] ? `<em>${esc(d.responsibility_of_position[q])}</em>` : ''}</span></li>`).join('');
         box = `<div class="pos"><div class="k">POSICIONS</div><ul>${rows}</ul></div>`;
       } else {
-        box = `<div class="signal"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>${up(p.signal || '—')}</b></div></div>`;
+        box = `<div class="signal shine"><div class="hand" aria-hidden="true">✋</div><div><div class="k">SENYAL</div><b>${up(p.signal || '—')}</b></div></div>`;
       }
       const mine = me ? spotsOf(p, me.n) : [];
       out.push(`<section class="page play" id="jugada-${k}"><div class="in"><div class="head"><div><div class="k">${esc(N[k - 1].label)}</div><h2>${up(p.name)}</h2></div><div class="num" aria-hidden="true">${esc(N[k - 1].code)}</div></div>
-              <button class="dia" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004">${myDorsalsHtml(p, me)}</button>
+              <button class="dia${MOTION ? ' wait' : ''}" type="button" aria-label="Veure el dibuix de ${esc(p.name)} en gran"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}" loading="lazy" width="1600" height="1004">${myDorsalsHtml(p, me)}</button>
               ${box}
-              ${mine.length ? `<div class="tasks"><div class="k">EL QUE POTS FER TU</div><div class="mine-h">${num(me.n, 'me-num sm')}<span>El teu dorsal brilla al dibuix${mine.length > 1 ? ` (${mine.length} posicions)` : ''}.</span></div>${mine.some((x) => x.task) ? `<ul>${mine.filter((x) => x.task).map((x) => `<li>${esc(x.task)}</li>`).join('')}</ul>` : ''}</div>`
+              ${mine.length ? `<div class="tasks shine"><div class="k">EL QUE POTS FER TU</div><div class="mine-h">${num(me.n, 'me-num sm')}<span>El teu dorsal brilla al dibuix${mine.length > 1 ? ` (${mine.length} posicions)` : ''}.</span></div>${mine.some((x) => x.task) ? `<ul>${mine.filter((x) => x.task).map((x) => `<li>${esc(x.task)}</li>`).join('')}</ul>` : ''}</div>`
                 : me && me.n != null && (p.dorsals || []).length ? '<p class="hint">En aquesta jugada no tens cap posició assignada.</p>' : ''}</div></section>`);
     });
   });
@@ -172,6 +174,47 @@ function closeZoom() { document.querySelector('.zoom')?.remove(); }
 const fromHash = () => { const i = pages.findIndex((p) => '#' + p.id === location.hash); if (i >= 0) { go(i, false); setTimeout(update, 80); } };
 window.addEventListener('hashchange', fromHash);
 new ResizeObserver(() => go(cur, false)).observe(book);
+
+// Passar pàgina com un llibre: la pàgina que marxa es doblega pel costat i s'enfosqueix una mica.
+let raf = 0;
+function curl() {
+  raf = 0;
+  const w = Math.max(1, book.clientWidth), x = book.scrollLeft;
+  pages.forEach((pg, i) => {
+    const t = (i * w - x) / w;
+    if (Math.abs(t) >= 1 || Math.abs(t) < 0.001) { if (pg.style.transform) { pg.style.transform = ''; pg.style.filter = ''; } return; }
+    pg.style.transformOrigin = t < 0 ? 'right center' : 'left center';
+    pg.style.transform = `perspective(1400px) rotateY(${(t * 28).toFixed(2)}deg) scale(${(1 - Math.abs(t) * 0.06).toFixed(3)})`;
+    pg.style.filter = `brightness(${(1 - Math.abs(t) * 0.45).toFixed(3)})`;
+  });
+}
+if (MOTION) book.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(curl); }, { passive: true });
+
+// Els dibuixos apareixen com si es dibuixessin, des del racó de la pilota, la primera vegada que es veuen.
+let io = null;
+function watchDrawings() {
+  io?.disconnect();
+  if (!MOTION || !('IntersectionObserver' in window)) { book.querySelectorAll('.dia.wait').forEach((d) => d.classList.remove('wait')); return; }
+  io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.intersectionRatio < 0.55) return;
+    const d = e.target; io.unobserve(d);
+    requestAnimationFrame(() => { d.classList.add('draw'); d.classList.remove('wait'); });
+  }), { threshold: [0.55] });
+  book.querySelectorAll('.dia.wait').forEach((d) => io.observe(d));
+}
+watchDrawings();
+new MutationObserver(watchDrawings).observe(book, { childList: true });
+
+// Brillantor daurada que segueix el dit (o el ratolí) per sobre de les targetes, com un cromo.
+const shineAt = (e) => {
+  const el = e.target.closest?.('.shine'); if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+  el.style.setProperty('--my', `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+};
+document.addEventListener('pointermove', shineAt, { passive: true });
+document.addEventListener('pointerdown', (e) => { shineAt(e); const el = e.target.closest?.('.shine'); if (!el) return; el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); }, { passive: true });
+document.addEventListener('animationend', (e) => { if (e.animationName === 'sweep') e.target.closest?.('.shine')?.classList.remove('sweep'); });
 fromHash(); update();
 
 /* ---------------- Mode edició (només qui pot editar l'e-book) ---------------- */
@@ -183,7 +226,7 @@ function pageDoc(d) {
   const json = JSON.stringify(d).replace(/</g, '\\u003c');
   return SKELETON + `<title>Llibre d'ABP</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style id="css">${CSS}</style>\n`
     + `<main class="book" id="book"></main>\n<nav class="nav" aria-label="Pàgines"><button id="prev" type="button" aria-label="Pàgina anterior">←</button>\n`
-    + `<div class="mid"><button id="me" type="button">JO</button><button id="toc" type="button">SENYALS</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>\n`
+    + `<div class="mid"><button id="me" type="button">JO</button><button id="toc" type="button">ÍNDEX</button><span class="count" id="count">1 / 1</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></div>\n`
     + `<button id="next" type="button" aria-label="Pàgina següent">→</button></nav>\n`
     + `<script type="application/json" id="abp-data">${json}<\/script>\n<script id="app">${APP}<\/script></body></html>`;
 }
