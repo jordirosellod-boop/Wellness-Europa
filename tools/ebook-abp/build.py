@@ -301,6 +301,38 @@ table.sig .s { text-align: right; color: #d8e1ff; font-size: 14px; }
 .me-pick { display: grid; gap: 6px; margin-top: 18px; }
 .me-pick span { font-family: var(--display); letter-spacing: .2em; color: var(--gold); font-size: 13px; }
 .me-pick select { font: inherit; font-size: 18px; font-family: var(--display); letter-spacing: .04em; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--gold); background: #fff; color: var(--ink); max-width: 420px; }
+/* portada animada: escut amb llum daurada i partícules */
+.sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.crest { position: relative; display: inline-block; width: min(46vw, 220px); animation: pop .9s cubic-bezier(.3,1.5,.5,1) both; filter: drop-shadow(0 20px 30px rgba(0,0,0,.5)) drop-shadow(0 0 24px rgba(217,178,90,.25)); }
+.cover .crest img { display: block; width: 100%; animation: none; filter: none; }
+.crest::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,236,170,.0) 38%, rgba(255,244,200,.85) 50%, rgba(255,236,170,0) 62%, transparent 70%) no-repeat;
+  background-size: 300% 100%; background-position: 150% 0;
+  -webkit-mask: url(escut.png) center / contain no-repeat; mask: url(escut.png) center / contain no-repeat;
+  animation: crest-light 5.5s 1s ease-in-out infinite; }
+@keyframes crest-light { 0% { background-position: 150% 0; } 35%, 100% { background-position: -50% 0; } }
+.btn-ghost { display: block; margin: 14px auto 0; font: inherit; font-family: var(--display); letter-spacing: .1em; font-size: 16px; color: var(--goldl); background: rgba(6,24,71,.5); border: 1.5px solid var(--gold); border-radius: 99px; padding: 10px 22px 8px; cursor: pointer; }
+/* repàs abans del partit */
+.story { position: fixed; inset: 0; z-index: 30; background: radial-gradient(120% 70% at 50% 0%, #12307a, #050f33 60%, #020818); color: #fff; display: flex; flex-direction: column; padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); user-select: none; -webkit-user-select: none; }
+.st-bars { display: flex; gap: 4px; }
+.st-bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.st-bars b { display: block; height: 100%; width: 0; background: var(--goldl); }
+.st-x { position: absolute; z-index: 3; top: calc(22px + env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; cursor: pointer; }
+.st-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 720px; width: 100%; margin: 0 auto; animation: st-in .45s ease-out both; }
+@keyframes st-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.st-top { display: flex; align-items: center; gap: 10px; }
+.st-code { font-family: var(--display); font-size: 22px; color: var(--ink); background: linear-gradient(135deg, #f6e3a8, var(--gold)); border-radius: 10px; padding: 4px 10px 2px; }
+.story h2 { font-size: clamp(44px, 13vw, 84px); }
+.st-dia { cursor: default; margin: 0; }
+.st-sig { background: #fff; color: var(--ink); border-radius: 18px; padding: 14px 18px; border-left: 6px solid var(--gold); }
+.st-sig span { font-family: var(--display); letter-spacing: .2em; color: #8a6412; font-size: 13px; }
+.st-sig b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(30px, 9vw, 48px); line-height: 1; margin-top: 4px; }
+.st-me { display: flex; align-items: center; gap: 12px; background: rgba(246,215,122,.14); border: 1.5px solid var(--gold); border-radius: 16px; padding: 10px 14px; }
+.st-me b { display: block; font-family: var(--display); font-weight: 400; font-size: 21px; letter-spacing: .02em; color: var(--goldl); }
+.st-prev, .st-next { position: absolute; top: 70px; bottom: 0; width: 34%; border: 0; background: none; cursor: pointer; z-index: 2; }
+.st-prev { left: 0; } .st-next { right: 0; }
+.st-prev:focus-visible, .st-next:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { .crest, .crest::after, .st-body { animation: none; } }
 /* portada amb el nom de la jugadora */
 .cover-me { display: flex; align-items: center; gap: 14px; margin-top: 22px; background: #fff; color: var(--ink); border-radius: 18px; padding: 10px 18px 10px 12px; border-left: 6px solid var(--gold); text-align: left; animation: pop .9s .25s cubic-bezier(.3,1.5,.5,1) both; }
 .cover-me .me-num { height: 54px; }
@@ -397,7 +429,7 @@ ol.barrera li span { width: 34px; height: 34px; border-radius: 50%; background: 
 @media (prefers-reduced-motion: reduce) { .book { scroll-behavior: auto; } .cover img { animation: none; } .nav .bar i { transition: none; } }
 """
     css += EDITOR_CSS
-    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ebook.js"), encoding="utf-8").read().replace("'__SKELETON__'", json.dumps(SKELETON))
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ebook.js"), encoding="utf-8").read().replace("'__SKELETON__'", json.dumps(SKELETON)).replace("'__PREMATCH__'", json.dumps(os.environ.get("ABP_PREMATCH", "off")))
     data = json.dumps({k: v for k, v in _d.items() if not k.startswith("_")}, ensure_ascii=False).replace("<", "\\u003c")
     # La pàgina es dibuixa amb ebook.js a partir de les dades; així el mode edició la pot tornar a publicar sola.
     doc = f"""<title>Llibre d'ABP</title>

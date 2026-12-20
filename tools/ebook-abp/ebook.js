@@ -33,6 +33,8 @@ function people(d) {
 const matches = (p, s) => !!p && tokens(s).some((k) => p.keys.includes(k));
 const ME_KEY = 'abp-jo';
 const MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Repàs «abans del partit» (encara en prova: només surt si el llibre es construeix amb ABP_PREMATCH=on).
+const PREMATCH = '__PREMATCH__' === 'on';
 let ME = '';
 try { ME = localStorage.getItem(ME_KEY) || ''; } catch { /* sense emmagatzematge */ }
 const meOf = (d) => people(d).find((p) => p.keys[0] === ME) || null;
@@ -90,8 +92,8 @@ function pagesHtml(d) {
   const N = numbering(d);
   const me = meOf(d);
   const out = [];
-  out.push(`<section class="page cover" id="inici"><div class="in"><img src="escut.png" alt="Escut del CE Europa"><div class="k" style="margin-top:22px">FUTBOL FEMENÍ · 2a RFEF</div>
-      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div>${me && me.n != null ? `<div class="cover-me shine">${num(me.n, 'me-num')}<div><span>AQUEST LLIBRE ÉS DE</span><b>${up(me.name)}</b></div></div>` : ''}<button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button></div></section>`);
+  out.push(`<section class="page cover" id="inici"><canvas class="sparks" aria-hidden="true"></canvas><div class="in"><span class="crest"><img src="escut.png" alt="Escut del CE Europa"></span><div class="k" style="margin-top:22px">FUTBOL FEMENÍ · 2a RFEF</div>
+      <h1>LLIBRE<br><em>D'ABP</em></h1><div class="sub">ACCIONS A PILOTA ATURADA · 2026/27</div>${me && me.n != null ? `<div class="cover-me shine">${num(me.n, 'me-num')}<div><span>AQUEST LLIBRE ÉS DE</span><b>${up(me.name)}</b></div></div>` : ''}<button class="btn go" type="button" data-next>OBRE EL LLIBRE →</button>${PREMATCH ? '<button class="btn-ghost" type="button" data-story>⚡ REPÀS ABANS DEL PARTIT</button>' : ''}</div></section>`);
   out.push(`<section class="page" id="com-llegir"><div class="in"><div class="k">ABANS DE COMENÇAR</div><h2>COM LLEGIR<br><em>ELS DIBUIXOS</em></h2>
       <p>Aquí tens totes les nostres jugades d'ABP: còrners i faltes laterals en atac, i com ens col·loquem en defensa. Cada jugada té un nom i una senyal: quan la llançadora la fa, totes sabem què toca. Passa les pàgines amb el dit i toca un dibuix per veure'l en gran.</p>${LEGEND}</div></section>`);
   out.push(mePage(d, N));
@@ -154,11 +156,13 @@ book.addEventListener('change', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (document.querySelector('.ed') || e.target.closest?.('select, input')) return;
+  if (document.querySelector('.story')) { if (e.key === 'Escape') closeStory(); if (e.key === 'ArrowRight') storyGo(1); if (e.key === 'ArrowLeft') storyGo(-1); return; }
   if (document.querySelector('.zoom')) { if (e.key === 'Escape') closeZoom(); return; }
   if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1);
 });
 document.addEventListener('click', (e) => {
-  if (e.target.closest('.ed')) return;
+  if (e.target.closest('.ed') || e.target.closest('.story')) return;
+  if (e.target.closest('[data-story]')) { openStory(); return; }
   const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(pages.findIndex((p) => p.id === a.dataset.go)); return; }
   if (e.target.closest('[data-next]')) go(1); if (e.target.closest('[data-first]')) go(0);
   const d = e.target.closest('.dia'); if (d) openZoom(d);
@@ -215,6 +219,81 @@ const shineAt = (e) => {
 document.addEventListener('pointermove', shineAt, { passive: true });
 document.addEventListener('pointerdown', (e) => { shineAt(e); const el = e.target.closest?.('.shine'); if (!el) return; el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); }, { passive: true });
 document.addEventListener('animationend', (e) => { if (e.animationName === 'sweep') e.target.closest?.('.shine')?.classList.remove('sweep'); });
+// Portada: partícules daurades que pugen a poc a poc, només mentre la portada es veu.
+(() => {
+  if (!MOTION) return;
+  let cv = null, g = null, parts = [], on = false, last = 0;
+  const seed = () => {
+    cv = book.querySelector('.sparks'); if (!cv) return false;
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = r.width * dpr; cv.height = r.height * dpr; g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    parts = Array.from({ length: Math.round(Math.min(70, r.width * r.height / 9000)) }, () => ({ x: Math.random() * r.width, y: Math.random() * r.height, r: 0.6 + Math.random() * 2.2, v: 6 + Math.random() * 16, d: (Math.random() - 0.5) * 8, a: 0.25 + Math.random() * 0.6, p: Math.random() * 6.3 }));
+    return true;
+  };
+  const frame = (t) => {
+    if (!on) return;
+    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    const w = cv.clientWidth, h = cv.clientHeight; g.clearRect(0, 0, w, h);
+    for (const q of parts) {
+      q.y -= q.v * dt; q.x += Math.sin(t / 1600 + q.p) * q.d * dt; if (q.y < -6) { q.y = h + 6; q.x = Math.random() * w; }
+      const tw = 0.55 + 0.45 * Math.sin(t / 700 + q.p * 3);
+      g.beginPath(); g.fillStyle = `rgba(246,215,122,${(q.a * tw).toFixed(3)})`; g.shadowColor = 'rgba(246,215,122,.9)'; g.shadowBlur = q.r * 4; g.arc(q.x, q.y, q.r, 0, 6.283); g.fill();
+    }
+    requestAnimationFrame(frame);
+  };
+  const check = () => {
+    const vis = cur === 0 && !document.hidden;
+    if (vis && !on) { if (!cv || !cv.isConnected) if (!seed()) return; on = true; last = 0; requestAnimationFrame(frame); }
+    else if (!vis) on = false;
+  };
+  book.addEventListener('scroll', () => setTimeout(check, 80), { passive: true });
+  document.addEventListener('visibilitychange', check);
+  new MutationObserver(() => { on = false; cv = null; check(); }).observe(book, { childList: true });
+  new ResizeObserver(() => { if (cv) { on = false; seed(); check(); } }).observe(book);
+  setTimeout(check, 50);
+})();
+
+/* ---------------- Repàs abans del partit (com unes stories) ---------------- */
+const STORY_MS = 6000;
+let story = null;
+function openStory() {
+  const d = DATA, N = numbering(d), me = meOf(d);
+  const items = d.plays.map((p, i) => ({ p, i }));
+  const el = document.createElement('div'); el.className = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Repàs abans del partit');
+  el.innerHTML = `<div class="st-bars">${items.map(() => '<i><b></b></i>').join('')}</div>
+    <button class="st-x" type="button" aria-label="Tancar">✕</button><div class="st-body"></div>
+    <button class="st-prev" type="button" aria-label="Anterior"></button><button class="st-next" type="button" aria-label="Següent"></button>`;
+  document.body.appendChild(el);
+  story = { el, items, k: 0, t0: 0, paused: 0, raf: 0, N, me, d };
+  el.querySelector('.st-x').onclick = closeStory;
+  el.querySelector('.st-prev').onclick = () => storyGo(-1);
+  el.querySelector('.st-next').onclick = () => storyGo(1);
+  const hold = (v) => () => { if (!story) return; if (v) story.paused = performance.now(); else if (story.paused) { story.t0 += performance.now() - story.paused; story.paused = 0; } };
+  el.addEventListener('pointerdown', hold(true)); el.addEventListener('pointerup', hold(false)); el.addEventListener('pointercancel', hold(false));
+  storyShow(0);
+  story.raf = requestAnimationFrame(storyTick);
+}
+function storyShow(k) {
+  const s = story; s.k = k; s.t0 = performance.now(); s.paused = 0;
+  const { p, i } = s.items[k], N = s.N, me = s.me, d = s.d;
+  const mine = me ? spotsOf(p, me.n) : [];
+  s.el.querySelectorAll('.st-bars i').forEach((b, j) => { b.className = j < k ? 'done' : ''; b.firstChild.style.width = j < k ? '100%' : '0'; });
+  s.el.querySelector('.st-body').innerHTML = `<div class="st-top"><span class="st-code">${esc(N[i].code)}</span><span class="k">${esc(N[i].label)}</span></div>
+    <h2>${up(p.name)}</h2>
+    <div class="st-dia dia"><img src="${src(p.img)}" alt="Dibuix de la jugada ${esc(p.name)}">${myDorsalsHtml(p, me)}</div>
+    ${isDef(d, p.cat) ? '<div class="st-sig"><span>DEFENSA</span><b>MIRA LA TEVA POSICIÓ</b></div>' : `<div class="st-sig"><span>✋ SENYAL</span><b>${up(p.signal || '—')}</b></div>`}
+    ${mine.length ? `<div class="st-me">${num(me.n, 'me-num sm')}<div>${mine.filter((x) => x.task).map((x) => `<b>${esc(x.task)}</b>`).join('') || '<b>Hi surts: mira el teu dorsal</b>'}</div></div>` : ''}`;
+}
+function storyTick(t) {
+  const s = story; if (!s) return;
+  const now = s.paused || t, f = Math.min(1, (now - s.t0) / STORY_MS);
+  const bar = s.el.querySelectorAll('.st-bars i b')[s.k]; if (bar) bar.style.width = (f * 100).toFixed(1) + '%';
+  if (f >= 1) { if (s.k + 1 < s.items.length) storyShow(s.k + 1); else { closeStory(); return; } }
+  s.raf = requestAnimationFrame(storyTick);
+}
+function storyGo(dir) { const s = story; if (!s) return; const k = s.k + dir; if (k < 0) storyShow(0); else if (k >= s.items.length) closeStory(); else storyShow(k); }
+function closeStory() { if (!story) return; cancelAnimationFrame(story.raf); story.el.remove(); story = null; }
+
 fromHash(); update();
 
 /* ---------------- Mode edició (només qui pot editar l'e-book) ---------------- */
