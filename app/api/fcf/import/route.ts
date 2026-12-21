@@ -1,6 +1,6 @@
 import type { ActaFull } from "@/lib/fcf-bigdata";
 import { matchNames, normalize, prettyPlace } from "@/lib/fcf";
-import { applyMoves, fresh, groupMatches, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
+import { applyMoves, fresh, groupMatches, saveHomeFields, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
 import type { GroupMatch } from "@/lib/fcf";
 import { parseFcfText } from "@/lib/fcf-paste";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -65,6 +65,8 @@ export async function POST(req: Request) {
     }
     await writeManualMany(db, grup, items);
     await saveVenues(db, found.map(({ r, m }) => ({ acta: m.acta_id, venue: r.venue })));
+    // El camp és el de l'equip que hi jugava a casa (tal com surt a la FCF, abans de girar-lo)
+    await saveHomeFields(db, parsed.results.map((r0) => ({ team: r0.home, venue: r0.venue })));
     await refreshOurs(db, grup, cfg.team_id as string);
     return Response.json({ ok: true, preview });
   }
@@ -169,6 +171,7 @@ export async function POST(req: Request) {
   });
 
   await saveVenues(db, [{ acta: m.acta_id, venue: a.venue }]);
+  await saveHomeFields(db, [{ team: a0.home, venue: a0.venue }]);
 
   // 2. L'acta (per als golejadors i el Big Data): les jugadores ja conegudes conserven el seu identificador
   const pid = await playerIds(db);

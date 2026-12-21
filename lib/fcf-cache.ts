@@ -5,7 +5,7 @@
 // Només per al servidor (rutes /api).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { fetchGroupMatches, type FcfMatch, type GroupMatch } from "@/lib/fcf";
+import { fetchGroupMatches, prettyPlace, type FcfMatch, type GroupMatch } from "@/lib/fcf";
 import { fetchActaFull, fetchScorers, fetchSanctions, type ActaFull, type Scorer, type Sanction } from "@/lib/fcf-bigdata";
 import snapshot from "@/lib/fcf-snapshot.json";
 import seedData from "@/lib/fcf-manual-seed.json";
@@ -182,6 +182,37 @@ export async function applyMoves(db: SupabaseClient, grup: string): Promise<numb
     }
   }
   return done;
+}
+
+/** Camp de casa de cada equip, après del que s'enganxa de la FCF (actes i jornades de resultats). */
+export async function saveHomeFields(db: SupabaseClient, list: { team: string; venue: string | null }[]) {
+  const by = new Map<string, string>();
+  for (const x of list) if (x.team && x.venue && x.venue.trim().length > 2) by.set(rivalKey(x.team), prettyPlace(x.venue).slice(0, 120));
+  if (!by.size) return;
+  const keys = [...by.keys()].map((k) => `field:${k}`);
+  const { data: cur } = await db.from("fcf_cache").select("key, data").in("key", keys);
+  const has = new Map((cur ?? []).map((r) => [r.key as string, r.data as { venue?: string; address?: string | null }]));
+  const now = new Date().toISOString();
+  const rows = [...by].filter(([k, venue]) => has.get(`field:${k}`)?.venue !== venue)
+    .map(([k, venue]) => ({ key: `field:${k}`, fetched_at: now, data: { venue, address: null } }));
+  if (rows.length) await db.from("fcf_cache").upsert(rows).then(() => {}, () => {});
+}
+
+/** El camp de casa d'un equip: el desat, o el d'un partit seu a casa que ja sapiguem. */
+export async function homeField(db: SupabaseClient, team: string, matches: GroupMatch[]): Promise<string | null> {
+  const k = rivalKey(team);
+  const { data: f } = await db.from("fcf_cache").select("data").eq("key", `field:${k}`).maybeSingle();
+  const saved = (f?.data as { venue?: string } | undefined)?.venue;
+  if (saved) return saved;
+  const home = matches.filter((m) => rivalKey(m.home) === k).sort((a, b) => (b.kickoff ?? "").localeCompare(a.kickoff ?? ""));
+  if (!home.length) return null;
+  const { data: vs } = await db.from("fcf_cache").select("key, data").in("key", home.map((m) => `venue:${m.acta_id}`));
+  const got = new Map((vs ?? []).map((r) => [r.key as string, (r.data as { venue?: string | null }).venue ?? null]));
+  for (const m of home) {
+    const v = got.get(`venue:${m.acta_id}`) ?? seedVenue(m.acta_id);
+    if (v) return v;
+  }
+  return null;
 }
 
 /** Els partits del nostre equip, a partir dels del grup. */

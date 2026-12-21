@@ -1,5 +1,5 @@
 import { fetchMatchVenue, fetchVenueFromActaPage } from "@/lib/fcf";
-import { fresh, groupMatches, rivalKey, seedVenue } from "@/lib/fcf-cache";
+import { fresh, groupMatches, homeField, rivalKey, seedVenue } from "@/lib/fcf-cache";
 import { adminClient } from "@/lib/server-admin";
 
 export const maxDuration = 30;
@@ -29,14 +29,14 @@ export async function GET(req: Request) {
   } catch (e) {
     // La FCF no respon: el camp guardat d'aquest partit o, si no, el d'una convocatòria anterior.
     const f = fresh();
-    const m = await groupMatches(db, cfg.grup_id as string, f, 0)
-      .then((l) => l.filter((x) => x.home_id === cfg.team_id || x.away_id === cfg.team_id).find((x) => (acta ? x.acta_id === acta : x.kickoff?.slice(0, 10) === date)))
-      .catch(() => undefined);
+    const all = await groupMatches(db, cfg.grup_id as string, f, 0).catch(() => []);
+    const m = all.filter((x) => x.home_id === cfg.team_id || x.away_id === cfg.team_id).find((x) => (acta ? x.acta_id === acta : x.kickoff?.slice(0, 10) === date));
     if (m) {
       const { data: c } = await db.from("fcf_cache").select("data").eq("key", `venue:${m.acta_id}`).maybeSingle();
-      if (c?.data) return Response.json({ venue: c.data, stale: true });
-      const sv = seedVenue(m.acta_id);
-      if (sv) return Response.json({ venue: { acta_id: m.acta_id, venue: sv, address: null, lat: null, lng: null }, stale: true });
+      const cv = c?.data as { venue?: string | null; address?: string | null } | undefined;
+      if (cv?.venue) return Response.json({ venue: { ...cv, address: cv.address ?? (await addressOf(db, cv.venue)) }, stale: true });
+      const sv = seedVenue(m.acta_id) ?? (await homeField(db, m.home, all).catch(() => null));
+      if (sv) return Response.json({ venue: { acta_id: m.acta_id, venue: sv, address: await addressOf(db, sv), lat: null, lng: null }, stale: true });
       // La pàgina pública del partit (la del web de la FCF) també diu el camp
       const page = await fetchVenueFromActaPage(m.acta_id).catch(() => null);
       if (page?.venue) {
@@ -52,4 +52,11 @@ export async function GET(req: Request) {
     }
     return Response.json({ error: `La FCF ara mateix no deixa consultar el camp i no en tinc cap de guardat per a aquest partit. Escriu-lo a mà. (${e instanceof Error ? e.message : e})` }, { status: 502 });
   }
+}
+
+/** L'adreça d'un camp, si algú ja l'ha escrita en una convocatòria amb el mateix camp. */
+async function addressOf(db: ReturnType<typeof adminClient>, venue: string): Promise<string | null> {
+  const { data } = await db.from("convocations").select("address").ilike("venue", venue.replace(/[%_\\]/g, "\\$&")).not("address", "is", null)
+    .order("match_date", { ascending: false }).order("id").range(0, 0);
+  return (data?.[0]?.address as string | undefined) ?? null;
 }
