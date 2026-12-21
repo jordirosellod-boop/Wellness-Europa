@@ -1,10 +1,11 @@
 import type { ActaFull } from "@/lib/fcf-bigdata";
 import { matchNames, normalize, prettyPlace } from "@/lib/fcf";
-import { fresh, groupMatches, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
+import { applyMoves, fresh, groupMatches, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
 import type { GroupMatch } from "@/lib/fcf";
 import { parseFcfText } from "@/lib/fcf-paste";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/server-admin";
+import snapshot from "@/lib/fcf-snapshot.json";
 
 export const maxDuration = 60;
 
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
   const { data: cfg } = await db.from("fcf_config").select("grup_id, team_id").eq("id", true).single();
   if (!cfg) return Response.json({ error: "Falta la configuració de la FCF." }, { status: 500 });
   const grup = cfg.grup_id as string;
+  await applyMoves(db, grup);
   const all = await groupMatches(db, grup, fresh(), 0);
 
   // Pestanya «Resultats» d'una jornada: data, hora i resultat de tots els partits del grup
@@ -131,9 +133,26 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, preview, players });
   }
 
-  const a = parsed.acta;
-  const m = all.find((x) => sideOf(x, a.home) === "home" && sideOf(x, a.away) === "away");
-  if (!m) return Response.json({ error: `No trobo el partit ${a.home} – ${a.away} al grup.` }, { status: 404 });
+  // L'anada i la tornada tenen els mateixos equips: es tria el partit de data més propera. Si la FCF ha girat
+  // local i visitant (s'ha jugat al camp de l'altre equip), es gira l'acta perquè quadri amb el calendari.
+  const a0 = parsed.acta;
+  const cal = new Map(calendarKickoffs(grup));
+  const dayOf = (k: string | null | undefined) => (k ? Date.parse(`${k.slice(0, 10)}T12:00:00Z`) : NaN);
+  const cands = all.flatMap((x) =>
+    sideOf(x, a0.home) === "home" && sideOf(x, a0.away) === "away" ? [{ x, swap: false }]
+      : sideOf(x, a0.home) === "away" && sideOf(x, a0.away) === "home" ? [{ x, swap: true }] : []);
+  const target = dayOf(a0.date);
+  const dist = (c: { x: GroupMatch; swap: boolean }) => {
+    const d = Math.abs(dayOf(cal.get(c.x.acta_id) ?? c.x.kickoff) - target);
+    return Number.isFinite(d) ? d : Number(c.swap) * 1e15;
+  };
+  cands.sort((p, q) => dist(p) - dist(q) || Number(p.swap) - Number(q.swap));
+  if (!cands.length) return Response.json({ error: `No trobo el partit ${a0.home} – ${a0.away} al grup.` }, { status: 404 });
+  const { x: m, swap } = cands[0];
+  const flip = (side: "home" | "away"): "home" | "away" => (side === "home" ? "away" : "home");
+  const a = swap
+    ? { ...a0, home: a0.away, away: a0.home, home_goals: a0.away_goals, away_goals: a0.home_goals, goals: a0.goals.map((g) => ({ ...g, side: flip(g.side) })) }
+    : a0;
 
   const ours = sideOf(m, a.home) && (m.home_id === cfg.team_id || m.away_id === cfg.team_id);
   const preview = {
@@ -283,4 +302,10 @@ async function applyOurGoals(db: SupabaseClient, actaId: string, mine: { name: s
     if (error) return { scorers: 0, error: error.message };
   }
   return { scorers: count.size };
+}
+
+/** Data de cada partit segons el calendari original (abans de les dades enganxades), per triar entre anada i tornada. */
+function calendarKickoffs(grup: string): [string, string | null][] {
+  const snap = snapshot as { grup_id: string; matches: { acta_id: string; kickoff: string | null }[] };
+  return snap.grup_id === grup ? snap.matches.map((x) => [x.acta_id, x.kickoff]) : [];
 }

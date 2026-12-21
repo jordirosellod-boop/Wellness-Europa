@@ -14,7 +14,7 @@ import seedData from "@/lib/fcf-manual-seed.json";
 export type Freshness = { stale_at: string | null; unread?: number };
 export const fresh = (): Freshness => ({ stale_at: null, unread: 0 });
 
-const SEED = seedData as { manual: Record<string, unknown>; venues: Record<string, string> };
+const SEED = seedData as { manual: Record<string, unknown>; venues: Record<string, string>; moved?: Record<string, string> };
 const SNAP = snapshot as { grup_id: string; at: string; matches: GroupMatch[]; scorers: Scorer[]; sanctions: Sanction[] };
 
 async function readCache<T>(db: SupabaseClient, key: string): Promise<{ data: T; at: string } | null> {
@@ -127,6 +127,61 @@ export async function writeManualMany(db: SupabaseClient, grup: string, items: R
   for (const [acta, m] of Object.entries(items)) cur[acta] = { ...cur[acta], ...m };
   const { error } = await db.from("fcf_cache").upsert({ key: `manual:${grup}`, data: cur, fetched_at: new Date().toISOString() });
   if (error) throw new Error(error.message);
+}
+
+/**
+ * Partits desats al partit equivocat (p. ex. l'acta de l'anada, jugada al camp del rival, desada a la tornada):
+ * `moved` de fcf-manual-seed.json diu d'on a on. Es mou el resultat, la data, el camp, l'acta i les aparicions,
+ * girant local i visitant si els dos partits els tenen al revés. No fa res si ja està mogut.
+ */
+export async function applyMoves(db: SupabaseClient, grup: string): Promise<number> {
+  const moves = Object.entries(SEED.moved ?? {});
+  if (!moves.length || SNAP.grup_id !== grup) return 0;
+  const cal = new Map(SNAP.matches.map((m) => [m.acta_id, m]));
+  let done = 0;
+  for (const [from, to] of moves) {
+    const a = cal.get(from), b = cal.get(to);
+    if (!a || !b) continue;
+    const swap = a.home_id !== b.home_id;
+    // 1. Resultat i data
+    const c = await readCache<Record<string, ManualMatch>>(db, `manual:${grup}`);
+    const cur = { ...(c?.data ?? {}) };
+    const m = cur[from];
+    if (m) {
+      cur[to] = { ...cur[to], ...(m.kickoff ? { kickoff: m.kickoff } : {}),
+        ...(m.closed ? { home_goals: swap ? m.away_goals : m.home_goals, away_goals: swap ? m.home_goals : m.away_goals, closed: true } : {}) };
+      delete cur[from];
+      const { error } = await db.from("fcf_cache").upsert({ key: `manual:${grup}`, data: cur, fetched_at: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+      done++;
+    }
+    // 2. Camp
+    const { data: v } = await db.from("fcf_cache").select("data").eq("key", `venue:${from}`).maybeSingle();
+    if (v) {
+      const { data: vt } = await db.from("fcf_cache").select("data").eq("key", `venue:${to}`).maybeSingle();
+      if (!(vt?.data as { address?: string | null } | undefined)?.address) {
+        await db.from("fcf_cache").upsert({ key: `venue:${to}`, data: { ...(v.data as object), acta_id: to }, fetched_at: new Date().toISOString() });
+      }
+      await db.from("fcf_cache").delete().eq("key", `venue:${from}`);
+    }
+    // 3. Acta (gols i alineacions)
+    const { data: la } = await db.from("fcf_league_actas").select("data").eq("acta_id", from).maybeSingle();
+    if (la) {
+      const { error } = await db.from("fcf_league_actas").upsert({ acta_id: to, grup_id: grup, jornada: b.jornada, data: la.data });
+      if (error) throw new Error(error.message);
+      await db.from("fcf_league_actas").delete().eq("acta_id", from);
+      done++;
+    }
+    // 4. Aparicions i gols de cada jugadora (tots els nostres partits ja són a fcf_matches)
+    const { data: apps } = await db.from("fcf_appearances").select("fcf_id, titular, dorsal, goals").eq("acta_id", from).range(0, 99);
+    if (apps?.length) {
+      const { error } = await db.from("fcf_appearances").upsert(apps.map((r) => ({ ...r, acta_id: to })), { onConflict: "acta_id,fcf_id" });
+      if (error) throw new Error(error.message);
+      await db.from("fcf_appearances").delete().eq("acta_id", from);
+      done++;
+    }
+  }
+  return done;
 }
 
 /** Els partits del nostre equip, a partir dels del grup. */

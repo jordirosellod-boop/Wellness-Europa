@@ -285,6 +285,11 @@
   },
   "4132145": {
    "kickoff": "2026-12-22T19:30:00"
+  },
+  "4132150": {
+   "home_goals": 2,
+   "away_goals": 1,
+   "closed": true
   }
  },
  "venues": {
@@ -335,6 +340,10 @@
   "4132143": "Camp de Futbol Mpal. Teixonera",
   "4132139": "Camp de Futbol Mpal. Torres de Palau",
   "4132141": "Camp de Futbol Mpal. de Santa Eulàlia de Riuprimer",
-  "4132145": "Camp de Futbol Mpal. de Torelló"
+  "4132145": "Camp de Futbol Mpal. de Torelló",
+  "4132150": "Camp de Futbol Mpal. de Santa Eulàlia de Riuprimer"
+ },
+ "moved": {
+  "4132270": "4132150"
  }
 }

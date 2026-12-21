@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchActaPayload, fetchPlayerTotals, matchNames, parseActa } from "./fcf";
-import { fresh, groupMatches, teamMatchesOf } from "./fcf-cache";
+import { applyMoves, fresh, groupMatches, teamMatchesOf } from "./fcf-cache";
 
 type Config = { temporada: string; grup_id: string; team_id: string; team_match: string };
 
@@ -17,6 +17,7 @@ export async function syncFcf(db: SupabaseClient) {
   const c = cfg as Config;
   try {
     // Si la FCF no deixa consultar els partits, es fan servir els guardats i es completen amb les actes.
+    await applyMoves(db, c.grup_id);
     const f = fresh();
     const matches = teamMatchesOf(await groupMatches(db, c.grup_id, f), c.team_id);
     const now = new Date().toISOString();
