@@ -243,7 +243,7 @@ alter table public.team_settings add column if not exists league_min_trainings s
 -- Felicitació de Nadal del cos tècnic (la veuen les jugadores a l'inici del 24 al 26 de desembre).
 alter table public.team_settings add column if not exists xmas_message text;
 alter table public.team_settings drop constraint if exists team_settings_xmas_message_len;
-alter table public.team_settings add constraint team_settings_xmas_message_len check (char_length(xmas_message) <= 600);
+alter table public.team_settings add constraint team_settings_xmas_message_len check (char_length(xmas_message) <= 20000);
 
 -- ENEMIC INVISIBLE (amic invisible): el staff fa el sorteig i cadascú (jugadores i staff) només veu a qui fa el regal.
 -- Ningú més (ni el staff) pot llegir les parelles: la taula no té cap política i només s'hi arriba amb les funcions.

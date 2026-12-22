@@ -310,7 +310,9 @@ reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0
 with u as (update public.team_settings set commitment_level = 2 returning commitment_level) select pg_temp.check(bool_and(commitment_level = 2), 'El staff posa l''equip al Nivell 2') from u;
 select pg_temp.expect_error($$update public.team_settings set commitment_level = 4$$, 'Nivell 4 rebutjat (només 1, 2 o 3)');
 with u as (update public.team_settings set xmas_message = 'Bon Nadal, equip!' returning xmas_message) select pg_temp.check(bool_and(xmas_message = 'Bon Nadal, equip!'), 'El staff escriu la felicitació de Nadal') from u;
-select pg_temp.expect_error($$update public.team_settings set xmas_message = repeat('x', 601)$$, 'Felicitació de més de 600 lletres rebutjada');
+with u as (update public.team_settings set xmas_message = repeat('x', 5000) returning 1) select pg_temp.check(count(*) = 1, 'El staff pot escriure una felicitació llarga') from u;
+select pg_temp.expect_error($$update public.team_settings set xmas_message = repeat('x', 20001)$$, 'Felicitació de més de 20000 lletres rebutjada');
+update public.team_settings set xmas_message = 'Bon Nadal, equip!';
 select public.league_set('00000000-0000-0000-0000-0000000000b2', 12, 8);   -- 1,5 de promig
 select public.league_set('00000000-0000-0000-0000-0000000000e5', 14, 7);   -- 2,0 de promig
 select public.league_set('00000000-0000-0000-0000-0000000000f6', 20, 4);   -- 5,0 però només 4 entrenaments

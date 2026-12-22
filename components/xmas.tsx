@@ -39,7 +39,7 @@ export function XmasCardEditor({ today }: { today: string }) {
   if (!isXmas(today) || text === null) return null;
   async function save() {
     setBusy(true); setMsg(null);
-    const body = (text ?? "").trim().slice(0, 600);
+    const body = (text ?? "").trim().slice(0, 20000);
     const { error } = await supabase().from("team_settings").update({ xmas_message: body || null, updated_at: new Date().toISOString() }).eq("id", true);
     setBusy(false);
     if (error) return setMsg({ ok: false, text: friendlyError(error.message) });
@@ -50,7 +50,7 @@ export function XmasCardEditor({ today }: { today: string }) {
     <section className="card xmas-editor">
       <h2>🎄 Felicitació de Nadal</h2>
       <p className="muted" style={{ margin: "0 0 8px" }}>Les jugadores la trobaran a l’inici <b>del 24 al 26 de desembre</b>, dins d’un sobre que obren tocant-lo.</p>
-      <textarea rows={4} maxLength={600} value={text} placeholder="Ex.: Gràcies per aquesta primera volta. Gaudiu de les festes amb la família i torneu amb les piles carregades!" onChange={(e) => setText(e.target.value)} />
+      <textarea rows={8} maxLength={20000} value={text} placeholder="Ex.: Gràcies per aquesta primera volta. Gaudiu de les festes amb la família i torneu amb les piles carregades!" onChange={(e) => setText(e.target.value)} />
       <div className="row between" style={{ marginTop: 8, gap: 8 }}>
         <small className="muted">{text.length}/600</small>
         <span className="row" style={{ gap: 8 }}>
