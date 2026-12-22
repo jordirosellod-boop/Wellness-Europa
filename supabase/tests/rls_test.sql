@@ -1088,4 +1088,21 @@ select pg_temp.expect_error($$select public.secret_santa_mine()$$, 'Anònim no v
 reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
 select public.secret_santa_clear();
 select pg_temp.check(public.secret_santa_count() = 0 and (select santa_drawn_at from public.team_settings) is null, 'El staff pot esborrar el sorteig');
+
+-- BRINDIS DE CAP D'ANY
+reset role;
+select pg_temp.check(public.ny_toast_year('2026-12-31') = 2027 and public.ny_toast_year('2027-01-01') = 2027 and public.ny_toast_year('2026-12-22') is null, 'El brindis és pel 2027 el 31/12 i l''1/1, i cap altre dia');
+select set_config('t.ny_total', (select count(*)::text from public.profiles where role in ('player','coach')), false);
+insert into public.ny_toasts (profile_id, year) select '00000000-0000-0000-0000-0000000000b2', coalesce(public.ny_toast_year((now() at time zone 'Europe/Madrid')::date), (extract(year from (now() at time zone 'Europe/Madrid')::date) + 1)::smallint);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b2', false); set role authenticated;
+select pg_temp.check((public.ny_toast_state() ->> 'done')::int = 1 and (public.ny_toast_state() ->> 'mine')::boolean, 'Una jugadora veu quants han brindat i que ella ja ho ha fet');
+select pg_temp.check((public.ny_toast_state() ->> 'total') = current_setting('t.ny_total'), 'El total és tot l''equip (jugadores i staff)');
+select pg_temp.expect_error($$select * from public.ny_toasts$$, 'Una jugadora no llegeix la taula del brindis directament');
+select pg_temp.expect_error($$insert into public.ny_toasts (profile_id, year) values ('00000000-0000-0000-0000-00000000000a', 2027)$$, 'Una jugadora no pot brindar per una altra');
+reset role; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a', false); set role authenticated;
+select pg_temp.check(not (public.ny_toast_state() ->> 'mine')::boolean, 'El staff encara no ha brindat');
+reset role; select set_config('request.jwt.claim.sub','', false); set role anon;
+select pg_temp.expect_error($$select public.ny_toast_state()$$, 'Anònim no veu el brindis');
+select pg_temp.expect_error($$select public.ny_toast()$$, 'Anònim no pot brindar');
+reset role; delete from public.ny_toasts where true;
 reset role;

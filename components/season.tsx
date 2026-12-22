@@ -97,15 +97,17 @@ export function SeasonFx({ today }: { today: string }) {
 
 /** Tota l'app, durant les festes: neu realista dibuixada en un canvas (tres capes de profunditat, vent que canvia,
  *  flocs que es bressolen). No tapa res ni es pot tocar; s'atura si la pestanya no es veu o si es demana menys moviment. */
-export function XmasSnow() {
+export function XmasSnow({ mode }: { mode?: "snow" | "gold" } = {}) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState<false | "snow" | "gold">(false);
   useEffect(() => {
     const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
-    if (!isXmas(d) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setOn(true), 0);
+    if ((!mode && !isXmas(d)) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Cap d'Any i Any Nou: confeti i serpentines daurades en lloc de neu
+    const gold = d.slice(5) === "12-31" || d.slice(5) === "01-01";
+    const t = setTimeout(() => setOn(mode ?? (gold ? "gold" : "snow")), 0);
     return () => clearTimeout(t);
-  }, []);
+  }, [mode]);
   useEffect(() => {
     const cv = ref.current;
     const ctx = cv?.getContext("2d");
@@ -131,7 +133,9 @@ export function XmasSnow() {
       { r: [1.5, 2.6], soft: 1.4, v: [28, 46], a: [0.6, 0.85], share: 0.33 },
       { r: [3, 4.8], soft: 3.2, v: [52, 78], a: [0.75, 0.95], share: 0.15 },
     ];
-    type Flake = { x: number; y: number; r: number; v: number; a: number; ph: number; sw: number; amp: number; L: number; img: HTMLCanvasElement };
+    type Flake = { x: number; y: number; r: number; v: number; a: number; ph: number; sw: number; amp: number; L: number; img: HTMLCanvasElement; rot: number; vr: number; fl: number; vf: number; col: string };
+    const gold = on === "gold";
+    const GOLD = ["#f6d77a", "#d9b25a", "#fff6d6", "#ffffff", "#c9a24a", "#ffe9a8"];
     const sprites = new Map<string, HTMLCanvasElement>();
     const img = (r: number, soft: number) => {
       const k = `${r.toFixed(1)}:${soft}`;
@@ -147,18 +151,23 @@ export function XmasSnow() {
       const L = u < LAYERS[0].share ? 0 : u < LAYERS[0].share + LAYERS[1].share ? 1 : 2;
       const l = LAYERS[L];
       const r = rnd(l.r[0], l.r[1]);
-      return { x: rnd(-20, W + 20), y: top ? rnd(-H * 0.2, -10) : rnd(0, H), r, v: rnd(l.v[0], l.v[1]), a: rnd(l.a[0], l.a[1]), ph: rnd(0, 6.28), sw: rnd(0.4, 1.3), amp: rnd(6, 18) * (L + 1) / 2, L, img: img(r, l.soft) };
+      return { x: rnd(-20, W + 20), y: top ? rnd(-H * 0.2, -10) : rnd(0, H), r, v: rnd(l.v[0], l.v[1]), a: rnd(l.a[0], l.a[1]), ph: rnd(0, 6.28), sw: rnd(0.4, 1.3), amp: rnd(6, 18) * (L + 1) / 2, L, img: img(r, l.soft),
+        rot: rnd(0, 6.28), vr: rnd(-3, 3), fl: rnd(0, 6.28), vf: rnd(3, 8), col: GOLD[Math.floor(Math.random() * GOLD.length)] };
     };
     const size = () => {
       W = window.innerWidth; H = window.innerHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cv.style.width = `${W}px`; cv.style.height = `${H}px`;
-      const n = Math.min(450, Math.round((W * H) / 2000));
+      const n = gold ? Math.min(220, Math.round((W * H) / 3200)) : Math.min(450, Math.round((W * H) / 2000));
       while (flakes.length < n) flakes.push(make(false));
       flakes.length = n;
     };
     size();
     window.addEventListener("resize", size);
+    // Serpentines daurades (només a Cap d'Any): cintes que cauen a poc a poc i s'onegen
+    type Streamer = { x: number; y: number; v: number; ph: number; len: number; col: string; w: number };
+    const newStreamer = (top: boolean): Streamer => ({ x: rnd(0, W), y: top ? rnd(-H * 0.6, -80) : rnd(-80, H), v: rnd(26, 44), ph: rnd(0, 6.28), len: rnd(70, 130), col: GOLD[Math.floor(Math.random() * 3)], w: rnd(2, 3.2) });
+    const streamers: Streamer[] = gold ? Array.from({ length: Math.max(4, Math.round(W / 140)) }, () => newStreamer(false)) : [];
     let raf = 0, last = performance.now(), t = 0, storm = 0, base = flakes.length;
     // Nevada forta: el doble i mig de flocs, més ràpids i amb ventada, durant uns 6 segons
     const onStorm = () => {
@@ -186,9 +195,36 @@ export function XmasSnow() {
           Object.assign(f, make(true));
           if (k > 0) f.x = rnd(-W * 0.5, W);
         }
+        if (gold) {
+          // Paperet de confeti: gira i es dona la volta (l'alçada segueix el cosinus)
+          f.rot += f.vr * dt; f.fl += f.vf * dt;
+          const w = 3 + f.r * 1.6, h = (5 + f.r * 2) * Math.cos(f.fl);
+          ctx.setTransform(dpr * Math.cos(f.rot), dpr * Math.sin(f.rot), -dpr * Math.sin(f.rot), dpr * Math.cos(f.rot), f.x * dpr, f.y * dpr);
+          ctx.globalAlpha = Math.min(1, f.a + 0.15);
+          ctx.fillStyle = f.col;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          continue;
+        }
         const s = f.img.width / dpr;
         ctx.globalAlpha = f.a;
         ctx.drawImage(f.img, (f.x - s / 2) * dpr, (f.y - s / 2) * dpr);
+      }
+      if (gold) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = "round";
+        for (const st of streamers) {
+          st.y += st.v * dt;
+          st.x += wind * 0.3 * dt;
+          if (st.y - st.len > H) Object.assign(st, newStreamer(true));
+          ctx.globalAlpha = 0.9; ctx.strokeStyle = st.col; ctx.lineWidth = st.w;
+          ctx.beginPath();
+          for (let k = 0; k <= 24; k++) {
+            const yy = st.y - (k / 24) * st.len;
+            const xx = st.x + Math.sin(k * 0.55 + t * 2.4 + st.ph) * 9;
+            if (k) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy);
+          }
+          ctx.stroke();
+        }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -198,5 +234,5 @@ export function XmasSnow() {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); window.removeEventListener("xmas-blizzard", onStorm); document.removeEventListener("visibilitychange", vis); };
   }, [on]);
   if (!on) return null;
-  return <canvas ref={ref} className="xmas-snow" aria-hidden="true" />;
+  return <canvas ref={ref} className={`xmas-snow${mode ? " forced" : ""}`} aria-hidden="true" />;
 }

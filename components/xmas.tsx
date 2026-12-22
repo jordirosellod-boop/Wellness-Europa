@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "@/lib/supabase";
 import { friendlyError } from "@/lib/wellness";
@@ -180,22 +180,28 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Cap d'Any: compte enrere fins a les 00:00 (hora de Barcelona) i focs quan arriba. L'1 de gener, focs en obrir l'app (un cop). */
+/** Cap d'Any: compte enrere fins a les 00:00 (hora de Barcelona), el número de l'any que gira i focs quan arriba.
+ *  L'1 de gener, l'any gira en obrir l'app i hi ha focs (un cop). Els dos dies, el brindis de l'equip. */
 export function NewYear({ today }: { today: string }) {
   const md = today.slice(5);
   const [left, setLeft] = useState<number | null>(null);
   const [fire, setFire] = useState(false);
+  const [flipped, setFlipped] = useState(false);
   const year = Number(today.slice(0, 4)) + (md === "12-31" ? 1 : 0);
   useEffect(() => {
-    if (md === "01-01") {
-      const key = `anynou:${today.slice(0, 4)}`;
-      try { if (localStorage.getItem(key)) return; } catch { /* sense emmagatzematge */ }
-      const t = setTimeout(() => {
-        try { localStorage.setItem(key, "1"); } catch { /* res */ }
-        setFire(true);
-      }, 700);
-      return () => clearTimeout(t);
-    }
+    if (md !== "01-01") return;
+    const f = setTimeout(() => setFlipped(true), 900);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const key = `anynou:${today.slice(0, 4)}`;
+    let seen = false;
+    try { seen = !!localStorage.getItem(key); } catch { /* sense emmagatzematge */ }
+    if (!seen) t = setTimeout(() => {
+      try { localStorage.setItem(key, "1"); } catch { /* res */ }
+      setFire(true);
+    }, 700);
+    return () => { clearTimeout(f); if (t) clearTimeout(t); };
+  }, [md, today]);
+  useEffect(() => {
     if (md !== "12-31") return;
     // Segons que falten fins a mitjanit a Barcelona
     const secsLeft = () => {
@@ -209,8 +215,8 @@ export function NewYear({ today }: { today: string }) {
       // Passada la mitjanit, el dia canvia i secsLeft torna a 86400: és Any Nou (només si ho estàvem comptant)
       const midnight = s > prev + 60 && prev < 120;
       prev = s;
-      if (midnight && !fired) { fired = true; setLeft(0); setFire(true); try { localStorage.setItem(`anynou:${year}`, "1"); } catch { /* res */ } return; }
-      setLeft(s);
+      if (midnight && !fired) { fired = true; setLeft(0); setFire(true); setFlipped(true); try { localStorage.setItem(`anynou:${year}`, "1"); } catch { /* res */ } return; }
+      if (!fired) setLeft(s);
     };
     const t = setTimeout(step, 0);
     const id = setInterval(step, 1000);
@@ -220,6 +226,7 @@ export function NewYear({ today }: { today: string }) {
   return (
     <>
       {fire && <Fireworks onDone={() => setFire(false)} />}
+      <YearFlip from={year - 1} to={year} go={flipped} />
       {md === "12-31" && left !== null && (
         <span className="ny-count" role="timer" aria-live="off">
           {left > 0 ? (
@@ -230,7 +237,65 @@ export function NewYear({ today }: { today: string }) {
           ) : <b>Bon any {year}! 🎆</b>}
         </span>
       )}
+      <NyToast />
     </>
+  );
+}
+
+/** L'any com un marcador antic: les xifres que canvien giren (2026 → 2027). */
+export function YearFlip({ from, to, go }: { from: number; to: number; go: boolean }) {
+  const a = String(from), b = String(to);
+  let i = 0;
+  while (i < b.length && a[i] === b[i]) i++;
+  return (
+    <span className={`ny-year${go ? " go" : ""}`} role="img" aria-label={`Any ${go ? b : a}`}>
+      {b.slice(0, i).split("").map((c, k) => <span key={`s${k}`} className="ny-cell"><b>{c}</b></span>)}
+      {b.slice(i).split("").map((c, k) => (
+        <span key={`f${k}`} className="ny-cell ny-flip"><b className="o">{a[i + k] ?? ""}</b><b className="n">{c}</b></span>
+      ))}
+    </span>
+  );
+}
+
+type ToastState = { year: number; total: number; done: number; mine: boolean; names: string[] };
+
+/** Brindis de l'equip: cadascú brinda un cop i es veu quants ho han fet (l'1 de gener, també qui). */
+function NyToast() {
+  const [st, setSt] = useState<ToastState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [clink, setClink] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase().rpc("ny_toast_state");
+    if (!error && data) setSt(data as ToastState);
+  }, []);
+  useEffect(() => {
+    const t = setTimeout(load, 0);
+    const id = setInterval(load, 30_000);
+    return () => { clearTimeout(t); clearInterval(id); };
+  }, [load]);
+  async function toast() {
+    setBusy(true); setErr(null);
+    const { error } = await supabase().rpc("ny_toast");
+    setBusy(false);
+    if (error) { setErr(friendlyError(error.message)); return; }
+    setClink(true);
+    try { navigator.vibrate?.([30, 60, 30]); } catch { /* res */ }
+    setTimeout(() => setClink(false), 1600);
+    void load();
+  }
+  if (!st) return null;
+  const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+  return (
+    <div className="ny-toast">
+      {st.mine ? <span className="nt-done">🥂 Ja has brindat pel {st.year}!</span>
+        : <button type="button" className="nt-btn" onClick={toast} disabled={busy}>{busy ? "Brindant…" : "🥂 Brindar amb l’equip"}</button>}
+      <span className="nt-count"><b>{st.done}</b> de {st.total} ja han brindat</span>
+      <span className="nt-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+      {st.names.length > 0 && <p className="nt-names">Han brindat: {st.names.join(", ")}</p>}
+      {err && <p className="nt-err" role="alert">{err}</p>}
+      {clink && <span className="nt-clink" aria-hidden="true"><i>🥂</i></span>}
+    </div>
   );
 }
 

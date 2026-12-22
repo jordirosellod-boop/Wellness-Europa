@@ -261,6 +261,15 @@ create table if not exists public.secret_santa_out (
   profile_id uuid primary key references public.profiles(id) on delete cascade
 );
 
+-- BRINDIS DE CAP D'ANY: cada persona de l'equip (jugadores i staff) brinda un cop per any, el 31 de desembre o l'1 de gener.
+-- Sense polítiques: només s'hi arriba amb les funcions (es veu quants han brindat i, l'1 de gener, qui).
+create table if not exists public.ny_toasts (
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  year       smallint not null check (year between 2026 and 2100),
+  created_at timestamptz not null default now(),
+  primary key (profile_id, year)
+);
+
 -- LLIGA INTERNA: cada mes és una lliga nova (els punts compten només aquell mes).
 -- "prev_rank" és la posició al final del dia anterior, per mostrar qui puja i qui baixa.
 create table if not exists public.league_points (
@@ -1534,6 +1543,38 @@ begin
   update public.team_settings set santa_drawn_at = null, updated_at = now() where id;
 end $$;
 
+-- Brindis de Cap d'Any: l'any pel qual es brinda segons el dia (31/12 → l'any següent, 1/1 → aquest any; altres dies, cap).
+create or replace function public.ny_toast_year(d date)
+returns smallint language sql immutable set search_path = '' as $$
+  select case to_char(d, 'MM-DD') when '12-31' then (extract(year from d) + 1)::smallint when '01-01' then extract(year from d)::smallint end;
+$$;
+
+-- Brindis de Cap d'Any: brindar (un cop per any, només el 31 de desembre i l'1 de gener, hora de Barcelona).
+create or replace function public.ny_toast()
+returns void language plpgsql security definer set search_path = '' as $$
+declare y smallint := public.ny_toast_year((now() at time zone 'Europe/Madrid')::date);
+begin
+  if not exists (select 1 from public.profiles where id = auth.uid() and role in ('player', 'coach')) then raise exception 'Només l''equip pot brindar'; end if;
+  if y is null then raise exception 'Només es pot brindar el 31 de desembre i l''1 de gener'; end if;
+  insert into public.ny_toasts (profile_id, year) values (auth.uid(), y) on conflict do nothing;
+end $$;
+
+-- Brindis de Cap d'Any: quants de l'equip han brindat, si jo ja ho he fet i, l'1 de gener, la llista de noms.
+create or replace function public.ny_toast_state()
+returns jsonb language sql stable security definer set search_path = '' as $$
+  with d as (select (now() at time zone 'Europe/Madrid')::date as d),
+  y as (select coalesce(public.ny_toast_year(d), (extract(year from d) + 1)::smallint) as y, to_char(d, 'MM-DD') = '01-01' as reveal from d),
+  t as (select t.profile_id, t.created_at, p.display_name from public.ny_toasts t join public.profiles p on p.id = t.profile_id, y
+        where t.year = y.y and p.role in ('player', 'coach'))
+  select case when exists (select 1 from public.profiles where id = auth.uid() and role in ('player', 'coach')) then jsonb_build_object(
+    'year', y.y,
+    'total', (select count(*) from public.profiles where role in ('player', 'coach')),
+    'done', (select count(*) from t),
+    'mine', exists (select 1 from t where t.profile_id = auth.uid()),
+    'names', case when y.reveal then coalesce((select jsonb_agg(t.display_name order by t.created_at) from t), '[]'::jsonb) else '[]'::jsonb end
+  ) end from y;
+$$;
+
 -- PETOS: qui els porta cada dia (de p_from a p_to). Ho poden veure el staff i les jugadores.
 create or replace function public.bib_schedule(p_from date, p_to date)
 returns table (day date, player_id uuid, display_name text, dorsal smallint, manual boolean)
@@ -1967,6 +2008,7 @@ alter table public.scouting_targets   enable row level security;
 alter table public.corrections        enable row level security;
 alter table public.secret_santa       enable row level security;
 alter table public.secret_santa_out   enable row level security;
+alter table public.ny_toasts          enable row level security;
 
 -- Permisos mínims, explícits (funciona tant si Supabase exposa les taules
 -- automàticament com si no). Els visitants sense sessió iniciada no poden tocar res.
@@ -1978,7 +2020,7 @@ revoke all on public.profiles, public.player_links, public.sessions, public.well
   public.injuries, public.rehab_entries, public.player_positions, public.player_nicknames, public.staff_greetings, public.absence_notices, public.task_library, public.player_photos, public.calendar_tokens, public.google_drive_links, public.oauth_states, public.rival_ref_actas, public.match_minutes, public.training_plans,
   public.analysis_matches, public.analysis_events, public.analysis_buttons, public.rival_scouting, public.corrections, public.tactic_boards,
   public.weekly_plans, public.published_trainings, public.bib_settings, public.bib_overrides, public.bib_numbers, public.team_crests, public.meeting_rounds, public.meeting_slots, public.fcf_cache, public.push_log, public.duty_groups, public.duty_settings,
-  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks, public.secret_santa, public.secret_santa_out from anon, authenticated;
+  public.fcf_league_actas, public.scouting_targets, public.team_questions, public.team_answers, public.team_answer_marks, public.secret_santa, public.secret_santa_out, public.ny_toasts from anon, authenticated;
 grant select                         on public.profiles, public.player_links to authenticated;
 grant select, insert, update, delete on public.sessions                      to authenticated;
 grant select, insert, update         on public.wellness, public.rpe          to authenticated;
@@ -2045,6 +2087,9 @@ revoke all on function public.secret_santa_draw(), public.secret_santa_count(), 
 grant execute on function public.secret_santa_draw(), public.secret_santa_count(), public.secret_santa_mine(), public.secret_santa_clear() to authenticated, service_role;
 grant all on public.secret_santa, public.secret_santa_out to service_role;
 grant select, insert, delete on public.secret_santa_out to authenticated;
+revoke all on function public.ny_toast_year(date), public.ny_toast(), public.ny_toast_state() from public, anon;
+grant execute on function public.ny_toast_year(date), public.ny_toast(), public.ny_toast_state() to authenticated, service_role;
+grant all on public.ny_toasts to service_role;
 revoke all on function public.team_answer(uuid, text, smallint) from public, anon;
 grant execute on function public.team_answer(uuid, text, smallint) to authenticated, service_role;
 grant execute on function public.mvp_open(uuid), public.called_in(uuid, uuid), public.mvp_winners() to authenticated, service_role;
