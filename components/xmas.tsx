@@ -50,9 +50,9 @@ export function XmasCardEditor({ today }: { today: string }) {
     <section className="card xmas-editor">
       <h2>🎄 Felicitació de Nadal</h2>
       <p className="muted" style={{ margin: "0 0 8px" }}>Les jugadores la trobaran a l’inici <b>del 24 al 26 de desembre</b>, dins d’un sobre que obren tocant-lo.</p>
-      <textarea rows={8} maxLength={20000} value={text} placeholder="Ex.: Gràcies per aquesta primera volta. Gaudiu de les festes amb la família i torneu amb les piles carregades!" onChange={(e) => setText(e.target.value)} />
+      <textarea rows={Math.min(24, Math.max(8, text.split("\n").length + Math.ceil(text.length / 60)))} maxLength={20000} value={text} placeholder="Ex.: Gràcies per aquesta primera volta. Gaudiu de les festes amb la família i torneu amb les piles carregades!" onChange={(e) => setText(e.target.value)} />
       <div className="row between" style={{ marginTop: 8, gap: 8 }}>
-        <small className="muted">{text.length}/600</small>
+        <small className="muted">{text.length.toLocaleString("ca-ES")} lletres · sense límit pràctic</small>
         <span className="row" style={{ gap: 8 }}>
           {text.trim() && <button type="button" className="btn ghost" onClick={() => setPreview(true)}>Veure-la</button>}
           <button type="button" className="btn" disabled={busy || text.trim() === saved} onClick={save}>{busy ? "Desant…" : "Desar"}</button>
