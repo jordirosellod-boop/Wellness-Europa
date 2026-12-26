@@ -242,7 +242,8 @@ export function FcfStats({ mode, meId }: { mode: "coach" | "player"; meId?: stri
 type Preview =
   | { kind: "acta"; jornada: number; home: string; away: string; date: string | null; time: string | null; home_goals: number | null; away_goals: number | null; finished: boolean; goals: number; players: number; ours: boolean }
   | { kind: "results"; jornades: number[]; matched: number; skipped: number; closed: number; ours: string | null }
-  | { kind: "goals"; jornada: number; home: string; away: string; home_goals: number; away_goals: number; goals: number; ours: boolean; scorers: string[] };
+  | { kind: "goals"; jornada: number; home: string; away: string; home_goals: number; away_goals: number; goals: number; ours: boolean; scorers: string[] }
+  | { kind: "scorers"; count: number; skipped: number; goals: number; top: string; ours: number };
 
 /** Staff: enganxar l'acta copiada de la web de la FCF (resultat, data i hora reals, gols i alineacions). */
 function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
@@ -261,7 +262,9 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
       if (!res.ok) throw new Error(j.error ?? `Error ${res.status}`);
       if (!save) { setPrev(j.preview as Preview); return; }
       const p = j.preview as Preview;
-      setMsg({ ok: true, text: p.kind === "results"
+      setMsg({ ok: true, text: p.kind === "scorers"
+        ? `Desat ✓ ${p.count} golejadores de la lliga (${p.goals} gols). Ja surten al Big Data i als informes dels rivals.`
+        : p.kind === "results"
         ? `Desat ✓ Jornada ${p.jornades.join(", ")}: ${p.matched} partits (${p.closed} amb resultat). Enganxa la següent jornada quan vulguis.`
         : p.kind === "goals"
         ? `Desat ✓ J${p.jornada}: ${p.goals} gol${p.goals === 1 ? "" : "s"} del ${p.home} ${p.home_goals}–${p.away_goals} ${p.away}${j.players ? ` · ${j.players} golejador${j.players === 1 ? "a" : "es"} nostres` : ""}.`
@@ -282,7 +285,8 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
       <p className="muted small" style={{ margin: 0 }}>
         A la web de la FCF, selecciona tota la pàgina, copia-la i enganxa-la aquí. Serveix:
         la pestanya <b>Resultats</b> d’una jornada (data, hora i resultat de tots els partits del grup),
-        l&apos;<b>acta</b> d’un partit (a més, gols i alineacions) o <b>només els gols</b> de l’acta.
+        l&apos;<b>acta</b> d’un partit (a més, gols i alineacions), <b>només els gols</b> de l’acta
+        o la llista de <b>golejadores</b> de la lliga.
       </p>
       <textarea value={text} onChange={(e) => { setText(e.target.value); setPrev(null); }} rows={7} placeholder="TEMPORADA : 2026 / 27&#10;DATA: …" disabled={busy} />
       {prev?.kind === "acta" && (
@@ -303,6 +307,13 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
           <b>Resultats · jornada {prev.jornades.join(", ")} · {prev.matched} partits ({prev.closed} amb resultat)</b>
           {prev.ours && <span className="small">Nosaltres: {prev.ours}</span>}
           {prev.skipped > 0 && <span className="muted small">{prev.skipped} partit{prev.skipped > 1 ? "s" : ""} que no són del grup (no es tenen en compte).</span>}
+        </div>
+      )}
+      {prev?.kind === "scorers" && (
+        <div className="fcf-paste-prev">
+          <b>Golejadores de la lliga · {prev.count} jugadores · {prev.goals} gols</b>
+          <span className="small">Màxima golejadora: {prev.top}</span>
+          <span className="muted small">{prev.ours} són nostres{prev.skipped > 0 ? ` · ${prev.skipped} d’equips que no són del grup (no es tenen en compte)` : ""}.</span>
         </div>
       )}
       {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</p>}

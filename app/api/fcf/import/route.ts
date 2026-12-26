@@ -1,6 +1,6 @@
 import type { ActaFull } from "@/lib/fcf-bigdata";
 import { matchNames, normalize, prettyPlace } from "@/lib/fcf";
-import { applyMoves, fresh, groupMatches, saveHomeFields, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
+import { applyMoves, fresh, groupMatches, rivalKey, saveHomeFields, writePastedScorers, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
 import type { GroupMatch } from "@/lib/fcf";
 import { parseFcfText } from "@/lib/fcf-paste";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -68,6 +68,31 @@ export async function POST(req: Request) {
     // El camp és el de l'equip que hi jugava a casa (tal com surt a la FCF, abans de girar-lo)
     await saveHomeFields(db, parsed.results.map((r0) => ({ team: r0.home, venue: r0.venue })));
     await refreshOurs(db, grup, cfg.team_id as string);
+    return Response.json({ ok: true, preview });
+  }
+
+  // Golejadores de tota la lliga (la llista oficial de la FCF): es relaciona cada equip amb el del grup
+  if (parsed.kind === "scorers") {
+    const teams = new Map<string, { id: string; name: string; crest: string | null }>();
+    for (const x of all) {
+      teams.set(rivalKey(x.home), { id: x.home_id, name: x.home, crest: x.home_crest ?? null });
+      teams.set(rivalKey(x.away), { id: x.away_id, name: x.away, crest: x.away_crest ?? null });
+    }
+    const pid = await playerIds(db);
+    const list = parsed.scorers.flatMap((s) => {
+      const t = teams.get(rivalKey(s.team));
+      return t ? [{ id: pid(s.name), name: s.name, team_id: t.id, team: t.name, goals: s.goals, penalties: 0, crest: t.crest, matches: s.matches }] : [];
+    }).sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, "ca"));
+    if (!list.length) return Response.json({ error: "No reconec cap equip del nostre grup en aquesta llista." }, { status: 404 });
+    const top = list[0];
+    const preview = {
+      kind: "scorers", count: list.length, skipped: parsed.scorers.length - list.length,
+      goals: list.reduce((n, s) => n + s.goals, 0), top: `${top.name} (${top.team}) · ${top.goals} gols`,
+      ours: list.filter((s) => s.team_id === cfg.team_id).length,
+    };
+    if (body.save !== true) return Response.json({ preview });
+    await writePastedScorers(db, grup, list);
+    await db.from("fcf_config").update({ last_sync: new Date().toISOString(), last_error: null }).eq("id", true);
     return Response.json({ ok: true, preview });
   }
 

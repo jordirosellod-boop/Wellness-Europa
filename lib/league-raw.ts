@@ -32,7 +32,10 @@ export async function leagueRaw(db: SupabaseClient, batch = 14): Promise<BigRaw>
     }
   }
   // Si la FCF no deixa llegir la llista oficial de golejadores, es fa amb els gols de les actes
-  const scorers = f.stale_at ? scorersFromAllActas(matches, cached) ?? official : official;
+  // (si s'ha enganxat la llista oficial i té tants gols o més que les actes, mana la llista oficial)
+  const fromActas = f.stale_at ? scorersFromAllActas(matches, cached) : null;
+  const total = (l: Scorer[] | null) => (l ?? []).reduce((n, s) => n + s.goals, 0);
+  const scorers = fromActas && total(fromActas) > total(official) ? fromActas : official;
   return {
     us_id: String(cfg.team_id),
     matches,

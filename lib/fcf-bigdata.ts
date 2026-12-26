@@ -43,7 +43,7 @@ export async function fetchActaFull(actaId: string): Promise<ActaFull> {
   return parseActaFull(extractPayload(await res.text()));
 }
 
-export type Scorer = { id: string; name: string; team_id: string; team: string; goals: number; penalties: number; crest: string | null };
+export type Scorer = { id: string; name: string; team_id: string; team: string; goals: number; penalties: number; crest: string | null; matches?: number };
 export async function fetchScorers(grupId: string): Promise<Scorer[]> {
   const res = await fetch(`${FCF_BASE}/api/competition/goleadores?grupId=${encodeURIComponent(grupId)}`, { headers: { "User-Agent": UA, Accept: "application/json" }, cache: "no-store" });
   if (!res.ok) return [];

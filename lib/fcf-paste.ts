@@ -155,8 +155,35 @@ export function parseResultsText(raw: string): PastedResult[] {
   return out;
 }
 
-/** Què s'ha enganxat: una acta, només els gols d'una acta o la pestanya de resultats d'una jornada. */
-export function parseFcfText(raw: string): { kind: "acta"; acta: PastedActa } | { kind: "goals"; goals: PastedGoalsOnly } | { kind: "results"; results: PastedResult[] } | null {
+export type PastedScorer = { name: string; team: string; matches: number; goals: number };
+
+/**
+ * Llegeix la llista de golejadores de la lliga copiada de la FCF. Cada fila surt com:
+ * «POS<tab>NOM» / EQUIP / EQUIP / «PARTITS<tab>GOLS<tab>GOLS PER PARTIT»
+ */
+export function parseScorersText(raw: string): PastedScorer[] {
+  const L = raw.replace(/\r/g, "").split("\n").map((l) => l.replace(/\u00a0/g, " ").trim()).filter(Boolean);
+  const out: PastedScorer[] = [];
+  for (let i = 0; i < L.length; i++) {
+    const head = L[i].match(/^(\d{1,4})\t+(.+)$/);
+    if (!head || /^\d+(\t|$)/.test(head[2])) continue;
+    const name = head[2].trim();
+    let j = i + 1;
+    const team = L[j] && !/^\d/.test(L[j]) ? L[j] : null;
+    if (!team) continue;
+    j++;
+    if (L[j] === team) j++;
+    const nums = (L[j] ?? "").match(/^(\d{1,3})\t+(\d{1,3})(\t|$)/);
+    if (!nums) continue;
+    if (!/^jugador\/?a?$/i.test(name)) out.push({ name, team, matches: Number(nums[1]), goals: Number(nums[2]) });
+    i = j;
+  }
+  return out;
+}
+
+/** Què s'ha enganxat: una acta, només els gols d'una acta, la pestanya de resultats d'una jornada o les golejadores. */
+export function parseFcfText(raw: string): { kind: "acta"; acta: PastedActa } | { kind: "goals"; goals: PastedGoalsOnly } | { kind: "results"; results: PastedResult[] } | { kind: "scorers"; scorers: PastedScorer[] } | null {
+  if (/GOLS PER PARTIT|PARTITS JUGATS/i.test(raw)) { const s = parseScorersText(raw); if (s.length) return { kind: "scorers", scorers: s }; }
   const isResults = /INFORMACI[ÓO] DEL CAMP/i.test(raw) && !/^\s*DATA\s*:/im.test(raw);
   if (isResults) { const r = parseResultsText(raw); if (r.length) return { kind: "results", results: r }; }
   // Sense capçalera de l'acta (data, estadi, alineacions): només s'han copiat els gols

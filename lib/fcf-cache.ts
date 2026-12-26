@@ -223,6 +223,12 @@ export function teamMatchesOf(all: GroupMatch[], teamId: string): FcfMatch[] {
     .sort((a, b) => a.jornada - b.jornada);
 }
 
+/** La llista oficial de golejadores enganxada de la FCF (la FCF no deixa llegir-la als programes). */
+export async function writePastedScorers(db: SupabaseClient, grup: string, list: Scorer[]) {
+  const { error } = await db.from("fcf_cache").upsert({ key: `scorers:${grup}`, data: list, fetched_at: new Date().toISOString() });
+  if (error) throw new Error(error.message);
+}
+
 export const scorersCached = (db: SupabaseClient, grup: string, f: Freshness) =>
   cached(db, `scorers:${grup}`, async () => {
     const l = await fetchScorers(grup);
