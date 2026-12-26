@@ -92,6 +92,17 @@ export async function POST(req: Request) {
     };
     if (body.save !== true) return Response.json({ preview });
     await writePastedScorers(db, grup, list);
+    // Les nostres jugadores: partits jugats i gols oficials de la FCF (la mateixa fitxa si ja la tenim pel nom)
+    const now = new Date().toISOString();
+    const mine = list.filter((s) => s.team_id === cfg.team_id);
+    if (mine.length) {
+      const { data: known } = await db.from("fcf_players").select("fcf_id, starts, dorsal").in("fcf_id", mine.map((s) => s.id));
+      const prev = new Map((known ?? []).map((r) => [r.fcf_id as string, r]));
+      const rows = mine.map((s) => ({ fcf_id: s.id, full_name: s.name, matches: s.matches, goals: s.goals, starts: (prev.get(s.id)?.starts as number | undefined) ?? 0, updated_at: now }));
+      const { error } = await db.from("fcf_players").upsert(rows, { onConflict: "fcf_id" });
+      if (error) return Response.json({ error: error.message }, { status: 500 });
+      await linkProfiles(db);
+    }
     await db.from("fcf_config").update({ last_sync: new Date().toISOString(), last_error: null }).eq("id", true);
     return Response.json({ ok: true, preview });
   }
@@ -282,7 +293,13 @@ async function recomputeTotals(db: SupabaseClient, now: string) {
     t.matches++; if (r.titular) t.starts++; t.goals += Number(r.goals) || 0;
     tot.set(r.fcf_id as string, t);
   }
-  for (const [id, t] of tot) await db.from("fcf_players").update({ ...t, updated_at: now }).eq("fcf_id", id);
+  // Els partits i gols oficials (enganxats de la llista de golejadores) no es rebaixen amb el recompte de les actes guardades
+  const { data: cur } = await db.from("fcf_players").select("fcf_id, matches, goals").in("fcf_id", [...tot.keys()]);
+  const off = new Map((cur ?? []).map((r) => [r.fcf_id as string, { matches: Number(r.matches) || 0, goals: Number(r.goals) || 0 }]));
+  for (const [id, t] of tot) {
+    const o = off.get(id);
+    await db.from("fcf_players").update({ ...t, matches: Math.max(t.matches, o?.matches ?? 0), goals: Math.max(t.goals, o?.goals ?? 0), updated_at: now }).eq("fcf_id", id);
+  }
 }
 
 /** Relaciona les fitxes noves amb les jugadores de l'app quan el nom coincideix clarament. */

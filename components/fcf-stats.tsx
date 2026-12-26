@@ -263,7 +263,7 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
       if (!save) { setPrev(j.preview as Preview); return; }
       const p = j.preview as Preview;
       setMsg({ ok: true, text: p.kind === "scorers"
-        ? `Desat ✓ ${p.count} golejadores de la lliga (${p.goals} gols). Ja surten al Big Data i als informes dels rivals.`
+        ? `Desat ✓ ${p.count} golejadores de la lliga (${p.goals} gols), amb els partits jugats. Les ${p.ours} nostres tenen els partits i gols oficials a les estadístiques.`
         : p.kind === "results"
         ? `Desat ✓ Jornada ${p.jornades.join(", ")}: ${p.matched} partits (${p.closed} amb resultat). Enganxa la següent jornada quan vulguis.`
         : p.kind === "goals"
@@ -313,7 +313,7 @@ function PasteFcf({ onSaved }: { onSaved: () => Promise<unknown> | void }) {
         <div className="fcf-paste-prev">
           <b>Golejadores de la lliga · {prev.count} jugadores · {prev.goals} gols</b>
           <span className="small">Màxima golejadora: {prev.top}</span>
-          <span className="muted small">{prev.ours} són nostres{prev.skipped > 0 ? ` · ${prev.skipped} d’equips que no són del grup (no es tenen en compte)` : ""}.</span>
+          <span className="muted small">{prev.ours} són nostres (se’ls actualitzen els partits jugats i els gols){prev.skipped > 0 ? ` · ${prev.skipped} d’equips que no són del grup (no es tenen en compte)` : ""}.</span>
         </div>
       )}
       {msg && <p className={`msg ${msg.ok ? "ok" : "error"}`} role="status">{msg.text}</p>}

@@ -354,7 +354,7 @@ function Players({ L, raw, followed, onFollow }: { L: League; raw: BigRaw; follo
           {raw.scorers.slice(0, 10).map((s) => (
             <li key={s.id}>
               <span className="team-inline">{s.crest && <Crest src={`/api/fcf/crest?f=${encodeURIComponent(s.crest)}`} size={18} />}<b>{prettyPlayer(s.name)}</b></span>
-              <span className="muted small">{prettyTeam(s.team)}</span>
+              <span className="muted small">{prettyTeam(s.team)}{s.matches ? ` · ${s.matches} PJ` : ""}</span>
               <b className="bd-goals">{s.goals}</b>
             </li>
           ))}
