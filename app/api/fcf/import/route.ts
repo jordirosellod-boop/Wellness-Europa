@@ -1,6 +1,6 @@
 import type { ActaFull } from "@/lib/fcf-bigdata";
 import { matchNames, normalize, prettyPlace } from "@/lib/fcf";
-import { applyMoves, fresh, groupMatches, rivalKey, saveHomeFields, writePastedScorers, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
+import { applyMoves, fresh, groupMatches, rivalKey, saveHomeFields, writePastedSanctions, writePastedScorers, sideOf, teamMatchesOf, writeManual, writeManualMany, type ManualMatch } from "@/lib/fcf-cache";
 import type { GroupMatch } from "@/lib/fcf";
 import { parseFcfText } from "@/lib/fcf-paste";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -68,6 +68,21 @@ export async function POST(req: Request) {
     // El camp és el de l'equip que hi jugava a casa (tal com surt a la FCF, abans de girar-lo)
     await saveHomeFields(db, parsed.results.map((r0) => ({ team: r0.home, venue: r0.venue })));
     await refreshOurs(db, grup, cfg.team_id as string);
+    return Response.json({ ok: true, preview });
+  }
+
+  // Sancions de la FCF (de la jornada actual): es desen amb la darrera jornada jugada
+  if (parsed.kind === "sanctions") {
+    const last = Math.max(0, ...all.filter((x) => x.closed).map((x) => x.jornada));
+    const list = parsed.sanctions.map((s) => ({ jornada: s.jornada ?? last, name: s.name, team: s.team, matches: s.matches, reason: s.reason, acta: null, staff: s.staff }));
+    const usKey = rivalKey(all.find((x) => x.home_id === cfg.team_id)?.home ?? "");
+    const preview = {
+      kind: "sanctions", jornades: [...new Set(list.map((s) => s.jornada))].sort((a, b) => a - b), count: list.length, players: list.filter((s) => !s.staff).length,
+      ours: list.filter((s) => usKey && rivalKey(s.team).startsWith(usKey)).map((s) => `${s.name}${s.staff ? " (staff)" : ""} · ${s.matches} partit${s.matches === 1 ? "" : "s"}`),
+    };
+    if (body.save !== true) return Response.json({ preview });
+    await writePastedSanctions(db, grup, list);
+    await db.from("fcf_config").update({ last_sync: new Date().toISOString(), last_error: null }).eq("id", true);
     return Response.json({ ok: true, preview });
   }
 

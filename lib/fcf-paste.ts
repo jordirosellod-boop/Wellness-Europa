@@ -181,8 +181,41 @@ export function parseScorersText(raw: string): PastedScorer[] {
   return out;
 }
 
-/** Què s'ha enganxat: una acta, només els gols d'una acta, la pestanya de resultats d'una jornada o les golejadores. */
-export function parseFcfText(raw: string): { kind: "acta"; acta: PastedActa } | { kind: "goals"; goals: PastedGoalsOnly } | { kind: "results"; results: PastedResult[] } | { kind: "scorers"; scorers: PastedScorer[] } | null {
+export type PastedSanction = { name: string; team: string; staff: boolean; matches: number; reason: string; jornada: number | null };
+
+/**
+ * Llegeix la pestanya de sancions copiada de la FCF. Cada sanció surt com:
+ * [CLUB (capçalera)] / NOM / CLUB / «FJ<tab>338.1k» (FJ jugadora, EA/ET... staff) / partits / motiu (una o més línies)
+ */
+export function parseSanctionsText(raw: string): PastedSanction[] {
+  // (si s'ha copiat amb format, els noms dels clubs poden venir com a enllaços: «[CLUB](https://…)»)
+  const L = raw.replace(/\r/g, "").replace(/\[([^\]\n]+)\]\([^)\n]*\)/g, "$1").split("\n").map((l) => l.replace(/\u00a0/g, " ").trim()).filter(Boolean);
+  const isCode = (l: string | undefined) => !!l && /^([A-Z]{1,3}|-)\t+\d{2,3}/.test(l);
+  const codes = L.flatMap((l, i) => (isCode(l) && /^\d{1,2}$/.test(L[i + 1] ?? "") && i >= 2 ? [i] : []));
+  // On comença cada sanció: el nom (o, en una sanció d'equip, el club), i abans la capçalera amb el club si n'hi ha
+  const startOf = (i: number) => {
+    const team = /^sanci[óo] d.?equip$/i.test(L[i - 1]);
+    let st = team ? i - 3 : i - 2;
+    const club = team ? L[i - 2] : L[i - 1];
+    if (st - 1 >= 0 && L[st - 1] === club) st--;
+    return { st, team };
+  };
+  const out: PastedSanction[] = [];
+  codes.forEach((i, k) => {
+    const { team } = startOf(i);
+    const end = k + 1 < codes.length ? Math.max(i + 2, startOf(codes[k + 1]).st) : L.length;
+    if (team || L[i].startsWith("-")) return; // sancions d'equip (multes): no són de cap persona
+    // Si s'ha copiat la capçalera de la jornada («Jornada 12»), la sanció és d'aquella jornada
+    let jornada: number | null = null;
+    for (let b = startOf(i).st - 1; b >= 0; b--) { const m = L[b].match(/^jornada\s*(\d{1,2})\b/i); if (m) { jornada = Number(m[1]); break; } }
+    out.push({ name: L[i - 2], team: L[i - 1], staff: !/^FJ\b/.test(L[i]), matches: Number(L[i + 1]), reason: L.slice(i + 2, end).filter((l) => !/^jornada\s*\d/i.test(l)).join(" ").slice(0, 300), jornada });
+  });
+  return out.filter((s) => s.name && s.team && !isCode(s.name));
+}
+
+/** Què s'ha enganxat: una acta, només els gols d'una acta, la pestanya de resultats d'una jornada, les golejadores o les sancions. */
+export function parseFcfText(raw: string): { kind: "acta"; acta: PastedActa } | { kind: "goals"; goals: PastedGoalsOnly } | { kind: "results"; results: PastedResult[] } | { kind: "scorers"; scorers: PastedScorer[] } | { kind: "sanctions"; sanctions: PastedSanction[] } | null {
+  if ((/partits? de suspensi/i.test(raw) || /^([A-Z]{1,3}|-)\t+\d{3}/m.test(raw)) && !/^\s*DATA\s*:/im.test(raw)) { const s = parseSanctionsText(raw); if (s.length) return { kind: "sanctions", sanctions: s }; }
   if (/GOLS PER PARTIT|PARTITS JUGATS/i.test(raw)) { const s = parseScorersText(raw); if (s.length) return { kind: "scorers", scorers: s }; }
   const isResults = /INFORMACI[ÓO] DEL CAMP/i.test(raw) && !/^\s*DATA\s*:/im.test(raw);
   if (isResults) { const r = parseResultsText(raw); if (r.length) return { kind: "results", results: r }; }

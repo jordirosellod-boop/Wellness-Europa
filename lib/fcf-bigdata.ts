@@ -51,7 +51,7 @@ export async function fetchScorers(grupId: string): Promise<Scorer[]> {
   return raw.map((r) => ({ id: String(r.codjugador), name: r.nombre_jugador, team_id: String(r.codequipo), team: r.nombre_equipo, goals: Number(r.goles) || 0, penalties: Number(r.penalti) || 0, crest: r.escudo ?? null }));
 }
 
-export type Sanction = { jornada: number; name: string; team: string | null; matches: number; reason: string; acta: string | null };
+export type Sanction = { jornada: number; name: string; team: string | null; matches: number; reason: string; acta: string | null; staff?: boolean };
 export async function fetchSanctions(grupId: string): Promise<Sanction[]> {
   const res = await fetch(`${FCF_BASE}/api/competition/sanciones?grupId=${encodeURIComponent(grupId)}`, { headers: { "User-Agent": UA, Accept: "application/json" }, cache: "no-store" });
   if (!res.ok) return [];

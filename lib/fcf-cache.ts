@@ -229,6 +229,16 @@ export async function writePastedScorers(db: SupabaseClient, grup: string, list:
   if (error) throw new Error(error.message);
 }
 
+/** Sancions enganxades de la FCF: substitueixen les de les jornades que porten i es conserven les altres. */
+export async function writePastedSanctions(db: SupabaseClient, grup: string, list: Sanction[]) {
+  const js = new Set(list.map((s) => s.jornada));
+  const c = await readCache<Sanction[]>(db, `sanctions:${grup}`);
+  const base = c?.data ?? (SNAP.grup_id === grup ? SNAP.sanctions : []);
+  const merged = [...base.filter((s) => !js.has(s.jornada)), ...list];
+  const { error } = await db.from("fcf_cache").upsert({ key: `sanctions:${grup}`, data: merged, fetched_at: new Date().toISOString() });
+  if (error) throw new Error(error.message);
+}
+
 export const scorersCached = (db: SupabaseClient, grup: string, f: Freshness) =>
   cached(db, `scorers:${grup}`, async () => {
     const l = await fetchScorers(grup);

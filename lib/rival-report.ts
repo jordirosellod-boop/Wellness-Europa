@@ -70,7 +70,7 @@ export function buildReport(L: League, raw: BigRaw, teamId: string): RivalReport
   const recentJ = Math.max(0, ...matches.map((m) => m.j));
   const sanctionOf = (name: string) => {
     const words = normalize(name).split(" ").filter((w) => w.length > 1);
-    const s = raw.sanctions.filter((x) => (x.team ? sameTeam(x.team, T.full) : true) && x.matches > 0 && x.jornada >= recentJ - 1
+    const s = raw.sanctions.filter((x) => !x.staff && (x.team ? sameTeam(x.team, T.full) : true) && x.matches > 0 && x.jornada >= recentJ - 1
       && words.every((w) => normalize(x.name).split(" ").includes(w)))
       .sort((a, b) => b.jornada - a.jornada)[0];
     return s ? `${s.matches} partit${s.matches === 1 ? "" : "s"} (${s.reason || "sanció"})` : null;

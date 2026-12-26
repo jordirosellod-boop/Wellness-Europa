@@ -495,7 +495,7 @@ function Discipline({ L, raw }: { L: League; raw: BigRaw }) {
         <ul className="list">
           {[...raw.sanctions].sort((a, b) => b.jornada - a.jornada).map((s, i) => (
             <li key={i}>
-              <div className="row between"><b>{prettyPlayer(s.name)}</b>{s.jornada === lastJ && <span className="chip pendent">Última jornada</span>}</div>
+              <div className="row between"><b>{prettyPlayer(s.name)}{s.staff ? " (staff)" : ""}</b>{s.jornada === lastJ && <span className="chip pendent">Última jornada</span>}</div>
               <div className="muted small">{s.team ? prettyTeam(s.team) : ""} · J{s.jornada} · {s.matches} {s.matches === 1 ? "partit" : "partits"} de sanció</div>
             </li>
           ))}
