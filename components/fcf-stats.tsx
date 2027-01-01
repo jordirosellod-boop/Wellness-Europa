@@ -36,7 +36,7 @@ async function fetchStats(withProfiles: boolean): Promise<Data> {
   return { matches, players, apps, config: (cfg.data as Config) ?? null, profiles };
 }
 
-/** "PEREZ ORDOÑEZ, VERA" → "Vera Perez Ordoñez" */
+/** "GARCIA PUIG, ANNA" → "Anna Garcia Puig" */
 export function prettyFcfName(full: string): string {
   const [surnames, given = ""] = full.split(",").map((x) => x.trim());
   const cap = (s: string) => s.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
